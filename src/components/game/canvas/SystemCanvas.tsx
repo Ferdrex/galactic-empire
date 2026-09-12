@@ -2,7 +2,7 @@ import { Canvas, useFrame, useLoader } from "@react-three/fiber";
 import { Html, OrbitControls, PerspectiveCamera, Stars } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { OBJLoader, type OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import { GLTFLoader, SkeletonUtils, type GLTF, type OrbitControls as OrbitControlsImpl } from "three-stdlib";
 
 import { ESTADO_COLOR, NOMBRES_SUPER, STAR_COLOR, TIPOS } from "@/game/content";
 import { planetOwned } from "@/game/combat";
@@ -530,44 +530,45 @@ function MenuSceneContent() {
 }
 
 /**
- * Ten low-poly hull models (CC0, mehrasaur — "3D Spaceships Pack" on itch.io) replacing
- * what used to be a plain cone. Kept as bare .obj (no .mtl load): they're "clay" exports
- * with no real materials anyway, so every hull gets the game's own unlit gold/cream tint
- * instead, same as everything else in this file — a real hull shape, but still nothing
- * that looks pasted-in from a different art style.
+ * Ten low-poly hull models (CC0, mehrasaur — "3D Spaceships Pack" on itch.io) plus 3 built
+ * from scratch in Blender, all re-exported as rigged/animated glTF (see NAMED_ROLE and
+ * paintByMaterialName) — each carries its own "Idle" (resting float/engine pulse) and
+ * "Thrust" clip instead of a script-driven bob standing in for real motion.
  */
 const SHIP_MODELS = [
-  "/models/ships/ship1.obj",
-  "/models/ships/ship2.obj",
-  "/models/ships/ship3.obj",
-  "/models/ships/ship4.obj",
-  "/models/ships/ship5.obj",
-  "/models/ships/ship6.obj",
-  "/models/ships/ship7.obj",
-  "/models/ships/ship8.obj",
-  "/models/ships/ship9.obj",
-  "/models/ships/tie-fighter.obj",
-  "/models/ships/gen-interceptor.obj",
-  "/models/ships/gen-cruiser.obj",
-  "/models/ships/gen-transport.obj",
+  "/models/ships/ship1.glb",
+  "/models/ships/ship2.glb",
+  "/models/ships/ship3.glb",
+  "/models/ships/ship4.glb",
+  "/models/ships/ship5.glb",
+  "/models/ships/ship6.glb",
+  "/models/ships/ship7.glb",
+  "/models/ships/ship8.glb",
+  "/models/ships/ship9.glb",
+  "/models/ships/tie-fighter.glb",
+  "/models/ships/gen-interceptor.glb",
+  "/models/ships/gen-cruiser.glb",
+  "/models/ships/gen-transport.glb",
 ];
 
-const TROOP_MODELS = ["/models/troops/gen-trooper.obj"];
+const TROOP_MODELS = ["/models/troops/gen-trooper.glb"];
 
-/** Loads one hull, recolors every sub-mesh unlit, and normalizes it to a 1-unit bounding
- * box centered on its own origin — the source files aren't consistently sized or centered
- * relative to each other, and this makes the `scale` prop mean the same thing for all ten. */
-/**
- * The source .obj files are "clay" exports (per the pack's own description) but several
- * of them DO carry multiple real usemtl regions from the original Blender model — ship6
- * has 4, most have 2-4, only the simplest (ship1-3, tie-fighter) have just 1. Rather than
- * painting every region the same flat color, rank each mesh's material regions by how
- * many triangles they cover: the biggest region is the hull, the next is panel plating,
- * and the smaller ones (which in low-poly ship kits are reliably the fiddly bits —
- * canopy framing, engine bells, weapon nubs) get the accent and engine-glow colors. This
- * reads the model's own geometry instead of guessing at named parts that don't exist in
- * the file.
- */
+/** Structural-role lookup by the glTF material's own name — both the rig AI's own
+ * convention (Gen*) and this project's original Blender export names (Troop*) map
+ * directly, no size-ranking needed. Anything else (the itch.io pack ships' original
+ * hull sub-materials, e.g. "Material.010") falls through to size-ranking in
+ * paintByMaterialName below, same heuristic classifyAndColor used for raw OBJ groups. */
+const NAMED_ROLE: Record<string, 0 | 1 | 2 | 3> = {
+  GenHull: 0,
+  GenPanel: 1,
+  GenAccent: 2,
+  GenEngine: 3,
+  TroopPlate: 0,
+  TroopArmor: 1,
+  TroopGear: 2,
+  TroopVisor: 3,
+};
+
 /**
  * One material recipe per structural role, not just a color. Hull/panel read as brushed
  * armor plate (mid metalness, moderate roughness); accent reads as canopy glass (low
@@ -621,43 +622,67 @@ function roleMaterial(role: 0 | 1 | 2 | 3, palette: ShipPalette, wear: number, d
   });
 }
 
-function classifyAndColor(mesh: THREE.Mesh, palette: ShipPalette, wear: number) {
-  const groups = mesh.geometry.groups;
-  const materialCount = Array.isArray(mesh.material) ? mesh.material.length : 1;
-  if (materialCount <= 1 || !groups || groups.length <= 1) {
-    mesh.material = roleMaterial(0, palette, wear);
-    return;
+/**
+ * Colors a loaded glTF hierarchy by walking every mesh and reading its OWN material name
+ * — "GenHull"/"GenPanel"/"GenAccent"/"GenEngine" (the rig pass's convention) or
+ * "TroopPlate"/"TroopArmor"/"TroopGear"/"TroopVisor" (this project's original Blender
+ * export names) map straight to a role via NAMED_ROLE. Anything unnamed (the itch.io ship
+ * pack's original hull sub-materials, e.g. "Material.010") falls back to the same
+ * size-ranking classifyAndColor used on raw OBJ groups — biggest unclaimed mesh is hull,
+ * next is panel, and so on — filling in whichever roles the named materials didn't cover.
+ */
+function paintByMaterialName(root: THREE.Object3D, palette: ShipPalette, wear: number, dull = false) {
+  const meshes: THREE.Mesh[] = [];
+  root.traverse((child) => {
+    if (child instanceof THREE.Mesh) meshes.push(child);
+  });
+  const unnamed: THREE.Mesh[] = [];
+  const usedRoles = new Set<0 | 1 | 2 | 3>();
+  for (const mesh of meshes) {
+    const name = Array.isArray(mesh.material) ? undefined : mesh.material?.name;
+    const role = name ? NAMED_ROLE[name] : undefined;
+    if (role !== undefined) {
+      mesh.material = roleMaterial(role, palette, wear, dull);
+      usedRoles.add(role);
+    } else {
+      unnamed.push(mesh);
+    }
   }
-  const sizeByIndex = new Map<number, number>();
-  for (const g of groups) {
-    const idx = g.materialIndex ?? 0;
-    sizeByIndex.set(idx, (sizeByIndex.get(idx) ?? 0) + g.count);
+  if (unnamed.length) {
+    const sized = unnamed
+      .map((mesh) => {
+        const geo = mesh.geometry;
+        const count = geo.index ? geo.index.count : (geo.attributes.position?.count ?? 0);
+        return { mesh, count };
+      })
+      .sort((a, b) => b.count - a.count);
+    const openRoles = ([0, 1, 2, 3] as const).filter((r) => !usedRoles.has(r));
+    const roleSeq = openRoles.length ? openRoles : ([0, 1, 2, 3] as const);
+    sized.forEach(({ mesh }, i) => {
+      mesh.material = roleMaterial(roleSeq[i % roleSeq.length]!, palette, wear, dull);
+    });
   }
-  const rankedIndices = [...sizeByIndex.entries()].sort((a, b) => b[1] - a[1]).map(([idx]) => idx);
-  const roleByIndex = new Map<number, 0 | 1 | 2 | 3>();
-  rankedIndices.forEach((idx, rank) => roleByIndex.set(idx, Math.min(rank, 3) as 0 | 1 | 2 | 3));
-  const materials: THREE.MeshStandardMaterial[] = [];
-  for (let i = 0; i < materialCount; i++) {
-    materials.push(roleMaterial(roleByIndex.get(i) ?? 0, palette, wear));
-  }
-  mesh.material = materials;
 }
 
 function ShipModel({ path, palette, wear }: { path: string; palette: ShipPalette; wear: number }) {
-  const obj = useLoader(OBJLoader, path);
+  const gltf = useLoader(GLTFLoader, path);
+  const mixerRef = useRef<THREE.AnimationMixer | null>(null);
   const normalized = useMemo(() => {
-    const clone = obj.clone(true);
+    const clone = gltf.scene.clone(true);
     const box = new THREE.Box3().setFromObject(clone);
     const size = new THREE.Vector3();
     box.getSize(size);
     const center = new THREE.Vector3();
     box.getCenter(center);
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
-    clone.traverse((child) => {
-      if (child instanceof THREE.Mesh) classifyAndColor(child, palette, wear);
-    });
+    paintByMaterialName(clone, palette, wear);
+    const mixer = new THREE.AnimationMixer(clone);
+    const idle = THREE.AnimationClip.findByName(gltf.animations, "Idle");
+    if (idle) mixer.clipAction(idle).play();
+    mixerRef.current = mixer;
     return { object: clone, center, invScale: 1 / maxDim };
-  }, [obj, palette, wear]);
+  }, [gltf, palette, wear]);
+  useFrame((_, delta) => mixerRef.current?.update(delta));
   return (
     <group scale={normalized.invScale}>
       <primitive object={normalized.object} position={[-normalized.center.x, -normalized.center.y, -normalized.center.z]} />
@@ -669,7 +694,6 @@ function HangarShip({
   position,
   scale,
   flagship,
-  bob,
   modelIndex,
   seedKey,
 }: {
@@ -681,13 +705,8 @@ function HangarShip({
   /** Stable per-slot key (game seed + formation index) — same game, same fleet colors, every reload. */
   seedKey: string;
 }) {
-  const ref = useRef<THREE.Group>(null);
-  useFrame((state) => {
-    if (!ref.current) return;
-    const t = state.clock.elapsedTime;
-    ref.current.position.y = position[1] + Math.sin(t * 0.5 + bob) * 0.12;
-    ref.current.rotation.y = Math.sin(t * 0.2 + bob) * 0.06;
-  });
+  // The gentle float/sway is now baked into each model's own "Idle" clip (see ShipModel) —
+  // no more script-driven bob standing in for what the animation itself provides.
   // Every ship in the Fleet Hall today is the player's own — "imperial" — so variety
   // comes from the 3 hand-picked variants within that faction, not from randomizing the
   // faction itself. The palette registry (game/ship-palettes.ts) already has five more
@@ -696,7 +715,7 @@ function HangarShip({
   const wear = useMemo(() => pickShipWear(seedKey), [seedKey]);
   const path = SHIP_MODELS[modelIndex % SHIP_MODELS.length]!;
   return (
-    <group ref={ref} position={position} scale={scale} rotation={[0, Math.PI, 0]}>
+    <group position={position} scale={scale} rotation={[0, Math.PI, 0]}>
       <ShipModel path={path} palette={palette} wear={wear} />
       <pointLight color={palette.light} intensity={flagship ? 2.2 : 1} distance={flagship ? 6 : 3.2} />
       <pointLight color={palette.engine} intensity={flagship ? 2.4 : 1.1} distance={flagship ? 4 : 2} position={[0, 0, -0.5]} />
@@ -705,41 +724,45 @@ function HangarShip({
 }
 
 /**
- * Slices one multi-material mesh's geometry into a separate indexed BufferGeometry per
- * structural role (see classifyAndColor/roleMaterial), sharing the original position/normal
- * attribute buffers rather than copying vertex data. This is what makes instancing possible:
- * an InstancedMesh needs ONE geometry + ONE material per draw call, so "4 role colors on one
- * mesh" (fine for a handful of individually-cloned ships) has to become "4 separate geometries,
- * each instanced" once we're drawing thousands of copies.
+ * glTF equivalent of the old OBJ-groups slicer: each structural region is already its own
+ * mesh/primitive after loading (see NAMED_ROLE), so this just sorts those meshes' geometries
+ * into role buckets by name — falling back to size-ranking for anything unnamed. An
+ * InstancedMesh needs ONE geometry + ONE material per draw call, so "4 role colors on one
+ * rigged trooper" becomes "4 separate geometries, each instanced" once we're drawing
+ * hundreds of copies. The geometry is used as-is (bind pose) for the static instanced
+ * formation — see AnimatedTrooper for the one real skinned+animated copy.
  */
-function splitGeometryByRole(mesh: THREE.Mesh): Partial<Record<0 | 1 | 2 | 3, THREE.BufferGeometry>> {
-  const geometry = mesh.geometry;
-  const groups = geometry.groups;
-  const materialCount = Array.isArray(mesh.material) ? mesh.material.length : 1;
-  const index = geometry.index;
-  if (materialCount <= 1 || !groups || groups.length <= 1 || !index) {
-    return { 0: geometry };
-  }
-  const sizeByIndex = new Map<number, number>();
-  for (const g of groups) sizeByIndex.set(g.materialIndex ?? 0, (sizeByIndex.get(g.materialIndex ?? 0) ?? 0) + g.count);
-  const rankedIndices = [...sizeByIndex.entries()].sort((a, b) => b[1] - a[1]).map(([idx]) => idx);
-  const roleByIndex = new Map<number, 0 | 1 | 2 | 3>();
-  rankedIndices.forEach((idx, rank) => roleByIndex.set(idx, Math.min(rank, 3) as 0 | 1 | 2 | 3));
-
-  const indicesByRole = new Map<0 | 1 | 2 | 3, number[]>();
-  for (const g of groups) {
-    const role = roleByIndex.get(g.materialIndex ?? 0) ?? 0;
-    const arr = indicesByRole.get(role) ?? [];
-    for (let i = g.start; i < g.start + g.count; i++) arr.push(index.getX(i));
-    indicesByRole.set(role, arr);
-  }
+function splitGltfByRole(root: THREE.Object3D): Partial<Record<0 | 1 | 2 | 3, THREE.BufferGeometry>> {
+  const meshes: THREE.Mesh[] = [];
+  root.traverse((child) => {
+    if (child instanceof THREE.Mesh) meshes.push(child);
+  });
   const result: Partial<Record<0 | 1 | 2 | 3, THREE.BufferGeometry>> = {};
-  for (const [role, idxArr] of indicesByRole) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", geometry.attributes.position!);
-    if (geometry.attributes.normal) g.setAttribute("normal", geometry.attributes.normal);
-    g.setIndex(idxArr);
-    result[role] = g;
+  const unnamed: THREE.Mesh[] = [];
+  const usedRoles = new Set<0 | 1 | 2 | 3>();
+  for (const mesh of meshes) {
+    const name = Array.isArray(mesh.material) ? undefined : mesh.material?.name;
+    const role = name ? NAMED_ROLE[name] : undefined;
+    if (role !== undefined) {
+      result[role] = mesh.geometry;
+      usedRoles.add(role);
+    } else {
+      unnamed.push(mesh);
+    }
+  }
+  if (unnamed.length) {
+    const sized = unnamed
+      .map((mesh) => {
+        const geo = mesh.geometry;
+        const count = geo.index ? geo.index.count : (geo.attributes.position?.count ?? 0);
+        return { mesh, count };
+      })
+      .sort((a, b) => b.count - a.count);
+    const openRoles = ([0, 1, 2, 3] as const).filter((r) => !usedRoles.has(r));
+    const roleSeq = openRoles.length ? openRoles : ([0, 1, 2, 3] as const);
+    sized.forEach(({ mesh }, i) => {
+      result[roleSeq[i % roleSeq.length]!] = mesh.geometry;
+    });
   }
   return result;
 }
@@ -761,32 +784,86 @@ const TROOP_CAP = { full: 220, reduced: 48 };
  * ranks fading into the fog" rather than silently lying about how many are actually drawn —
  * the 2D stat strip in FleetHall (Overlays.tsx) always shows the true jugador.sold.
  */
-/** Whole-body salute-jump on click/tap — no skeleton, so a rigid instance-matrix bounce
- * plus a full spin is the animation a raw InstancedMesh instance can actually do. */
-const TROOP_ANIM_MS = 700;
-const UP_AXIS = new THREE.Vector3(0, 1, 0);
+/** Real rig now (skins:1, joints for hips/spine/arms/legs — see gen-trooper.glb) — so a
+ * click plays actual Idle->Attack->Idle animation on ONE dedicated SkinnedMesh clone
+ * (AnimatedTrooper) instead of faking motion with a raw instance-matrix trick. InstancedMesh
+ * itself still can't skin per-instance, so the formation stays a static bind-pose crowd and
+ * only the tapped soldier gets swapped for the real animated copy, hidden again on finish. */
+
+function AnimatedTrooper({
+  gltf,
+  matrix,
+  palette,
+  wear,
+  onDone,
+}: {
+  gltf: GLTF;
+  matrix: THREE.Matrix4;
+  palette: ShipPalette;
+  wear: number;
+  onDone: () => void;
+}) {
+  const groupRef = useRef<THREE.Group>(null);
+  const mixerRef = useRef<THREE.AnimationMixer | null>(null);
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
+
+  useEffect(() => {
+    const group = groupRef.current;
+    if (!group) return;
+    const pos = new THREE.Vector3();
+    const quat = new THREE.Quaternion();
+    const scale = new THREE.Vector3();
+    matrix.decompose(pos, quat, scale);
+    group.position.copy(pos);
+    group.quaternion.copy(quat);
+    group.scale.copy(scale);
+
+    const clone = SkeletonUtils.clone(gltf.scene);
+    paintByMaterialName(clone, palette, wear, true);
+    group.add(clone);
+    const mixer = new THREE.AnimationMixer(clone);
+    mixerRef.current = mixer;
+    const idle = THREE.AnimationClip.findByName(gltf.animations, "Idle");
+    const attack = THREE.AnimationClip.findByName(gltf.animations, "Attack");
+    if (idle) mixer.clipAction(idle).play();
+    let fallback: number | null = null;
+    if (attack) {
+      const action = mixer.clipAction(attack);
+      action.setLoop(THREE.LoopOnce, 1);
+      action.clampWhenFinished = true;
+      action.reset().play();
+      const onFinished = (e: { action: THREE.AnimationAction }) => {
+        if (e.action === action) onDoneRef.current();
+      };
+      mixer.addEventListener("finished", onFinished);
+      return () => {
+        mixer.removeEventListener("finished", onFinished);
+        mixer.stopAllAction();
+        group.remove(clone);
+      };
+    }
+    fallback = window.setTimeout(() => onDoneRef.current(), 700);
+    return () => {
+      if (fallback) window.clearTimeout(fallback);
+      mixer.stopAllAction();
+      group.remove(clone);
+    };
+  }, [gltf, matrix, palette, wear]);
+
+  useFrame((_, delta) => mixerRef.current?.update(delta));
+  return <group ref={groupRef} />;
+}
 
 function InstancedTroops({ seed }: { seed: number }) {
-  const obj = useLoader(OBJLoader, TROOP_MODELS[0]!);
+  const gltf = useLoader(GLTFLoader, TROOP_MODELS[0]!);
   const jugador = useGame((s) => s.jugador);
   const reduced = useGame((s) => s.settings.reducedFx);
   const cap = reduced ? TROOP_CAP.reduced : TROOP_CAP.full;
   const count = Math.max(0, Math.min(Math.floor(jugador.sold), cap));
-  const [anim, setAnim] = useState<{ variant: number; index: number; start: number } | null>(null);
+  const [anim, setAnim] = useState<{ variant: number; index: number } | null>(null);
 
-  useEffect(() => {
-    if (!anim) return;
-    const t = window.setTimeout(() => setAnim(null), TROOP_ANIM_MS);
-    return () => window.clearTimeout(t);
-  }, [anim]);
-
-  const roleGeometries = useMemo(() => {
-    let mesh: THREE.Mesh | null = null;
-    obj.traverse((child) => {
-      if (!mesh && child instanceof THREE.Mesh) mesh = child;
-    });
-    return mesh ? splitGeometryByRole(mesh) : {};
-  }, [obj]);
+  const roleGeometries = useMemo(() => splitGltfByRole(gltf.scene), [gltf]);
 
   // Each squad gets its own visor color — the one part of the model that's always bright,
   // always facing camera, and unmistakable at a glance (emissive, not just a tinted panel)
@@ -827,6 +904,9 @@ function InstancedTroops({ seed }: { seed: number }) {
     return buckets;
   }, [count]);
 
+  const animatedMatrix = anim ? layout[anim.variant]?.[anim.index]?.matrix : null;
+  const animatedVariant = anim ? variants[anim.variant] : null;
+
   return (
     <group>
       {variants.map((v, vi) =>
@@ -842,11 +922,21 @@ function InstancedTroops({ seed }: { seed: number }) {
               material={roleMaterial(role, v.palette, v.wear, true)}
               matrices={matrices.map((m) => m.matrix)}
               anim={anim}
-              onPick={(index) => setAnim({ variant: vi, index, start: performance.now() })}
+              onPick={(index) => setAnim({ variant: vi, index })}
             />
           );
         }),
       )}
+      {anim && animatedMatrix && animatedVariant ? (
+        <AnimatedTrooper
+          key={`${anim.variant}-${anim.index}`}
+          gltf={gltf}
+          matrix={animatedMatrix}
+          palette={animatedVariant.palette}
+          wear={animatedVariant.wear}
+          onDone={() => setAnim(null)}
+        />
+      ) : null}
     </group>
   );
 }
@@ -863,31 +953,39 @@ function TroopInstanceBucket({
   geometry: THREE.BufferGeometry;
   material: THREE.MeshStandardMaterial;
   matrices: THREE.Matrix4[];
-  anim: { variant: number; index: number; start: number } | null;
+  anim: { variant: number; index: number } | null;
   onPick: (index: number) => void;
 }) {
   const ref = useRef<THREE.InstancedMesh>(null);
+  const hiddenIndex = useRef<number | null>(null);
+  const zeroScale = useMemo(() => new THREE.Matrix4().makeScale(0, 0, 0), []);
   useEffect(() => {
     const mesh = ref.current;
     if (!mesh) return;
     matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
     mesh.instanceMatrix.needsUpdate = true;
+    hiddenIndex.current = null;
   }, [matrices]);
 
-  const scratch = useMemo(() => ({ pos: new THREE.Vector3(), quat: new THREE.Quaternion(), scale: new THREE.Vector3(), spin: new THREE.Quaternion() }), []);
+  // The tapped instance is hidden (scaled to 0) while AnimatedTrooper shows the real
+  // skinned+animated version in its place — restored the moment anim moves on or clears.
   useFrame(() => {
     const mesh = ref.current;
-    if (!mesh || !anim || anim.variant !== variant) return;
-    const base = matrices[anim.index];
-    if (!base) return;
-    const t = Math.min(1, (performance.now() - anim.start) / TROOP_ANIM_MS);
-    base.decompose(scratch.pos, scratch.quat, scratch.scale);
-    scratch.pos.y += Math.sin(t * Math.PI) * 0.22;
-    scratch.spin.setFromAxisAngle(UP_AXIS, t * Math.PI * 2);
-    scratch.quat.multiply(scratch.spin);
-    const m = new THREE.Matrix4().compose(scratch.pos, scratch.quat, scratch.scale);
-    mesh.setMatrixAt(anim.index, m);
-    mesh.instanceMatrix.needsUpdate = true;
+    if (!mesh) return;
+    const targetIndex = anim && anim.variant === variant ? anim.index : null;
+    if (hiddenIndex.current !== null && hiddenIndex.current !== targetIndex) {
+      const base = matrices[hiddenIndex.current];
+      if (base) {
+        mesh.setMatrixAt(hiddenIndex.current, base);
+        mesh.instanceMatrix.needsUpdate = true;
+      }
+      hiddenIndex.current = null;
+    }
+    if (targetIndex !== null && hiddenIndex.current !== targetIndex) {
+      mesh.setMatrixAt(targetIndex, zeroScale);
+      mesh.instanceMatrix.needsUpdate = true;
+      hiddenIndex.current = targetIndex;
+    }
   });
   return (
     <instancedMesh
