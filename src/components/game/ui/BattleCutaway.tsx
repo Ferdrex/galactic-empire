@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { battleSpritePath, type EnemyTier, ENEMY_TIER_COLOR, ENEMY_TIER_LABEL, enemyTier } from "@/game/battle-sprites";
 import { useGame } from "@/game/store";
 
@@ -39,6 +39,130 @@ function PixelSprite({ who, color, facing }: { who: "imperial" | EnemyTier; colo
   );
 }
 
+interface SpriteFrame {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  duration: number;
+}
+
+/** Reads Aseprite's own "Export Sprite Sheet" JSON (Array mode) — the file a real Aseprite
+ * export produces with no translation needed, so dropping a new `<who>-attack.png` +
+ * `<who>-attack.json` pair in public/sprites/battle/ is a straight file swap, no code change.
+ * 404/parse failure both resolve to null so the caller falls back to the static PixelSprite. */
+async function loadSpriteSheet(who: string): Promise<{ image: string; frames: SpriteFrame[] } | null> {
+  try {
+    const res = await fetch(`/sprites/battle/${who}-attack.json`);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const rawFrames: unknown[] = Array.isArray(data.frames) ? data.frames : Object.values(data.frames ?? {});
+    const frames: SpriteFrame[] = rawFrames.map((f) => {
+      const rf = f as { frame: { x: number; y: number; w: number; h: number }; duration?: number };
+      return { x: rf.frame.x, y: rf.frame.y, w: rf.frame.w, h: rf.frame.h, duration: rf.duration ?? 100 };
+    });
+    const image = data.meta?.image as string | undefined;
+    if (!image || frames.length === 0) return null;
+    return { image, frames };
+  } catch {
+    return null;
+  }
+}
+
+/** Frame-by-frame playback of a real sprite-sheet animation on a <canvas> — this is what
+ * an actual 2D game animation looks like (crop the right cell, hold for its own duration,
+ * advance), as opposed to sliding/fading a single static pose with CSS. Plays through once
+ * and calls onDone; the caller keeps showing the static PixelSprite until this is ready and
+ * again once it finishes, so there's never a blank gap. */
+function SpriteSheetAnimation({
+  who,
+  facing,
+  onDone,
+}: {
+  who: "imperial" | EnemyTier;
+  facing: "right" | "left";
+  onDone: () => void;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
+
+  useEffect(() => {
+    let cancelled = false;
+    let timer: number | null = null;
+    loadSpriteSheet(who).then((sheet) => {
+      if (cancelled || !sheet) return;
+      const img = new Image();
+      img.src = `/sprites/battle/${sheet.image}`;
+      img.onload = () => {
+        if (cancelled) return;
+        const canvas = canvasRef.current;
+        const ctx = canvas?.getContext("2d");
+        if (!canvas || !ctx) return;
+        ctx.imageSmoothingEnabled = false;
+        let i = 0;
+        const drawAndSchedule = () => {
+          if (cancelled) return;
+          const f = sheet.frames[i]!;
+          canvas.width = f.w;
+          canvas.height = f.h;
+          ctx.clearRect(0, 0, f.w, f.h);
+          ctx.drawImage(img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
+          if (i < sheet.frames.length - 1) {
+            timer = window.setTimeout(() => {
+              i += 1;
+              drawAndSchedule();
+            }, f.duration);
+          } else {
+            timer = window.setTimeout(() => onDoneRef.current(), f.duration);
+          }
+        };
+        drawAndSchedule();
+      };
+    });
+    return () => {
+      cancelled = true;
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [who]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      style={{ width: 128, height: 192, imageRendering: "pixelated", transform: facing === "left" ? "scaleX(-1)" : undefined }}
+    />
+  );
+}
+
+/** Static pose until the clash beat, then the real frame-by-frame attack animation if one
+ * exists for this character — falls back to just staying on the static pose otherwise. */
+function CombatFigure({
+  who,
+  color,
+  facing,
+  attacking,
+}: {
+  who: "imperial" | EnemyTier;
+  color: string;
+  facing: "right" | "left";
+  attacking: boolean;
+}) {
+  const [hasAnim, setHasAnim] = useState<boolean | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    loadSpriteSheet(who).then((s) => !cancelled && setHasAnim(!!s));
+    return () => {
+      cancelled = true;
+    };
+  }, [who]);
+  const [played, setPlayed] = useState(false);
+
+  if (attacking && hasAnim && !played) {
+    return <SpriteSheetAnimation who={who} facing={facing} onDone={() => setPlayed(true)} />;
+  }
+  return <PixelSprite who={who} color={color} facing={facing} />;
+}
+
 export function BattleCutaway({ planetId }: { planetId?: string }) {
   const sistemas = useGame((s) => s.sistemas);
   const [phase, setPhase] = useState<"advance" | "clash" | "hold">("advance");
@@ -68,7 +192,7 @@ export function BattleCutaway({ planetId }: { planetId?: string }) {
       <p className="mb-6 font-display text-[11px] tracking-[0.32em] text-primary">CHOQUE EN LA SUPERFICIE</p>
       <div className="relative flex w-full max-w-md items-center justify-between px-10 sm:px-16">
         <div style={{ animation: "battle-advance-l 0.6s ease-out both" }}>
-          <PixelSprite who="imperial" color="#d4b45a" facing="right" />
+          <CombatFigure who="imperial" color="#d4b45a" facing="right" attacking={phase !== "advance"} />
         </div>
         {phase !== "advance" ? (
           <div
@@ -77,7 +201,7 @@ export function BattleCutaway({ planetId }: { planetId?: string }) {
           />
         ) : null}
         <div style={{ animation: "battle-advance-r 0.6s ease-out both" }}>
-          <PixelSprite who={tier} color={tierColor} facing="left" />
+          <CombatFigure who={tier} color={tierColor} facing="left" attacking={phase !== "advance"} />
         </div>
       </div>
       <p className="mt-6 text-xs tracking-[0.16em] text-muted">{tierLabel.toUpperCase()}</p>
