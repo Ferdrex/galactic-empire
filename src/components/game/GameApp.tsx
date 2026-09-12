@@ -12,6 +12,7 @@ import {
 } from "@/game/audio";
 import { planetOwned } from "@/game/combat";
 import { useGame } from "@/game/store";
+import { ChroniclePanel } from "./ui/Chronicle";
 import { Hud } from "./ui/Hud";
 import { MainMenu } from "./ui/MainMenu";
 import {
@@ -183,6 +184,7 @@ export function GameApp() {
           {overlay === "tutorial" ? <Tutorial /> : null}
           {overlay === "victory" ? <EndScreen kind="victory" /> : null}
           {overlay === "defeat" ? <EndScreen kind="defeat" /> : null}
+          {overlay === "chronicle" ? <ChroniclePanel /> : null}
           <Cinematic />
           <ToastBar />
         </>

@@ -88,12 +88,18 @@ const PATCH: Record<AudioMood, { freqs: number[]; lfo: number; noise: number; pu
 };
 
 /**
- * Named-track playback: drop a file at public/audio/<name>.mp3 and it plays instead of
+ * Named-track playback: drop a file at public/audio/<name>.mp3 (or .m4a) and it plays instead of
  * (or alongside) the synthesized version. Never required — every call site here has a
  * synth fallback already running, so a missing file just means "stay procedural," with
  * no error, no retry storm (each missing name is cached after the first failed load).
  */
 const missingTracks = new Set<string>();
+
+/** Tried in order for every named track — .m4a exists because this Mac's afconvert can
+ * decode mp3 but not encode it (no licensed MP3 encoder in CoreAudio), so a locally
+ * trimmed clip comes out as AAC. Browsers play .m4a natively; no reason to prefer .mp3
+ * beyond it being what most generators hand you first. */
+const NAMED_TRACK_EXTS = ["mp3", "m4a"];
 
 function loadNamedTrack(
   name: string,
@@ -101,20 +107,25 @@ function loadNamedTrack(
   loop: boolean,
   onReady: (el: HTMLAudioElement, gain: GainNode) => void,
   onMissing: () => void,
+  extIndex = 0,
 ) {
   if (missingTracks.has(name) || !musicBus) {
     onMissing();
     return;
   }
-  const el = new Audio(`/audio/${name}.mp3`);
+  if (extIndex >= NAMED_TRACK_EXTS.length) {
+    missingTracks.add(name);
+    onMissing();
+    return;
+  }
+  const el = new Audio(`/audio/${name}.${NAMED_TRACK_EXTS[extIndex]}`);
   el.loop = loop;
   el.crossOrigin = "anonymous";
   let settled = false;
   const fail = () => {
     if (settled) return;
     settled = true;
-    missingTracks.add(name);
-    onMissing();
+    loadNamedTrack(name, audio, loop, onReady, onMissing, extIndex + 1);
   };
   el.addEventListener("error", fail, { once: true });
   el.addEventListener(

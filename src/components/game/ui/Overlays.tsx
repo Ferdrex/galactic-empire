@@ -503,6 +503,9 @@ export function PauseMenu() {
           <ImperialButton tone="cyan" onClick={() => open("settings")}>
             Configuracion
           </ImperialButton>
+          <ImperialButton tone="cyan" onClick={() => open("chronicle")}>
+            Cronica del Imperio
+          </ImperialButton>
           <ImperialButton tone="muted" onClick={() => setConfirm(true)}>
             Volver al menu
           </ImperialButton>
@@ -799,6 +802,9 @@ export function EndScreen({ kind }: { kind: "victory" | "defeat" }) {
               Seguir gobernando
             </ImperialButton>
           ) : null}
+          <ImperialButton tone="cyan" onClick={() => useGame.setState({ overlay: "chronicle" })}>
+            Ver cronica del imperio
+          </ImperialButton>
           <ImperialButton
             tone="muted"
             onClick={() => {

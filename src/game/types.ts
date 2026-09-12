@@ -58,7 +58,8 @@ export type Overlay =
   | "how"
   | "event"
   | "discovery"
-  | "fleet";
+  | "fleet"
+  | "chronicle";
 
 export type AudioMood =
   | "menu"
