@@ -120,7 +120,12 @@ function loadNamedTrack(
   }
   const el = new Audio(`/audio/${name}.${NAMED_TRACK_EXTS[extIndex]}`);
   el.loop = loop;
-  el.crossOrigin = "anonymous";
+  // No crossOrigin attribute: every named track is served from this same origin
+  // (public/audio/<name>.<ext>), so there's no CORS scenario here at all — setting
+  // crossOrigin="anonymous" anyway used to make some browsers (Safari in particular)
+  // treat createMediaElementSource's output as tainted for a resource with no CORS
+  // headers, which routes silence through the Web Audio graph while the <audio>
+  // element itself keeps "playing" — no error event, no crash, just missing sound.
   let settled = false;
   const fail = () => {
     if (settled) return;

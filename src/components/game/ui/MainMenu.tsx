@@ -21,6 +21,7 @@ export function MainMenu() {
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null);
   const [options, setOptions] = useState(false);
   const [how, setHow] = useState(false);
+  const [cinematic, setCinematic] = useState(false);
   const [diff, setDiff] = useState(false);
   const [picked, setPicked] = useState<Dificultad>("equilibrado");
   const [seed, setSeed] = useState("");
@@ -62,6 +63,15 @@ export function MainMenu() {
           </ImperialButton>
           <ImperialButton tone="muted" onClick={() => setHow(true)}>
             Como se juega
+          </ImperialButton>
+          <ImperialButton
+            tone="muted"
+            onClick={() => {
+              playSfx("ok");
+              setCinematic(true);
+            }}
+          >
+            Ver cinematica
           </ImperialButton>
           <ImperialButton tone="muted" onClick={() => setOptions(true)}>
             Opciones
@@ -199,6 +209,30 @@ export function MainMenu() {
               <ImperialButton onClick={() => setHow(false)}>Entendido</ImperialButton>
             </div>
           </ImperialWindow>
+        </div>
+      ) : null}
+
+      {cinematic ? (
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-bg/85 p-4 animate-in fade-in-0 duration-[var(--motion-fast)]">
+          <div className="w-full max-w-2xl">
+            <div className="mb-3 flex items-center justify-between">
+              <p className="font-display text-sm tracking-[0.14em] text-primary">CHOQUE EN EL BORDE IMPERIAL</p>
+              <button
+                type="button"
+                aria-label="Cerrar"
+                className="flex size-11 shrink-0 items-center justify-center rounded-[8px] border border-border text-muted hover:bg-elevated hover:text-fg"
+                onClick={() => setCinematic(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <video
+              src="/video/cinematica-batalla.mp4"
+              controls
+              autoPlay
+              className="w-full rounded-[14px] border border-primary/30"
+            />
+          </div>
         </div>
       ) : null}
 
