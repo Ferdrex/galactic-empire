@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { playCue, playMood, playSfx, setSfxVolume, setMuted, setMusicVolume } from "@/game/audio";
+import { computeBattlePlan } from "@/game/battle-sprites";
 import { planetOwned } from "@/game/combat";
 import {
   BUILDINGS,
@@ -824,9 +825,18 @@ export function Cinematic() {
   const cinematic = useGame((s) => s.cinematic);
   const finish = useGame((s) => s.finishCinematic);
   const reduced = useGame((s) => s.settings.reducedFx);
+  // A battle can run up to a minute — this grace window is just long enough that a click
+  // already in flight when the cutaway opens (e.g. the "Invadir" click itself) can't
+  // double as an instant skip, without making a deliberate skip feel unresponsive.
+  const [skippable, setSkippable] = useState(false);
 
   useEffect(() => {
-    if (!cinematic) return;
+    if (!cinematic) {
+      setSkippable(false);
+      return;
+    }
+    setSkippable(false);
+    const skipTimer = window.setTimeout(() => setSkippable(true), 280);
     if (cinematic.kind === "destroy") {
       playMood("destruccion");
       playSfx("boom");
@@ -836,17 +846,36 @@ export function Cinematic() {
       playSfx("warp");
       playMood("viaje");
     }
-    const ms = reduced ? 700 : cinematic.kind === "destroy" ? 2000 : cinematic.kind === "warp" ? 900 : 1800;
+    const ms =
+      cinematic.kind === "destroy"
+        ? reduced
+          ? 700
+          : 2000
+        : cinematic.kind === "warp"
+          ? reduced
+            ? 700
+            : 900
+          : cinematic.kind === "combat"
+            ? computeBattlePlan(cinematic.fuerzaRatio, reduced).totalMs
+            : 700;
     const t = window.setTimeout(finish, ms);
-    return () => window.clearTimeout(t);
+    return () => {
+      window.clearTimeout(skipTimer);
+      window.clearTimeout(t);
+    };
   }, [cinematic, finish, reduced]);
 
   if (!cinematic) return null;
 
   if (cinematic.kind === "combat") {
     return (
-      <button type="button" className="contents" onClick={finish} aria-label="Omitir">
-        <BattleCutaway planetId={cinematic.planetId} />
+      <button
+        type="button"
+        className="contents"
+        onClick={skippable ? finish : undefined}
+        aria-label="Omitir"
+      >
+        <BattleCutaway planetId={cinematic.planetId} fuerzaRatio={cinematic.fuerzaRatio} />
       </button>
     );
   }

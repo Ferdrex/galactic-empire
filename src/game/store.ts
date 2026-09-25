@@ -88,7 +88,7 @@ function persist(state: { jugador: Jugador; sistemas: Sistema[]; sistema: Sistem
 type Cinematic =
   | null
   | { kind: "destroy"; planetId: string }
-  | { kind: "combat"; planetId: string }
+  | { kind: "combat"; planetId: string; fuerzaRatio: number }
   | { kind: "warp" };
 
 interface GameStore {
@@ -421,7 +421,7 @@ export const useGame = create<GameStore>((set, get) => ({
       accion === "destruir" && result.exito
         ? { kind: "destroy", planetId: p.id }
         : accion === "invadir"
-          ? { kind: "combat", planetId: p.id }
+          ? { kind: "combat", planetId: p.id, fuerzaRatio: result.fuerzaRatio ?? 1 }
           : null;
     const next = {
       ...s,
@@ -533,7 +533,7 @@ export const useGame = create<GameStore>((set, get) => ({
     const rng = turnRng(jugador);
     const { ingresos, notas } = collectTribute(jugador, sistemas, rng);
     const loyaltyNotes = tickLoyalty(jugador, sistemas);
-    const { pending, signal } = tickTurnEvents(jugador, sistemas, rng);
+    const { pending, signal, dayana } = tickTurnEvents(jugador, sistemas, rng);
     const nomad = tickNomadReturn(jugador, sistemas);
     const ia = [...tickRebellion(jugador, sistemas, rng), ...tickIa(jugador, sistemas, rng), ...tickSiege(jugador, sistemas, rng)];
     if (nomad) ia.push(nomad);
@@ -545,6 +545,14 @@ export const useGame = create<GameStore>((set, get) => ({
         titulo: "La senal del Velo",
         cuerpo: signal.mensaje,
         systemId: sistemas.find((sys) => sys.nombre === "Borde del Velo")?.id,
+      };
+    } else if (dayana) {
+      jugador.logEventos = [dayana.mensaje, ...jugador.logEventos].slice(0, 40);
+      jugador.discovery = {
+        kind: "super",
+        titulo: "El jardin imposible",
+        cuerpo: dayana.mensaje,
+        systemId: sistemas.find((sys) => sys.nombre === "Jardin de Dayana")?.id,
       };
     }
     if (pending) jugador.logEventos = [`Suceso: ${pending.titulo}`, ...jugador.logEventos].slice(0, 40);
@@ -563,7 +571,13 @@ export const useGame = create<GameStore>((set, get) => ({
       turno: jugador.turno,
       ingresos,
       edificios: notas.slice(0, 8),
-      evento: signal ? { color: signal.color, mensaje: signal.mensaje } : pending ? { color: "gold", mensaje: pending.titulo } : null,
+      evento: signal
+        ? { color: signal.color, mensaje: signal.mensaje }
+        : dayana
+          ? { color: dayana.color, mensaje: dayana.mensaje }
+          : pending
+            ? { color: "gold", mensaje: pending.titulo }
+            : null,
       ia,
       logros,
       lealtad: [

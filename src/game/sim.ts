@@ -2,7 +2,7 @@ import { remember, rippleMemory } from "./civ";
 import { BUILDINGS, LOGROS, RESOURCE_META, TRIBUTO } from "./content";
 import { pickEvent } from "./events";
 import { clamp } from "./format";
-import { genSignalSystem } from "./generator";
+import { genDayanaSystem, genSignalSystem } from "./generator";
 import { mulberry32, chance, pick } from "./rng";
 import {
   OWNED_KEYS,
@@ -530,6 +530,22 @@ export function maybeSignal(j: Jugador, sistemas: Sistema[], rng: () => number, 
   };
 }
 
+/** Independent of maybeSignal/Velo on purpose — Dayana isn't part of the misterio victory
+ * chain, so it can't shift that path's timing. Chance grows with reputation, not ciencia:
+ * a devoted garden world reveals itself to a ruler the galaxy already respects. */
+export function maybeDayana(j: Jugador, sistemas: Sistema[], rng: () => number, force = false) {
+  if (j.dayanaDescubierta) return null;
+  if (!force && !chance(rng, 0.06 + j.rep / 600)) return null;
+  j.dayanaDescubierta = true;
+  const dayana = genDayanaSystem(mulberry32((j.seed ^ (j.turno + 41) * 104173) >>> 0), j.turno);
+  sistemas.push(dayana);
+  return {
+    color: "cyan" as CombatResult["color"],
+    mensaje: `Los astronomos marcan un jardin imposible bajo una estrella moribunda: ${dayana.nombre}.`,
+    id: "dayana",
+  };
+}
+
 export function tickNomadReturn(j: Jugador, sistemas: Sistema[]): IaNotice | null {
   const fav = j.favorNomada;
   if (!fav || j.turno < fav.turno) return null;
@@ -567,7 +583,8 @@ export function tickTurnEvents(j: Jugador, sistemas: Sistema[], rng: () => numbe
   const pending = pickEvent(rng, j, sistemas);
   if (pending) j.pendingEvent = pending;
   const signal = maybeSignal(j, sistemas, rng, pending?.id === "senal");
-  return { pending, signal };
+  const dayana = maybeDayana(j, sistemas, rng);
+  return { pending, signal, dayana };
 }
 
 export function objetivoTexto(j: Jugador, sistemas: Sistema[]): string {

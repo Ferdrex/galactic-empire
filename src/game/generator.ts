@@ -334,6 +334,64 @@ export function genSignalSystem(rng: Rng, turno: number, used?: Set<string>): Si
   return sistema;
 }
 
+/** A second hand-authored discoverable super world, independent of the Velo mystery
+ * chain (own flag, own trigger — see maybeDayana in sim.ts) so it never touches the
+ * misterio victory timing. A "sagrado" garden world orbiting a dying red giant: eternal
+ * red twilight, a devoted people, a legend about the guardian it's named for. */
+export function genDayanaSystem(rng: Rng, turno: number, used?: Set<string>): Sistema {
+  const ctx: GenContext = { used: used ?? new Set(), turno, dificultad: "equilibrado", worldSeed: 1 };
+  const sistema = genSistema(rng, turno, "equilibrado", 1, ctx.used);
+  sistema.nombre = "Jardin de Dayana";
+  sistema.catalogo = "DAY-0";
+  sistema.tipo = "Gigante Roja";
+  sistema.mapX = 14;
+  sistema.mapY = 82;
+  sistema.conocimiento = "detectado";
+  sistema.anomalia = true;
+  sistema.abandonado = false;
+  const garden = sistema.planetas[0]!;
+  garden.nombre = "Dayana";
+  garden.catalogo = "DAY-0a";
+  garden.nombreNativo = "Dayana";
+  garden.nombreEpico = "Dayana, el Jardin que no se Marchita";
+  garden.nameOrigin = "religious";
+  garden.nameFamily = "religious";
+  garden.tipo = "Selvatico";
+  garden.superTipo = "sagrado";
+  garden.vida = true;
+  garden.radio = 9800;
+  garden.bioma = "Selva eterna bajo luz roja";
+  garden.recurso = "Frutos de dosel";
+  garden.atmosfera = "respirable";
+  garden.recursos = {
+    primario: { id: "biologicos", riqueza: 5, revelado: false },
+    secundario: { id: "conocimiento", riqueza: 3, revelado: false },
+    oculto: { id: "artefactos", riqueza: 4, revelado: false },
+  };
+  garden.civ = genCivilizacion(rng, { family: "religious", tipo: "Selvatico", superTipo: "sagrado", used: ctx.used });
+  garden.civ.nombre = "Los Guardianes de Dayana";
+  garden.civ.tech = 8;
+  garden.civ.felicidad = 95;
+  garden.civ.militarismo = 12;
+  garden.civ.historia = [
+    "Año 0: Dayana entrego su aliento al ultimo arbol.",
+    "Año de la Savia: el jardin no volvio a marchitarse.",
+  ];
+  garden.civ.cronica = [
+    { anno: 0, texto: "Dayana entrego su aliento al ultimo arbol.", causa: "origen" },
+    { anno: 1, texto: "El jardin no volvio a marchitarse.", causa: "jardin" },
+  ];
+  garden.lealtad = 50;
+  garden.conocimiento = "detectado";
+  garden.anomalia = true;
+  garden.ruinas = false;
+  garden.senales = false;
+  garden.dna.rareza = 92;
+  garden.dna.potencialCientifico = 55;
+  sistema.planetas[0] = garden;
+  return sistema;
+}
+
 export function applyKnowledge(p: Planeta, level: Planeta["conocimiento"], xeno: boolean) {
   const order: Planeta["conocimiento"][] = ["desconocido", "detectado", "explorado", "estudiado", "conocido"];
   if (order.indexOf(level) > order.indexOf(p.conocimiento)) p.conocimiento = level;

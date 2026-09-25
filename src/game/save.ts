@@ -331,6 +331,7 @@ export function blankJugadorFields(d: Jugador["dificultad"] = "equilibrado"): Ju
     derrota: false,
     senalDescubierta: false,
     umbralEstudiado: false,
+    dayanaDescubierta: false,
     dificultad: d,
     acciones: accionesMaxFor(d),
     accionesMax: accionesMaxFor(d),

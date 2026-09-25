@@ -375,6 +375,7 @@ export interface Jugador {
   derrota: boolean;
   senalDescubierta: boolean;
   umbralEstudiado: boolean;
+  dayanaDescubierta: boolean;
   dificultad: Dificultad;
   acciones: number;
   accionesMax: number;
@@ -406,6 +407,10 @@ export interface CombatResult {
   influencia?: number;
   artefactos?: number;
   hecho?: HechoDiplomatico;
+  /** Attack/defense ratio from invadir() — how lopsided this fight was. Drives the 3D
+   * battle cinematic's duration and casualties (see game/battle.ts); absent for every
+   * action that isn't an invasion. 99 is the sentinel for "no organized defense at all". */
+  fuerzaRatio?: number;
 }
 
 export interface AccionEstimado {

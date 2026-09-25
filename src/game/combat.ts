@@ -347,7 +347,7 @@ function invadir(p: Planeta, j: Jugador): CombatResult {
         `${p.nombre} es territorio imperial. Lealtad baja: vigila rebeliones.`,
       ],
       "invadido",
-      { rep: -8, rec: ri(rng, 300, 799), hecho: "invasion" },
+      { rep: -8, rec: ri(rng, 300, 799), hecho: "invasion", fuerzaRatio: 99 },
     );
   }
   const atq = poderAtaque(j);
@@ -372,6 +372,7 @@ function invadir(p: Planeta, j: Jugador): CombatResult {
       rec: ri(rng, 500, 1199) + bonus,
       flota: -sat,
       hecho: "invasion",
+      fuerzaRatio: ratio,
     });
   }
   if (ratio > 1.1) {
@@ -391,7 +392,7 @@ function invadir(p: Planeta, j: Jugador): CombatResult {
         `${p.nombre} conquistado. Pacificalo antes de que se rebele.`,
       ],
       "invadido",
-      { rep: -22, rec: ri(rng, 200, 699) + bonus, flota: -nv, sold: -sv, hecho: "invasion" },
+      { rep: -22, rec: ri(rng, 200, 699) + bonus, flota: -nv, sold: -sv, hecho: "invasion", fuerzaRatio: ratio },
     );
   }
   if (ratio > 0.65) {
@@ -404,7 +405,7 @@ function invadir(p: Planeta, j: Jugador): CombatResult {
     return fallo("DERROTA TACTICA", "red", [
       `Tech ${civ.tech} de ${civ.nombre} supera tus estimaciones (fuerza ${ratio.toFixed(1)}x).`,
       `Pierdes ${nv} naves y ${fmtSold(sv)} soldados. Retirada.`,
-    ], { rep: -12, flota: -nv, sold: -sv });
+    ], { rep: -12, flota: -nv, sold: -sv, fuerzaRatio: ratio });
   }
   let nv = navesPerdidas(ri(rng, 3, 7), j) + sat;
   let sv = soldPerdidos(ri(rng, 5000, 19999), j);
@@ -416,7 +417,7 @@ function invadir(p: Planeta, j: Jugador): CombatResult {
     `${civ.nombre} tendia una trampa. Tech ${civ.tech}. Fuerza ${ratio.toFixed(1)}x.`,
     `Pierdes ${nv} naves y ${fmtSold(sv)} soldados.`,
     "Mensaje: No vuelvas.",
-  ], { rep: -28, flota: -nv, sold: -sv });
+  ], { rep: -28, flota: -nv, sold: -sv, fuerzaRatio: ratio });
 }
 
 function controlar(p: Planeta, j: Jugador): CombatResult {

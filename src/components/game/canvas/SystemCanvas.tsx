@@ -2,8 +2,9 @@ import { Canvas, useFrame, useLoader } from "@react-three/fiber";
 import { Html, OrbitControls, PerspectiveCamera, Stars } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { GLTFLoader, SkeletonUtils, type GLTF, type OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import { GLTFLoader, mergeBufferGeometries, SkeletonUtils, type GLTF, type OrbitControls as OrbitControlsImpl } from "three-stdlib";
 
+import { computeBattlePlan, enemyTier, type BattlePlan, type EnemyTier } from "@/game/battle-sprites";
 import { ESTADO_COLOR, NOMBRES_SUPER, STAR_COLOR, TIPOS } from "@/game/content";
 import { planetOwned } from "@/game/combat";
 import { BIOME_COLORS, SUPER_GLOW } from "@/game/palette";
@@ -551,12 +552,13 @@ const SHIP_MODELS = [
   "/models/ships/gen-transport.glb",
 ];
 
-const TROOP_MODELS = ["/models/troops/gen-trooper.glb"];
+const TROOP_MODELS = ["/models/troops/imperio-soldado.glb"];
 
 /** Structural-role lookup by the glTF material's own name — both the rig AI's own
- * convention (Gen*) and this project's original Blender export names (Troop*) map
- * directly, no size-ranking needed. Anything else (the itch.io pack ships' original
- * hull sub-materials, e.g. "Material.010") falls through to size-ranking in
+ * convention (Gen*), this project's original Blender export names (Troop*), and the
+ * newer hand-built Imperial soldier's own material names (Imp_*) map directly, no
+ * size-ranking needed. Anything else (the itch.io pack ships' original hull
+ * sub-materials, e.g. "Material.010") falls through to size-ranking in
  * paintByMaterialName below, same heuristic classifyAndColor used for raw OBJ groups. */
 const NAMED_ROLE: Record<string, 0 | 1 | 2 | 3> = {
   GenHull: 0,
@@ -567,7 +569,18 @@ const NAMED_ROLE: Record<string, 0 | 1 | 2 | 3> = {
   TroopArmor: 1,
   TroopGear: 2,
   TroopVisor: 3,
+  Imp_Blanco: 0,
+  Imp_Negro: 1,
+  Arma: 1,
+  Imp_Rojo: 2,
+  Imp_Visor: 3,
 };
+
+/** Muzzle-flash and laser-bolt materials on the new Imperial soldier are combat VFX, not
+ * body armor — they must keep their own bright color no matter which faction palette or
+ * squad visor tint is being applied, and they're excluded outright from the static
+ * instanced crowd (see splitGltfByRole) since a formation at rest has nothing to flash. */
+const VFX_MATERIALS = new Set(["Laser", "Fogonazo"]);
 
 /**
  * One material recipe per structural role, not just a color. Hull/panel read as brushed
@@ -640,6 +653,7 @@ function paintByMaterialName(root: THREE.Object3D, palette: ShipPalette, wear: n
   const usedRoles = new Set<0 | 1 | 2 | 3>();
   for (const mesh of meshes) {
     const name = Array.isArray(mesh.material) ? undefined : mesh.material?.name;
+    if (name && VFX_MATERIALS.has(name)) continue;
     const role = name ? NAMED_ROLE[name] : undefined;
     if (role !== undefined) {
       mesh.material = roleMaterial(role, palette, wear, dull);
@@ -733,18 +747,26 @@ function HangarShip({
  * formation — see AnimatedTrooper for the one real skinned+animated copy.
  */
 function splitGltfByRole(root: THREE.Object3D): Partial<Record<0 | 1 | 2 | 3, THREE.BufferGeometry>> {
+  // The old gen-trooper rig was one skinned mesh already laid out in full-body bind-pose
+  // space, so grabbing its per-role sub-geometry as-is was enough. The Imperial soldier is
+  // a hierarchy of ~40 separate part meshes, each authored in its OWN joint's local space
+  // (a pelvis mesh doesn't know where the hip empty placed it) — so every part's geometry
+  // has to be baked into root-space with its rest-pose matrixWorld before it can be merged
+  // with its role-mates into one static InstancedMesh geometry.
+  root.updateWorldMatrix(true, true);
   const meshes: THREE.Mesh[] = [];
   root.traverse((child) => {
     if (child instanceof THREE.Mesh) meshes.push(child);
   });
-  const result: Partial<Record<0 | 1 | 2 | 3, THREE.BufferGeometry>> = {};
+  const byRole: Record<0 | 1 | 2 | 3, THREE.BufferGeometry[]> = { 0: [], 1: [], 2: [], 3: [] };
   const unnamed: THREE.Mesh[] = [];
   const usedRoles = new Set<0 | 1 | 2 | 3>();
   for (const mesh of meshes) {
     const name = Array.isArray(mesh.material) ? undefined : mesh.material?.name;
+    if (name && VFX_MATERIALS.has(name)) continue; // muzzle flash/laser: nothing to show at rest
     const role = name ? NAMED_ROLE[name] : undefined;
     if (role !== undefined) {
-      result[role] = mesh.geometry;
+      byRole[role].push(mesh.geometry.clone().applyMatrix4(mesh.matrixWorld));
       usedRoles.add(role);
     } else {
       unnamed.push(mesh);
@@ -761,8 +783,15 @@ function splitGltfByRole(root: THREE.Object3D): Partial<Record<0 | 1 | 2 | 3, TH
     const openRoles = ([0, 1, 2, 3] as const).filter((r) => !usedRoles.has(r));
     const roleSeq = openRoles.length ? openRoles : ([0, 1, 2, 3] as const);
     sized.forEach(({ mesh }, i) => {
-      result[roleSeq[i % roleSeq.length]!] = mesh.geometry;
+      const role = roleSeq[i % roleSeq.length]!;
+      byRole[role].push(mesh.geometry.clone().applyMatrix4(mesh.matrixWorld));
     });
+  }
+  const result: Partial<Record<0 | 1 | 2 | 3, THREE.BufferGeometry>> = {};
+  for (const role of [0, 1, 2, 3] as const) {
+    const geos = byRole[role];
+    if (geos.length === 0) continue;
+    result[role] = geos.length === 1 ? geos[0] : (mergeBufferGeometries(geos) ?? geos[0]);
   }
   return result;
 }
@@ -825,7 +854,7 @@ function AnimatedTrooper({
     const mixer = new THREE.AnimationMixer(clone);
     mixerRef.current = mixer;
     const idle = THREE.AnimationClip.findByName(gltf.animations, "Idle");
-    const attack = THREE.AnimationClip.findByName(gltf.animations, "Attack");
+    const attack = THREE.AnimationClip.findByName(gltf.animations, "Atacar");
     if (idle) mixer.clipAction(idle).play();
     let fallback: number | null = null;
     if (attack) {
@@ -1085,6 +1114,459 @@ function FleetHallScene() {
   );
 }
 
+const IMPERIAL_BATTLE_MODEL = "/models/troops/imperio-soldado.glb";
+const ENEMY_BATTLE_MODEL: Record<EnemyTier, string> = {
+  primitivo: "/models/troops/enemigo-primitivo.glb",
+  industrial: "/models/troops/enemigo-industrial.glb",
+  avanzado: "/models/troops/enemigo-avanzado.glb",
+  elite: "/models/troops/enemigo-elite.glb",
+};
+
+type BattleClip = "Idle" | "Atacar" | "Caminar" | "Morir";
+type UnitState = "advance" | "fighting" | "fleeing" | "dead";
+const BATTLE_UNITS_PER_SIDE = 5;
+/** Rows of the battle line, in depth. The camera sits off-axis (see BattleScene3D) so this
+ * separation actually reads as a formation instead of five soldiers hiding behind each
+ * other; the zigzag X stagger keeps the front rank from eclipsing the back one head-on. */
+const BATTLE_LANES: { z: number; xStagger: number }[] = [
+  { z: -1.6, xStagger: 0.55 },
+  { z: -0.8, xStagger: 0.1 },
+  { z: 0, xStagger: 0.45 },
+  { z: 0.8, xStagger: 0.05 },
+  { z: 1.6, xStagger: 0.5 },
+];
+/** How far a unit may creep toward the enemy line over the course of the fight. */
+const BATTLE_MAX_PUSH = 0.8;
+
+interface UnitPlan {
+  laneZ: number;
+  /** Pushes back ranks away from the center line so they stay visible past the front rank. */
+  laneXStagger: number;
+  attackSeed: number;
+  dieAtMs: number | null;
+  fleeAtMs: number | null;
+}
+
+/** Per-side casualty/flee schedule derived from the same BattlePlan the DOM overlay
+ * uses — built once per battle (memoized on the plan+planet), not recomputed per frame. */
+function buildSideSchedule(lossShare: number, routedSide: boolean, plan: BattlePlan): UnitPlan[] {
+  const n = BATTLE_UNITS_PER_SIDE;
+  const deaths = Math.min(n, Math.round(lossShare * n));
+  const clashStart = plan.advanceMs;
+  const clashEnd = routedSide ? plan.breakMs : plan.totalMs * 0.92;
+  const span = Math.max(1, clashEnd - clashStart);
+  return Array.from({ length: n }, (_, i) => {
+    const dies = i < deaths;
+    const dieAtMs = dies ? clashStart + span * ((i + 1) / (deaths + 1)) * 0.85 + Math.random() * span * 0.1 : null;
+    const fleeAtMs = routedSide && !dies ? plan.breakMs : null;
+    const lane = BATTLE_LANES[i % BATTLE_LANES.length]!;
+    return { laneZ: lane.z, laneXStagger: lane.xStagger, attackSeed: Math.random(), dieAtMs, fleeAtMs };
+  });
+}
+
+/**
+ * One rigged, skinned fighter (real bones + IK) in the multi-unit battle cutaway. Reads
+ * an absolute battle clock (clockRef, updated once per frame by BattleScene3D) rather
+ * than its own phase prop, so N independently-timed units can advance/fight/die/flee on
+ * one shared timeline without each needing a React state update to change behavior.
+ * Materials are kept as authored (unlike ShipModel/paintByMaterialName) — an enemy's
+ * leather/bronze or armor palette IS the character, not a faction hull to recolor.
+ */
+function BattleUnit({
+  path,
+  standX: standXBase,
+  startX: startXBase,
+  faceDir,
+  laneZ,
+  laneXStagger,
+  attackSeed,
+  dieAtMs,
+  fleeAtMs,
+  advanceMs,
+  clockRef,
+  shakeRef,
+}: {
+  path: string;
+  standX: number;
+  startX: number;
+  faceDir: 1 | -1;
+  laneZ: number;
+  laneXStagger: number;
+  attackSeed: number;
+  dieAtMs: number | null;
+  fleeAtMs: number | null;
+  advanceMs: number;
+  clockRef: React.MutableRefObject<{ ms: number }>;
+  /** Shared camera-trauma accumulator (see BattleCameraRig) — every unit bumps it on
+   * fire/death instead of the old single-clash flash, so the shake reads as the ongoing
+   * roar of a real firefight rather than one flinch at the start. */
+  shakeRef: React.MutableRefObject<number>;
+}) {
+  // Back ranks sit further from the center line, on their own side.
+  const standX = standXBase - faceDir * laneXStagger;
+  const startX = startXBase - faceDir * laneXStagger;
+  const gltf = useLoader(GLTFLoader, path);
+  const groupRef = useRef<THREE.Group>(null);
+  const rotGroupRef = useRef<THREE.Group>(null);
+  const mixerRef = useRef<THREE.AnimationMixer | null>(null);
+  const actionsRef = useRef<Partial<Record<BattleClip, THREE.AnimationAction>>>({});
+  const stateRef = useRef<UnitState>("advance");
+  const nextAttackAtRef = useRef(advanceMs + attackSeed * 1000);
+  const attackUntilRef = useRef(0);
+  const fleeStartRef = useRef<number | null>(null);
+  const fleeStartXRef = useRef(startX);
+  // Creeping pressure on the enemy line: fighters don't stand rooted, they push forward
+  // in short bursts between volleys, which is what makes the line look alive.
+  const pushRef = useRef(0);
+  const nextPushAtRef = useRef(advanceMs + 1200 + attackSeed * 2500);
+  const pushUntilRef = useRef(0);
+  const pushStartRef = useRef(0);
+  const pushFromRef = useRef(0);
+  const pushToRef = useRef(0);
+  /** Battle-clock timestamp of this unit's last attack fire — read by MuzzleFlash below
+   * to trigger its own short-lived particle burst without a React state update per shot. */
+  const lastFireMsRef = useRef(-Infinity);
+
+  const facing = faceDir > 0 ? -Math.PI / 2 : Math.PI / 2;
+
+  const rig = useMemo(() => {
+    const clone = SkeletonUtils.clone(gltf.scene);
+    const box = new THREE.Box3().setFromObject(clone);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const center = new THREE.Vector3();
+    box.getCenter(center);
+    const height = size.y || 1.7;
+    const mixer = new THREE.AnimationMixer(clone);
+    const actions: Partial<Record<BattleClip, THREE.AnimationAction>> = {};
+    (["Idle", "Atacar", "Caminar", "Morir"] as const).forEach((name) => {
+      const clip = THREE.AnimationClip.findByName(gltf.animations, name);
+      if (clip) actions[name] = mixer.clipAction(clip);
+    });
+    mixerRef.current = mixer;
+    actionsRef.current = actions;
+    // Recenter on X/Z and drop feet to y=0 in local space — these rigs' own root-bone
+    // placement isn't guaranteed to sit at the origin, so anchoring by raw (x, 0, z)
+    // without this used to put fighters mostly out of frame.
+    return { object: clone, invScale: 1.7 / height, offset: [-center.x, -box.min.y, -center.z] as [number, number, number] };
+  }, [gltf]);
+
+  useEffect(() => {
+    stateRef.current = "advance";
+    nextAttackAtRef.current = advanceMs + attackSeed * 1000;
+    attackUntilRef.current = 0;
+    fleeStartRef.current = null;
+    actionsRef.current.Caminar?.reset().setLoop(THREE.LoopRepeat, Number.POSITIVE_INFINITY).play();
+    if (groupRef.current) groupRef.current.position.set(startX, 0, laneZ);
+    if (rotGroupRef.current) rotGroupRef.current.rotation.y = facing;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gltf]);
+
+  useFrame((_, delta) => {
+    mixerRef.current?.update(delta);
+    const ms = clockRef.current.ms;
+    const actions = actionsRef.current;
+    const group = groupRef.current;
+    if (!group) return;
+
+
+    let state: UnitState;
+    if (dieAtMs != null && ms >= dieAtMs) state = "dead";
+    else if (fleeAtMs != null && ms >= fleeAtMs) state = "fleeing";
+    else if (ms < advanceMs) state = "advance";
+    else state = "fighting";
+
+    if (state !== stateRef.current) {
+      stateRef.current = state;
+      if (state === "dead") {
+        Object.values(actions).forEach((a) => a?.fadeOut(0.15));
+        const die = actions.Morir;
+        if (die) {
+          die.reset();
+          die.setLoop(THREE.LoopOnce, 1);
+          die.clampWhenFinished = true;
+          die.fadeIn(0.15).play();
+        }
+        shakeRef.current = Math.min(1, shakeRef.current + 0.22);
+      } else if (state === "fleeing") {
+        Object.values(actions).forEach((a) => a?.fadeOut(0.15));
+        actions.Caminar?.reset().setLoop(THREE.LoopRepeat, Number.POSITIVE_INFINITY).fadeIn(0.2).play();
+        fleeStartRef.current = ms;
+        fleeStartXRef.current = group.position.x;
+        if (rotGroupRef.current) rotGroupRef.current.rotation.y = facing + Math.PI;
+      } else if (state === "fighting") {
+        actions.Caminar?.fadeOut(0.2);
+        actions.Idle?.reset().setLoop(THREE.LoopRepeat, Number.POSITIVE_INFINITY).fadeIn(0.2).play();
+      }
+    }
+
+    if (state === "advance") {
+      const t = Math.min(1, ms / Math.max(1, advanceMs));
+      group.position.set(startX + (standX - startX) * t, 0, laneZ);
+    } else if (state === "fleeing") {
+      const fleeX = standX + (startX - standX) * 1.7;
+      const t = Math.min(1, (ms - (fleeStartRef.current ?? ms)) / 1500);
+      group.position.set(fleeStartXRef.current + (fleeX - fleeStartXRef.current) * t, 0, laneZ);
+    } else if (state === "fighting") {
+      const atk = actions.Atacar;
+      const idle = actions.Idle;
+
+      // Short forward push toward the enemy line, walked (not slid) and never past
+      // BATTLE_MAX_PUSH so the two lines close distance without interpenetrating.
+      if (ms >= nextPushAtRef.current && ms >= attackUntilRef.current && ms >= pushUntilRef.current) {
+        const next = Math.min(BATTLE_MAX_PUSH, pushRef.current + 0.12 + Math.random() * 0.2);
+        if (next > pushRef.current + 0.02) {
+          pushFromRef.current = pushRef.current;
+          pushToRef.current = next;
+          pushRef.current = next;
+          pushStartRef.current = ms;
+          pushUntilRef.current = ms + 700;
+          idle?.fadeOut(0.12);
+          atk?.fadeOut(0.1);
+          actions.Caminar?.reset().setLoop(THREE.LoopRepeat, Number.POSITIVE_INFINITY).fadeIn(0.12).play();
+        }
+        nextPushAtRef.current = ms + 3000 + Math.random() * 4000;
+      }
+
+      if (ms < pushUntilRef.current) {
+        const t = Math.min(1, (ms - pushStartRef.current) / 700);
+        const off = pushFromRef.current + (pushToRef.current - pushFromRef.current) * t;
+        group.position.set(standX + faceDir * off, 0, laneZ);
+        return;
+      }
+      if (pushUntilRef.current > 0) {
+        pushUntilRef.current = 0;
+        actions.Caminar?.fadeOut(0.15);
+        idle?.reset().setLoop(THREE.LoopRepeat, Number.POSITIVE_INFINITY).fadeIn(0.15).play();
+      }
+
+      group.position.set(standX + faceDir * pushRef.current, 0, laneZ);
+      if (ms >= nextAttackAtRef.current) {
+        if (atk) {
+          idle?.fadeOut(0.1);
+          atk.reset();
+          atk.setLoop(THREE.LoopOnce, 1);
+          atk.clampWhenFinished = true;
+          atk.fadeIn(0.1).play();
+          const durMs = atk.getClip().duration * 1000;
+          attackUntilRef.current = ms + durMs;
+          nextAttackAtRef.current = ms + durMs + 900 + Math.random() * 900;
+          lastFireMsRef.current = ms;
+          shakeRef.current = Math.min(1, shakeRef.current + 0.1);
+        } else {
+          nextAttackAtRef.current = ms + 1500;
+        }
+      } else if (attackUntilRef.current > 0 && ms >= attackUntilRef.current) {
+        attackUntilRef.current = 0;
+        idle?.reset().setLoop(THREE.LoopRepeat, Number.POSITIVE_INFINITY).fadeIn(0.2).play();
+        atk?.fadeOut(0.2);
+      }
+    }
+    // "dead" needs no per-frame position/action work — Morir is already clamped in place.
+  });
+
+  return (
+    <group ref={groupRef} position={[startX, 0, laneZ]}>
+      <group ref={rotGroupRef} rotation={[0, facing, 0]} scale={rig.invScale}>
+        <primitive object={rig.object} position={rig.offset} />
+      </group>
+      <MuzzleFlash fireMsRef={lastFireMsRef} clockRef={clockRef} faceDir={faceDir} />
+    </group>
+  );
+}
+
+/** Short-lived particle burst fired from a unit's own group whenever it lands a shot —
+ * a handful of points scattering toward the enemy line and fading over ~260ms. Reads
+ * the shared battle clock rather than local timers so it stays in lockstep with the
+ * mixer even if a frame hitches, and re-seeds only when lastFireMsRef actually changes
+ * (one burst per shot, not one per frame). */
+function MuzzleFlash({
+  fireMsRef,
+  clockRef,
+  faceDir,
+}: {
+  fireMsRef: React.MutableRefObject<number>;
+  clockRef: React.MutableRefObject<{ ms: number }>;
+  faceDir: 1 | -1;
+}) {
+  const pointsRef = useRef<THREE.Points>(null);
+  const seenFireMsRef = useRef(-Infinity);
+  const velocitiesRef = useRef(new Float32Array(7 * 3));
+  const geometry = useMemo(() => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(7 * 3), 3));
+    return geo;
+  }, []);
+  const BURST_LIFE_MS = 260;
+
+  useFrame(() => {
+    const points = pointsRef.current;
+    if (!points) return;
+    const fireMs = fireMsRef.current;
+    const age = clockRef.current.ms - fireMs;
+    if (age < 0 || age > BURST_LIFE_MS) {
+      points.visible = false;
+      return;
+    }
+    const pos = geometry.attributes.position!.array as Float32Array;
+    const vel = velocitiesRef.current;
+    if (fireMs !== seenFireMsRef.current) {
+      seenFireMsRef.current = fireMs;
+      for (let i = 0; i < 7; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 0.6 + Math.random() * 1.4;
+        vel[i * 3] = faceDir * (0.5 + Math.random() * 0.8);
+        vel[i * 3 + 1] = Math.sin(a) * s * 0.4;
+        vel[i * 3 + 2] = Math.cos(a) * s * 0.4;
+      }
+    }
+    const t = age / BURST_LIFE_MS;
+    for (let i = 0; i < 7; i++) {
+      pos[i * 3] = vel[i * 3]! * t;
+      pos[i * 3 + 1] = vel[i * 3 + 1]! * t;
+      pos[i * 3 + 2] = vel[i * 3 + 2]! * t;
+    }
+    geometry.attributes.position!.needsUpdate = true;
+    points.visible = true;
+    (points.material as THREE.PointsMaterial).opacity = 1 - t;
+  });
+
+  return (
+    <points ref={pointsRef} geometry={geometry} position={[faceDir * 0.35, 1.15, 0]} visible={false}>
+      <pointsMaterial
+        size={0.09}
+        color="#ffd9a0"
+        transparent
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+        sizeAttenuation
+      />
+    </points>
+  );
+}
+
+/**
+ * Replaces the old 2D pixel-sprite clash (BattleCutaway.tsx) with a real multi-unit
+ * battle between rigged Blender models — a fireteam of Imperial soldiers against
+ * whichever enemy tier this planet's defenders read as (see enemyTier). Duration and
+ * casualties come from the SAME attack/defense ratio invadir() used to decide the real
+ * outcome (see computeBattlePlan), so a curb-stomp reads as one and an evenly matched
+ * fight actually drags out. Swapped in by AppCanvas whenever a "combat" cinematic is
+ * active, same one-Canvas-for-everything approach as the menu/system/fleet scenes so no
+ * second WebGL context ever coexists with this one.
+ */
+/** Camera that jitters on a decaying "trauma" value instead of a fixed shake amplitude —
+ * every unit's shot or death bumps shakeRef (see BattleUnit), so a lopsided curb-stomp
+ * with volleys going off constantly reads as a rolling boil rather than one flinch, while
+ * a quiet standoff between shots settles back to a still frame. Squaring trauma before
+ * applying it (shake = trauma²) keeps small bumps barely noticeable and lets only a real
+ * flurry of hits actually rattle the frame. */
+function BattleCameraRig({
+  base,
+  lookAt,
+  shakeRef,
+}: {
+  base: [number, number, number];
+  lookAt: [number, number, number];
+  shakeRef: React.MutableRefObject<number>;
+}) {
+  const camRef = useRef<THREE.PerspectiveCamera>(null);
+  useFrame((_, delta) => {
+    shakeRef.current = Math.max(0, shakeRef.current - delta * 1.6);
+    const cam = camRef.current;
+    if (!cam) return;
+    const shake = shakeRef.current * shakeRef.current;
+    const t = performance.now() / 1000;
+    cam.position.set(
+      base[0] + (Math.sin(t * 41) * 0.12 + Math.sin(t * 23) * 0.06) * shake,
+      base[1] + Math.sin(t * 53) * 0.08 * shake,
+      base[2] + Math.sin(t * 29) * 0.05 * shake,
+    );
+    cam.lookAt(lookAt[0], lookAt[1], lookAt[2]);
+  });
+  return <PerspectiveCamera ref={camRef} makeDefault position={base} fov={40} near={0.05} far={120} />;
+}
+
+function BattleScene3D({ planetId, fuerzaRatio }: { planetId?: string; fuerzaRatio: number }) {
+  const sistemas = useGame((s) => s.sistemas);
+  const reduced = useGame((s) => s.settings.reducedFx);
+  const planet = sistemas.flatMap((s) => s.planetas).find((p) => p.id === planetId);
+  const tier = enemyTier(planet?.civ ?? null);
+  const clockRef = useRef({ ms: 0 });
+  const shakeRef = useRef(0);
+
+  // The fight happens ON the planet being invaded, so the ground and the air take that
+  // world's own biome palette (same BIOME_COLORS the orbital view paints it with) instead
+  // of every battle playing out in the same black void.
+  const scenery = useMemo(() => {
+    const biome = BIOME_COLORS[planet?.tipo ?? "Desertico"];
+    const ground = new THREE.Color(biome[1]);
+    const dust = new THREE.Color(biome[2]);
+    const sky = new THREE.Color(biome[0]).lerp(new THREE.Color("#05040a"), 0.55);
+    return { ground, dust, sky };
+  }, [planet?.tipo]);
+
+  const plan = useMemo(() => computeBattlePlan(fuerzaRatio, reduced), [fuerzaRatio, reduced]);
+  const schedule = useMemo(() => {
+    clockRef.current.ms = 0;
+    return {
+      attacker: buildSideSchedule(plan.attackerLossShare, plan.routed === "attacker", plan),
+      defender: buildSideSchedule(plan.defenderLossShare, plan.routed === "defender", plan),
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [planetId, plan]);
+
+  useFrame((_, delta) => {
+    clockRef.current.ms += delta * 1000;
+  });
+
+  return (
+    <>
+      {/* Off the center axis on purpose: straight down -Z would stack each side's three
+          ranks directly behind one another (see BATTLE_LANES) and read as a single fighter. */}
+      <BattleCameraRig base={[3, 2.3, 9.5]} lookAt={[0, 0.85, 0]} shakeRef={shakeRef} />
+      <color attach="background" args={[scenery.sky]} />
+      <fog attach="fog" args={[scenery.sky.getStyle(), 11, 26]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow={false}>
+        <circleGeometry args={[26, 48]} />
+        <meshStandardMaterial color={scenery.ground} roughness={0.95} metalness={0.02} />
+      </mesh>
+      <ambientLight intensity={0.55} />
+      <directionalLight position={[3, 6, 5]} intensity={2.4} color="#fff2da" />
+      <directionalLight position={[-4, 3, -3]} intensity={1.1} color={scenery.dust} />
+      <pointLight position={[0, 2.4, 2]} intensity={1.3} distance={14} color="#ffe9c4" />
+      <Suspense fallback={null}>
+        {schedule.attacker.map((u, i) => (
+          <BattleUnit
+            key={`a-${i}`}
+            path={IMPERIAL_BATTLE_MODEL}
+            standX={-1.1}
+            startX={-4.2}
+            faceDir={1}
+            advanceMs={plan.advanceMs}
+            clockRef={clockRef}
+            shakeRef={shakeRef}
+            {...u}
+          />
+        ))}
+        {schedule.defender.map((u, i) => (
+          <BattleUnit
+            key={`d-${i}`}
+            path={ENEMY_BATTLE_MODEL[tier]}
+            standX={1.1}
+            startX={4.2}
+            faceDir={-1}
+            advanceMs={plan.advanceMs}
+            clockRef={clockRef}
+            shakeRef={shakeRef}
+            {...u}
+          />
+        ))}
+      </Suspense>
+    </>
+  );
+}
+
 /**
  * The whole app's single, persistent WebGL context. Menu and in-game views used to each
  * mount their own `<Canvas>` — but @react-three/fiber's unmount cleanup only calls
@@ -1099,8 +1581,18 @@ function FleetHallScene() {
 export function AppCanvas() {
   const screen = useGame((s) => s.screen);
   const overlay = useGame((s) => s.overlay);
+  const cinematic = useGame((s) => s.cinematic);
   const reduced = useGame((s) => s.settings.reducedFx);
-  const scene = screen === "menu" ? <MenuSceneContent /> : overlay === "fleet" ? <FleetHallScene /> : <SystemScene />;
+  const scene =
+    screen === "menu" ? (
+      <MenuSceneContent />
+    ) : cinematic?.kind === "combat" ? (
+      <BattleScene3D planetId={cinematic.planetId} fuerzaRatio={cinematic.fuerzaRatio} />
+    ) : overlay === "fleet" ? (
+      <FleetHallScene />
+    ) : (
+      <SystemScene />
+    );
   return (
     <Canvas
       dpr={reduced ? [1, 1] : [1, 1.75]}
