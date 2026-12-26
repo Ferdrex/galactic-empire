@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { calcular, lealtadInicial, planetOwned } from "./combat";
 import { BUILDINGS, DIFICULTAD_META, LOGROS, TECHS } from "./content";
+import { applyEdictCost, canEnactEdict } from "./edicts";
 import { resolveEvent, scanDiscovery } from "./events";
 import { clamp } from "./format";
 import { applyKnowledge, collectUsedNames, genHomeSystem, genSistema, loyalCiv } from "./generator";
@@ -45,6 +46,7 @@ import type {
   Dificultad,
   DisplayMode,
   DiscoveryBeat,
+  EdictId,
   Jugador,
   Overlay,
   Planeta,
@@ -120,6 +122,7 @@ interface GameStore {
   buyShips: (n: number, cost: number) => boolean;
   buySoldiers: (n: number, cost: number) => boolean;
   research: (id: TechId) => boolean;
+  enactEdict: (id: EdictId) => boolean;
   build: (id: BuildingId) => boolean;
   nextTurn: () => void;
   resolveEvent: (optionId: string) => void;
@@ -496,6 +499,18 @@ export const useGame = create<GameStore>((set, get) => ({
     return true;
   },
 
+  enactEdict: (id) => {
+    const s = get();
+    if (!canEnactEdict(s.jugador, id).ok) return false;
+    const jugador = clone(s.jugador);
+    applyEdictCost(jugador, !jugador.edicto);
+    jugador.edicto = id;
+    jugador.edictoTurno = jugador.turno;
+    persist({ ...s, jugador });
+    set({ jugador, toast: "Doctrina promulgada" });
+    return true;
+  },
+
   build: (id) => {
     const s = get();
     const p = s.sistema.planetas[s.selectedIndex];
@@ -533,10 +548,11 @@ export const useGame = create<GameStore>((set, get) => ({
     const rng = turnRng(jugador);
     const { ingresos, notas } = collectTribute(jugador, sistemas, rng);
     const loyaltyNotes = tickLoyalty(jugador, sistemas);
-    const { pending, signal, dayana } = tickTurnEvents(jugador, sistemas, rng);
+    const { pending, signal, dayana, crisis } = tickTurnEvents(jugador, sistemas, rng);
     const nomad = tickNomadReturn(jugador, sistemas);
     const ia = [...tickRebellion(jugador, sistemas, rng), ...tickIa(jugador, sistemas, rng), ...tickSiege(jugador, sistemas, rng)];
     if (nomad) ia.push(nomad);
+    if (crisis) ia.push(crisis);
     jugador.notificaciones = ia;
     if (signal) {
       jugador.logEventos = [signal.mensaje, ...jugador.logEventos].slice(0, 40);

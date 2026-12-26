@@ -1,5 +1,6 @@
 import { remember, rippleMemory } from "./civ";
 import { BUILDINGS, LOGROS, RESOURCE_META, TRIBUTO } from "./content";
+import { edictOf, tickCrisis } from "./edicts";
 import { pickEvent } from "./events";
 import { clamp } from "./format";
 import { genDayanaSystem, genSignalSystem } from "./generator";
@@ -73,7 +74,8 @@ export function techCost(j: Jugador, base: number, sistemas: Sistema[] = []): nu
   // empire behind it (verified with src/game/balance-sim.ts: a "ciencia" rush won in
   // ~5-6 turns holding only 2 planets before this curve existed).
   const escalation = 1 + j.techs.length * 0.4;
-  return Math.max(200, Math.floor(base * factor * sci * escalation));
+  const edict = edictOf(j)?.tech ?? 1;
+  return Math.max(200, Math.floor(base * factor * sci * escalation * edict));
 }
 
 export function canBuild(current: BuildingId[], id: BuildingId): boolean {
@@ -104,6 +106,7 @@ export function exploreCost(j: Jugador, sistemas: number, galaxy: Sistema[] = []
   else if (fuel >= 2) cost = Math.floor(cost * 0.88);
   const nexo = galaxy.some((s) => s.planetas.some((pl) => pl.superTipo === "nexo" && planetOwned(pl.estado)));
   if (nexo) cost = Math.floor(cost * 0.9);
+  cost = Math.floor(cost * (edictOf(j)?.explore ?? 1));
   return Math.max(120, cost);
 }
 
@@ -181,7 +184,7 @@ export function checkVictoria(j: Jugador, sistemas: Sistema[]): VictoriaTipo {
 export function collectTribute(j: Jugador, sistemas: Sistema[], rng: () => number): { ingresos: number; notas: string[] } {
   const notas: string[] = [];
   let ingresos = 0;
-  const mult = j.techs.includes("economia") ? 1.5 : 1;
+  const mult = (j.techs.includes("economia") ? 1.5 : 1) * (edictOf(j)?.tribute ?? 1);
   const bio = ownedResourceGrade(sistemas, "biologicos");
   for (const sys of sistemas) {
     const factoryOwned = sys.planetas.some((p) => p.superTipo === "fabrica" && planetOwned(p.estado));
@@ -286,6 +289,7 @@ function unrestFromLoyalty(lealtad: number): UnrestStage {
 export function tickLoyalty(j: Jugador, sistemas: Sistema[]): string[] {
   const notes: string[] = [];
   const food = ownedResourceGrade(sistemas, "alimentos");
+  const edictLoyalty = edictOf(j)?.loyalty ?? 0;
   for (const sys of sistemas) {
     const mente = sys.planetas.find((p) => p.superTipo === "mente" && !planetOwned(p.estado) && p.estado !== "destruido");
     for (const p of sys.planetas) {
@@ -310,6 +314,7 @@ export function tickLoyalty(j: Jugador, sistemas: Sistema[]): string[] {
       if (mente && p.superTipo !== "mente") d -= 1.4;
       if (j.guerraSanta && p.civ?.rasgos.includes("mistica")) d -= 2.5;
       if (p.civ && p.civ.memoria < -30) d -= 1.2;
+      d += edictLoyalty;
       p.lealtad = clamp(p.lealtad + d, 0, 100);
       const next = unrestFromLoyalty(p.lealtad);
       if (next !== p.unrest && next) notes.push(`${p.nombre}: ${next}`);
@@ -412,6 +417,7 @@ export function tickIa(j: Jugador, sistemas: Sistema[], rng: () => number): IaNo
   const milThresh = j.dificultad === "tirano" ? 48 : 58;
   let attackP = j.dificultad === "tirano" ? 0.28 : j.dificultad === "pacifista" ? 0.12 : 0.18;
   if (j.guerraSanta) attackP += 0.12;
+  attackP *= edictOf(j)?.ia ?? 1;
   for (const sistema of sistemas) {
     for (const p of sistema.planetas) {
       if (!p.civ || planetOwned(p.estado) || p.estado === "destruido") continue;
@@ -584,7 +590,8 @@ export function tickTurnEvents(j: Jugador, sistemas: Sistema[], rng: () => numbe
   if (pending) j.pendingEvent = pending;
   const signal = maybeSignal(j, sistemas, rng, pending?.id === "senal");
   const dayana = maybeDayana(j, sistemas, rng);
-  return { pending, signal, dayana };
+  const crisis = tickCrisis(j, sistemas, rng);
+  return { pending, signal, dayana, crisis };
 }
 
 export function objetivoTexto(j: Jugador, sistemas: Sistema[]): string {

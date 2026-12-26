@@ -311,9 +311,24 @@ export interface Sistema {
 }
 
 export interface IaNotice {
-  tipo: "ataque_exitoso" | "ataque_repelido" | "expansion_super" | "evento" | "rebelion" | "asedio" | "unrest" | "migracion";
+  tipo: "ataque_exitoso" | "ataque_repelido" | "expansion_super" | "evento" | "rebelion" | "asedio" | "unrest" | "migracion" | "crisis";
   mensaje: string;
   turno: number;
+}
+
+/** A doctrine the throne can enact — see EDICTOS in game/edicts.ts for the actual
+ * multipliers each one applies (tribute/loyalty/attack/explore/tech/ia/pirates). */
+export type EdictId = "pax" | "hierro" | "ciencias" | "cruzada" | "frontera";
+
+/** An ambient systemic threat that grows turn over turn until it breaks (see tickCrisis
+ * in game/edicts.ts) — "armada" bleeds treasury via raided trade routes, "cisma" bleeds
+ * reputation and loyalty via religious/political fracture. Which one is more likely to
+ * spawn is itself steered by the active edict's own pirates/ia multipliers. */
+export interface Crisis {
+  id: "armada" | "cisma";
+  nombre: string;
+  intensidad: number;
+  turnoInicio: number;
 }
 
 export interface EventOption {
@@ -376,6 +391,11 @@ export interface Jugador {
   senalDescubierta: boolean;
   umbralEstudiado: boolean;
   dayanaDescubierta: boolean;
+  /** Currently enacted doctrine, and the turn it was enacted — edictCooldownLeft in
+   * game/edicts.ts reads both to gate how soon the throne can change course again. */
+  edicto: EdictId | null;
+  edictoTurno: number;
+  crisis: Crisis | null;
   dificultad: Dificultad;
   acciones: number;
   accionesMax: number;

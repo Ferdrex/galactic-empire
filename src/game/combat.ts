@@ -1,3 +1,4 @@
+import { edictOf } from "./edicts";
 import { remember } from "./civ";
 import { colonizeCostFor } from "./planet";
 import { clamp } from "./format";
@@ -62,7 +63,7 @@ export function poderAtaque(j: Jugador): number {
   let base = j.flota * 2.0 + j.sold / 5000;
   if (j.techs.includes("propulsion")) base *= 1.5;
   if (j.techs.includes("ia_tactica")) base += j.sold / 2500;
-  return base;
+  return base * (edictOf(j)?.attack ?? 1);
 }
 
 function navesPerdidas(n: number, j: Jugador): number {

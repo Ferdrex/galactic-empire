@@ -13,6 +13,7 @@ import {
   TECHS,
   TUTORIAL_STEPS,
 } from "@/game/content";
+import { canEnactEdict, crisisLabel, EDICT_IDS, edictCooldownLeft, EDICTOS } from "@/game/edicts";
 import { fmt } from "@/game/format";
 import { canBuild } from "@/game/sim";
 import { buildingsOf, planetById } from "@/game/sim-core";
@@ -330,6 +331,7 @@ export function Empire() {
   const j = useGame((s) => s.jugador);
   const sistemas = useGame((s) => s.sistemas);
   const close = useGame((s) => s.closeOverlay);
+  const enactEdict = useGame((s) => s.enactEdict);
   const mundos = totalPlanetas(j);
   const mercados = Object.values(j.edificios).reduce((n, l) => n + l.filter((b) => b === "mercado").length, 0);
   return (
@@ -351,6 +353,31 @@ export function Empire() {
           <Meter value={Math.min(3, mercados)} max={3} tone="gold" />
           <p className="mt-2 mb-1 text-[11px] text-muted">Misterio · senal, umbral, artefactos</p>
           <Meter value={j.artefactos} max={3} tone="cyan" />
+        </Card>
+        <Card title="Doctrina imperial">
+          <p className="text-[12px] text-muted">
+            {j.edicto ? `${EDICTOS[j.edicto].nombre}: ${EDICTOS[j.edicto].efecto}` : "Sin doctrina. La primera es gratis."}
+            {edictCooldownLeft(j) > 0 ? ` (cambio posible en ${edictCooldownLeft(j)} ciclos)` : ""}
+          </p>
+          {j.crisis ? <p className="mt-1 text-[12px] text-danger">Crisis: {crisisLabel(j.crisis)}</p> : null}
+          <div className="mt-2 flex flex-col gap-2">
+            {EDICT_IDS.map((id) => {
+              const check = canEnactEdict(j, id);
+              return (
+                <ImperialButton
+                  key={id}
+                  tone={j.edicto === id ? "gold" : "muted"}
+                  disabled={!check.ok}
+                  onClick={() => {
+                    if (enactEdict(id)) playSfx("ok");
+                  }}
+                >
+                  {EDICTOS[id].nombre}
+                  {check.ok ? ` · ${check.costLabel}` : ""}
+                </ImperialButton>
+              );
+            })}
+          </div>
         </Card>
         <p className="mt-2 text-[11px] text-muted">
           Universo {j.seedLabel} · Ciencia {j.ciencia} · Influencia {j.influencia} · Artefactos {j.artefactos}

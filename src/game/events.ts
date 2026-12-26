@@ -1,5 +1,6 @@
 import { remember } from "./civ";
 import { RESOURCE_META } from "./content";
+import { edictOf } from "./edicts";
 import { chance, pick, type Rng } from "./rng";
 import { grantEstado, planetById, stripOwnership } from "./sim-core";
 import type { CombatResult, Jugador, PendingEvent, Planeta, Sistema } from "./types";
@@ -109,7 +110,7 @@ export function pickEvent(rng: Rng, j: Jugador, sistemas: Sistema[]): PendingEve
   }
 
   pool.push({
-    w: 2,
+    w: 2 * (edictOf(j)?.pirates ?? 1),
     ev: () => ({
       id: "piratas",
       titulo: "Lobos de la ruta",
