@@ -1,0 +1,183 @@
+{
+	"importancia_super": {
+		"fortaleza": "Nudo militar del sistema. Quien lo posee dispara primero.",
+		"mente": "Distorsiona sensores y puede doblar la lealtad de mundos vecinos.",
+		"fabrica": "Forja flotas. Convertirlo en hub cambia la economia regional.",
+		"sagrado": "Santuario. Destruirlo no es una batalla: es una herejia galactica.",
+		"antiguo": "No cabe en las reglas. Estudiarlo abre el misterio del Velo.",
+		"nexo": "Cruce de rutas. Protegido rinde; abandonado atrae piratas.",
+		"tumba": "Mundo muerto. El silencio esconde artefactos o un despertar."
+	},
+	"militarismo": [
+		[
+			80,
+			"Sociedad altamente militarizada. La diplomacia sera dificil y cualquier ocupacion prolongada puede provocar resistencia armada."
+		],
+		[
+			55,
+			"Cultura de milicia. Respetan la fuerza y desprecian la debilidad."
+		],
+		[
+			30,
+			"Defensa profesional, no expansionista. Se puede negociar si no se les humilla."
+		],
+		[
+			0,
+			"Poco militarizados. Una invasion es facil; una alianza, mas barata todavia."
+		]
+	],
+	"felicidad": [
+		[
+			75,
+			"Prosperos. Aceptan tratados y resisten peor las ocupaciones brutales."
+		],
+		[
+			45,
+			"Estables. El animo depende de lo que haga el Imperio manana."
+		],
+		[
+			0,
+			"Descontentos. Cualquier tributo extra o epidemia enciende protestas."
+		]
+	],
+	"tech": [
+		[
+			12,
+			"Tecnologia anterior a este universo. Las reglas normales no aplican."
+		],
+		[
+			8,
+			"Civilizacion orbital madura. Invadir duele. Comerciar ciencia puede valer mas que una flota."
+		],
+		[
+			5,
+			"Industrial. Ni indefensos ni hegemonicos."
+		],
+		[
+			0,
+			"Primitivos o emergentes. Civilizarlos o colonizarlos es viable."
+		]
+	],
+	"lealtad": [
+		[
+			70,
+			"Integrados. El tiempo juega a favor de la corona."
+		],
+		[
+			40,
+			"Obedecen. No aman."
+		],
+		[
+			20,
+			"Grieta visible. Bajo 12, la secesion deja de ser metafora."
+		],
+		[
+			0,
+			"Al borde. Una chispa basta."
+		]
+	],
+	"habitabilidad": [
+		[
+			75,
+			"Habitable con holgura. La colonia arraiga."
+		],
+		[
+			40,
+			"Habitable con apoyo. Requiere inversion."
+		],
+		[
+			15,
+			"Hostil. Colonizar es un acto politico, no agricola."
+		],
+		[
+			0,
+			"Casi inhabitable. Solo vale por lo que esconde."
+		]
+	],
+	"peligro": [
+		[
+			70,
+			"Ambiente letal o sociedad armada. Cada turno de ocupacion cobra."
+		],
+		[
+			40,
+			"Riesgo serio. No es un mundo de recreo."
+		],
+		[
+			0,
+			"Relativamente calmo."
+		]
+	],
+	"disturbios": {
+		"": [
+			"Estable",
+			""
+		],
+		"protestas": [
+			"Protestas",
+			"Calles llenas, tributo menguante. Aun se puede revertir."
+		],
+		"sabotaje": [
+			"Sabotaje",
+			"Celdas hostiles dañan edificios y rutas."
+		],
+		"huelgas": [
+			"Huelgas",
+			"La produccion esta parada. El tributo no llega."
+		],
+		"secesion": [
+			"Secesion",
+			"Hablan de bandera propia. Un centro de control puede retrasarlo; no comprarlo."
+		],
+		"guerra_civil": [
+			"Guerra civil",
+			"El mundo ya no es tuyo en los hechos. Solo falta el decreto."
+		],
+		"independencia": [
+			"Independencia",
+			"El mundo ya no es tuyo en los hechos. Solo falta el decreto."
+		]
+	},
+	"actitud": {
+		"hostil": "Nos consideran una amenaza. La diplomacia exige fuerza o un milagro.",
+		"desconfiado": "No cierran la puerta, pero cuentan las naves.",
+		"temeroso": "Ceden por miedo. El tributo llega; la lealtad no.",
+		"neutral": "Esperan a ver que clase de Imperio somos.",
+		"interesado": "Quieren algo: ruta, archivo o proteccion.",
+		"amigable": "Dispuestos a firmar. No confundir con sumision.",
+		"devoto": "Leen al Imperio como presagio. Un sacrilegio los volvera cruzados."
+	},
+	"deseos": {
+		"comerciante": "Quieren acceso a una ruta imperial y peajes justos.",
+		"cientifica": "Quieren archivo, intercambio y que no se les robe el cielo.",
+		"militarista": "Quieren que demuestres fuerza... o que te vayas.",
+		"mistica": "Quieren que se respete lo sagrado y se interprete la anomalia, no que se extraiga.",
+		"nomada": "Quieren derecho de paso. Encerrarlos es perderlos.",
+		"cibernetica": "Quieren protocolos, no sermones. Una IA imperial los atrae o los espanta.",
+		"pacifista": "Quieren un tratado de no agresion y no ver orbitas en llamas."
+	},
+	"victorias": {
+		"conquista": "Quince mundos juran tu corona. La galaxia aprende un nombre nuevo.",
+		"diplomacia": "Mundos firman sin una sola orbita en llamas. La corona se llama paz.",
+		"ciencia": "La red academica ilumina la galaxia. El Imperio comprende antes de conquistar.",
+		"economia": "Los peajes sostienen la corona. Nadie dispara: todos pagan.",
+		"misterio": "Leiste la nota. El Velo ya no es un rumor: es un archivo."
+	},
+	"hallazgos": {
+		"raro": "Mundo raro",
+		"civilizacion": "Primer contacto",
+		"super": "Lectura imposible",
+		"recurso": "Hallazgo en la corteza",
+		"anomalia": "Anomalia",
+		"ruina": "Ecos de una era anterior",
+		"antigua": "Antes de este universo"
+	},
+	"como_se_juega": [
+		"Explorar detecta un sistema; estudiarlo revela nombres, recursos y sociedades. Nada se entrega entero al primer vistazo.",
+		"Cada turno tienes acciones. Diplomacia, invasion, explorar, viajar y estudiar gastan una. Construir e investigar no.",
+		"Las civilizaciones recuerdan. Invadir, ayudar, comerciar o destruir cambia su memoria y la de sus vecinos.",
+		"Cinco sendas: conquista, diplomacia, ciencia, economia o el misterio del Velo.",
+		"Los mundos invadidos pierden lealtad. Protestas, sabotaje y secesion llegan antes que la rebelion.",
+		"Si dejas enemigos militaristas en el Sistema Imperial, asediaran el Trono."
+	]
+}

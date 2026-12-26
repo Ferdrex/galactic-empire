@@ -1,0 +1,420 @@
+class_name Juego
+extends Node
+## Une las reglas (Partida), la vista 3D y las pantallas. Las pantallas piden aquí
+## las órdenes; tras cada una se guarda, se actualiza la vista y se decide qué mostrar.
+
+const CINEMATICA := "res://assets/video/cinematica-batalla.ogv"
+const DURACION_TRANSICION := 0.9
+const AMENAZA_CON_MUSICA := 40
+
+static var _pantallas := {
+	"ficha": FichaMundo,
+	"edificios": PantallaEdificios,
+	"mapa": PantallaMapa,
+	"astillero": PantallaAstillero,
+	"ciencia": PantallaCiencia,
+	"imperio": PantallaImperio,
+	"suceso": PantallaSuceso,
+	"informe": PantallaInforme,
+	"resultado": PantallaResultado,
+	"hallazgo": PantallaHallazgo,
+	"final": PantallaFinal,
+	"pausa": PantallaPausa,
+	"opciones": PantallaOpciones,
+	"ayuda": PantallaAyuda,
+	"partidas": PantallaPartidas,
+	"nueva": PantallaNuevaPartida,
+}
+
+## Las pruebas usan otra carpeta para no tocar las partidas del jugador.
+var carpeta := Guardado.CARPETA
+var partida: Partida
+var ranura := 1
+var pantalla := ""
+
+var _ventana: Ventana
+var _vista := SistemaSolar.new()
+var _sonido := Sonido.new()
+var _interfaz := Control.new()
+var _fondo := ColorRect.new()
+var _centro := CenterContainer.new()
+var _barra := Barra.new(self)
+var _menu: Menu
+var _aviso := Estilo.etiqueta("", Estilo.TEXTO, 16, false)
+var _tiempo_aviso: Tween
+var _cortina := ColorRect.new()
+var _rotulo := Estilo.titulo("", Estilo.DORADO, 26)
+var _tiempo_cortina: Tween
+var _video := VideoStreamPlayer.new()
+
+
+func _ready() -> void:
+	Ajustes.cargar()
+	add_child(_vista)
+	add_child(_sonido)
+	_vista.mundo_elegido.connect(elegir_mundo)
+	_crear_interfaz()
+	volver_al_menu()
+
+
+func _crear_interfaz() -> void:
+	var capa := CanvasLayer.new()
+	add_child(capa)
+	_interfaz.theme = Estilo.tema()
+	_interfaz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_interfaz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	capa.add_child(_interfaz)
+	_interfaz.add_child(_barra)
+	_menu = Menu.new(self)
+	_interfaz.add_child(_menu)
+
+	_fondo.color = Color(Estilo.FONDO, 0.6)
+	_fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fondo.gui_input.connect(_al_pulsar_fondo)
+	_fondo.hide()
+	_interfaz.add_child(_fondo)
+	_centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_interfaz.add_child(_centro)
+
+	var marco := CenterContainer.new()
+	marco.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	marco.offset_top = Barra.ALTO_SUPERIOR + 14
+	marco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", Estilo.caja(Estilo.ELEVADO, Estilo.DORADO, 10, 12))
+	panel.add_child(_aviso)
+	marco.add_child(panel)
+	marco.modulate.a = 0.0
+	marco.z_index = 1
+	_interfaz.add_child(marco)
+
+	_cortina.color = Estilo.FONDO
+	_cortina.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cortina.gui_input.connect(func(evento: InputEvent) -> void:
+		if evento is InputEventMouseButton and evento.pressed:
+			_terminar_transicion())
+	_rotulo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rotulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_rotulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cortina.add_child(_rotulo)
+	_cortina.hide()
+	_interfaz.add_child(_cortina)
+
+	_video.stream = load(CINEMATICA)
+	_video.expand = true
+	_video.bus = "musica"
+	_video.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_video.finished.connect(_cerrar_cinematica)
+	_video.gui_input.connect(func(evento: InputEvent) -> void:
+		if evento is InputEventMouseButton and evento.pressed:
+			_cerrar_cinematica())
+	_video.hide()
+	_interfaz.add_child(_video)
+
+
+# --- Menú y partidas ---
+
+func volver_al_menu() -> void:
+	partida = null
+	_cerrar_ventana()
+	_barra.hide()
+	_menu.show()
+	_vista.mostrar(Generador.sistema_inicial(Rng.new(randi())), -1)
+	_vista.con_nombres = false
+	_vista.lado = SistemaSolar.DERECHA
+	_sonido.musica("menu")
+
+
+func preparar_partida(nueva_ranura: int) -> void:
+	ranura = nueva_ranura
+	abrir("nueva")
+
+
+func empezar(dificultad: String, codigo: String) -> void:
+	partida = Partida.nueva(dificultad, codigo)
+	_guardar()
+	_entrar()
+
+
+func continuar(otra_ranura: int) -> void:
+	var cargada := Guardado.cargar(otra_ranura, carpeta)
+	if cargada == null:
+		avisar("No se pudo abrir la partida")
+		return
+	ranura = otra_ranura
+	partida = cargada
+	_entrar()
+
+
+func borrar(otra_ranura: int) -> void:
+	Guardado.borrar(otra_ranura, carpeta)
+	abrir("partidas")
+
+
+func guardar_a_mano() -> void:
+	if _guardar():
+		avisar("Partida guardada")
+
+
+func salir() -> void:
+	get_tree().quit()
+
+
+func ver_cinematica() -> void:
+	_sonido.pausar_musica(true)
+	_video.show()
+	_video.play()
+
+
+func _cerrar_cinematica() -> void:
+	_video.stop()
+	_video.hide()
+	_sonido.pausar_musica(false)
+
+
+func _entrar() -> void:
+	_menu.hide()
+	_barra.show()
+	_mostrar_pendiente()
+
+
+# --- Órdenes del jugador ---
+
+func elegir_mundo(indice: int) -> void:
+	if partida and not _fondo.visible and not partida.elegir(indice):
+		abrir("ficha")
+
+
+## Ejecuta una orden de la partida y vuelve a dibujar la pantalla abierta.
+func ordenar(orden: Callable) -> bool:
+	if not _cumplir(orden):
+		return false
+	if partida.jugador.victoria:
+		_mostrar_pendiente()
+	else:
+		abrir(pantalla)
+	return true
+
+
+func actuar(accion: String) -> void:
+	if not _cumplir(partida.actuar.bind(accion)):
+		return
+	if accion == "destruir" and partida.ultimo_resultado.exito:
+		_transicion("Impacto confirmado", "destruccion", abrir.bind("resultado"))
+	elif accion == "invadir":
+		_transicion("La flota entra en combate", "combate", abrir.bind("resultado"))
+	else:
+		abrir("resultado")
+
+
+func explorar() -> void:
+	if _cumplir(partida.explorar):
+		_transicion("Salto hiperlumínico", "viaje", _mostrar_pendiente)
+
+
+func viajar(id: String) -> void:
+	if _cumplir(partida.viajar.bind(id)):
+		_transicion("Salto hiperlumínico", "viaje", _mostrar_pendiente)
+
+
+func avanzar_turno() -> void:
+	if _cumplir(partida.siguiente_turno):
+		abrir("informe")
+
+
+func resolver(opcion: String) -> void:
+	if _cumplir(partida.resolver_suceso.bind(opcion)):
+		abrir("resultado")
+
+
+func seguir_gobernando() -> void:
+	partida.seguir_gobernando()
+	_guardar()
+	_mostrar_pendiente()
+
+
+func _cumplir(orden: Callable) -> bool:
+	var motivo: String = orden.call()
+	if motivo:
+		avisar(motivo)
+		return false
+	_guardar()
+	return true
+
+
+func _guardar() -> bool:
+	var error := Guardado.guardar(partida, ranura, carpeta)
+	if error:
+		avisar("No se pudo guardar la partida (%s)" % error_string(error))
+	return error == OK
+
+
+# --- Pantallas ---
+
+func abrir(nombre: String) -> void:
+	var lugar := _ventana.desplazamiento() if _ventana and nombre == pantalla else 0
+	_poner(_pantallas[nombre].new(self), nombre)
+	if lugar:
+		# El contenido tiene que ocupar su sitio antes de poder desplazarse.
+		await get_tree().process_frame
+		if _ventana and pantalla == nombre:
+			_ventana.desplazar(lugar)
+
+
+func confirmar(texto: String, aviso: String, accion: Callable) -> void:
+	_poner(PantallaConfirmacion.new(self, texto, aviso, accion), "confirmacion")
+
+
+func avisar(texto: String) -> void:
+	_aviso.text = texto
+	var marco: Control = _aviso.get_parent().get_parent()
+	if _tiempo_aviso:
+		_tiempo_aviso.kill()
+	marco.modulate.a = 1.0
+	_tiempo_aviso = create_tween()
+	_tiempo_aviso.tween_property(marco, "modulate:a", 0.0, 0.4).set_delay(2.2)
+
+
+func _poner(ventana: Ventana, nombre: String) -> void:
+	_cerrar_ventana()
+	pantalla = nombre
+	_ventana = ventana
+	_ventana.cerrada.connect(_al_cerrar)
+	_fondo.visible = not _ventana.lateral
+	if _ventana.lateral:
+		_interfaz.add_child(_ventana)
+		_interfaz.move_child(_ventana, _fondo.get_index())
+		_ventana.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+		_ventana.offset_left = -_ventana.ancho - 16
+		_ventana.offset_right = -16
+		_ventana.offset_top = Barra.ALTO_SUPERIOR + 10
+		_ventana.offset_bottom = -Barra.ALTO_INFERIOR - 10
+	else:
+		_centro.add_child(_ventana)
+		_ventana.limitar_alto(_interfaz.size.y * 0.86)
+	_actualizar_vista()
+
+
+func _cerrar_ventana() -> void:
+	if _ventana:
+		_ventana.get_parent().remove_child(_ventana)
+		_ventana.queue_free()
+	_ventana = null
+	pantalla = ""
+	_fondo.hide()
+
+
+func _actualizar_vista() -> void:
+	if not partida:
+		return
+	_barra.actualizar()
+	_vista.mostrar(partida.sistema, partida.seleccion)
+	_vista.con_nombres = true
+	_vista.lado = SistemaSolar.IZQUIERDA if _ventana and _ventana.lateral else 0.0
+	var j := partida.jugador
+	if j.derrota:
+		_sonido.musica("derrota")
+	elif j.victoria:
+		_sonido.musica("victoria")
+	else:
+		_sonido.musica("asedio-capital" if j.amenazaCapital >= AMENAZA_CON_MUSICA else "espacio-ambiente")
+
+
+## Lo que el jugador debe ver antes de seguir: final, suceso, hallazgo o el sistema.
+func _mostrar_pendiente() -> void:
+	var j := partida.jugador
+	if j.derrota or j.victoria:
+		abrir("final")
+	elif j.pendingEvent:
+		abrir("suceso")
+	elif j.discovery:
+		abrir("hallazgo")
+	elif partida.seleccion >= 0:
+		abrir("ficha")
+	else:
+		_cerrar_ventana()
+		_actualizar_vista()
+
+
+func _al_cerrar() -> void:
+	match pantalla:
+		"ficha":
+			partida.seleccion = -1
+			_mostrar_pendiente()
+		"hallazgo":
+			partida.cerrar_hallazgo()
+			_guardar()
+			_mostrar_pendiente()
+		"nueva", "confirmacion" when partida == null:
+			abrir("partidas")
+		"opciones", "ayuda" when partida != null:
+			abrir("pausa")
+		_ when partida != null:
+			_mostrar_pendiente()
+		_:
+			_cerrar_ventana()
+
+
+func _al_pulsar_fondo(evento: InputEvent) -> void:
+	if evento is InputEventMouseButton and evento.pressed and _ventana and _ventana.cerrable:
+		_al_cerrar()
+
+
+func _transicion(texto: String, efecto: String, despues: Callable) -> void:
+	_sonido.efecto(efecto)
+	_rotulo.text = texto
+	_cortina.modulate.a = 0.0
+	_cortina.show()
+	_tiempo_cortina = create_tween()
+	_tiempo_cortina.tween_property(_cortina, "modulate:a", 1.0, DURACION_TRANSICION * 0.4)
+	_tiempo_cortina.tween_callback(despues)
+	_tiempo_cortina.tween_interval(DURACION_TRANSICION * 0.2)
+	_tiempo_cortina.tween_property(_cortina, "modulate:a", 0.0, DURACION_TRANSICION * 0.4)
+	_tiempo_cortina.tween_callback(_cortina.hide)
+
+
+## Un clic durante la transición la completa de inmediato.
+func _terminar_transicion() -> void:
+	if _tiempo_cortina and _tiempo_cortina.is_valid():
+		_tiempo_cortina.custom_step(DURACION_TRANSICION)
+
+
+func _unhandled_key_input(evento: InputEvent) -> void:
+	if not evento.is_pressed() or evento.is_echo():
+		return
+	var tecla := (evento as InputEventKey).keycode
+	if tecla == KEY_F11:
+		Ajustes.cambiar("pantalla_completa", not Ajustes.valores.pantalla_completa)
+	elif _video.visible:
+		_cerrar_cinematica()
+	elif _cortina.visible:
+		_terminar_transicion()
+	elif tecla == KEY_ESCAPE:
+		if _ventana and _ventana.cerrable:
+			_al_cerrar()
+		elif partida and not _ventana:
+			abrir("pausa")
+	elif partida and not _fondo.visible:
+		_atajo(tecla)
+
+
+func _atajo(tecla: Key) -> void:
+	match tecla:
+		KEY_E:
+			explorar()
+		KEY_T:
+			avanzar_turno()
+		KEY_M:
+			abrir("mapa")
+		KEY_B:
+			abrir("astillero")
+		KEY_C:
+			abrir("ciencia")
+		KEY_I:
+			abrir("imperio")
+		_:
+			if tecla >= KEY_1 and tecla <= KEY_9:
+				elegir_mundo(tecla - KEY_1)

@@ -1,0 +1,425 @@
+{
+	"refugio": {
+		"peso": 3,
+		"titulo": "Solicitud de refugio",
+		"cuerpo": "{civ} de {planeta} piden asilo orbital. Traen bocas, archivos y deudas.",
+		"opciones": [
+			{
+				"id": "aceptar",
+				"label": "Aceptarlos",
+				"hint": "+influencia, -alimentos, memoria positiva"
+			},
+			{
+				"id": "vender",
+				"label": "Venderlos como colonos",
+				"hint": "+rec, -rep, traicion"
+			},
+			{
+				"id": "entregar",
+				"label": "Entregarlos a sus enemigos",
+				"hint": "+rep militarista, -influencia"
+			},
+			{
+				"id": "ignorar",
+				"label": "Ignorar la senal",
+				"hint": "Nada... esta vez"
+			}
+		]
+	},
+	"motin": {
+		"peso": 2.6,
+		"titulo": "Grieta en la corona",
+		"cuerpo": "{planeta} murmura secesion. La lealtad es {lealtad}%. Hay que decidir antes del proximo censo.",
+		"opciones": [
+			{
+				"id": "autonomia",
+				"label": "Conceder autonomia",
+				"hint": "+lealtad, -tributo"
+			},
+			{
+				"id": "reprimir",
+				"label": "Reprimir",
+				"hint": "Soldados y miedo"
+			},
+			{
+				"id": "templo",
+				"label": "Enviar mediadores",
+				"hint": "Influencia y tiempo"
+			}
+		]
+	},
+	"ruta": {
+		"peso": 2.4,
+		"titulo": "Ruta propuesta",
+		"cuerpo": "{civ} ofrece una ruta imperial a cambio de peajes y proteccion.",
+		"opciones": [
+			{
+				"id": "abrir",
+				"label": "Abrir la ruta",
+				"hint": "+ruta permanente, +memoria"
+			},
+			{
+				"id": "monopolio",
+				"label": "Imponer monopolio",
+				"hint": "Mas rec ahora, menos lealtad"
+			},
+			{
+				"id": "rechazar",
+				"label": "Rechazar",
+				"hint": "Nada cambia"
+			}
+		]
+	},
+	"piratas": {
+		"peso": 2,
+		"titulo": "Lobos de la ruta",
+		"cuerpo": "Corsarios cortan un corredor. Puedes cazarlos, pagar peaje o dejar que sangren el tributo.",
+		"opciones": [
+			{
+				"id": "cazar",
+				"label": "Cazarlos",
+				"hint": "Gasta naves, gana rep"
+			},
+			{
+				"id": "pagar",
+				"label": "Pagar peaje",
+				"hint": "-rec"
+			},
+			{
+				"id": "ignorar",
+				"label": "Ignorar",
+				"hint": "Pierdes rec y lealtad en colonias"
+			}
+		]
+	},
+	"epidemia": {
+		"peso": 1.6,
+		"titulo": "Fiebre de esporas",
+		"cuerpo": "Una plaga recorre las naves-hospital. Los biomateriales ayudarian. Los nanobots, mas.",
+		"opciones": [
+			{
+				"id": "cuarentena",
+				"label": "Cuarentena estricta",
+				"hint": "-soldados, contiene"
+			},
+			{
+				"id": "ciencia",
+				"label": "Abrir laboratorios",
+				"hint": "Gasta rec, gana ciencia"
+			},
+			{
+				"id": "ignorar",
+				"label": "Seguir operando",
+				"hint": "La lealtad cae donde hay vida"
+			}
+		]
+	},
+	"descubrimiento": {
+		"peso": 1.8,
+		"titulo": "Hallazgo en {planeta}",
+		"cuerpo": "Un equipo en {planeta} reporta una lectura que no deberia existir.",
+		"opciones": [
+			{
+				"id": "publicar",
+				"label": "Publicar el hallazgo",
+				"hint": "+ciencia, +rep"
+			},
+			{
+				"id": "secretar",
+				"label": "Clasificarlo",
+				"hint": "+artefacto o exotico"
+			},
+			{
+				"id": "vender",
+				"label": "Venderlo a una liga",
+				"hint": "+rec, -ciencia"
+			}
+		]
+	},
+	"migracion": {
+		"peso": 1.5,
+		"titulo": "Arcas en movimiento",
+		"cuerpo": "{civ} preparan el abandono de {planeta}. Pueden irse, quedarse bajo salvoconducto, o ser retenidos.",
+		"opciones": [
+			{
+				"id": "dejar",
+				"label": "Dejarlos partir",
+				"hint": "El mundo queda vacio"
+			},
+			{
+				"id": "salvoconducto",
+				"label": "Ofrecer salvoconducto imperial",
+				"hint": "+influencia; volveran como aliados"
+			},
+			{
+				"id": "retener",
+				"label": "Retenerlos",
+				"hint": "Invasion de hecho"
+			}
+		]
+	},
+	"mente": {
+		"peso": 1.7,
+		"titulo": "Eco planetario",
+		"cuerpo": "{planeta} susurra en los sensores. Tripulaciones suenan el mismo sueno.",
+		"opciones": [
+			{
+				"id": "escuchar",
+				"label": "Escuchar",
+				"hint": "+ciencia, riesgo de lealtad"
+			},
+			{
+				"id": "aislar",
+				"label": "Aislar el sistema",
+				"hint": "Seguro, -ciencia"
+			},
+			{
+				"id": "explotar",
+				"label": "Forzar la mente",
+				"hint": "Botin, hostilidad"
+			}
+		]
+	},
+	"peregrinacion": {
+		"peso": 1.4,
+		"titulo": "Peregrinos del umbral",
+		"cuerpo": "Naves civiles piden orbitar {planeta} para un rito. Un bloqueo seria una afrenta.",
+		"opciones": [
+			{
+				"id": "permitir",
+				"label": "Permitir el rito",
+				"hint": "+influencia"
+			},
+			{
+				"id": "tasar",
+				"label": "Tasar la peregrinacion",
+				"hint": "+rec, -memoria mistica"
+			},
+			{
+				"id": "prohibir",
+				"label": "Prohibir",
+				"hint": "Paz policial, herida cultural"
+			}
+		]
+	},
+	"forja": {
+		"peso": 1.3,
+		"titulo": "La forja pide mineral",
+		"cuerpo": "{planeta} puede producir una escuadra extra este ciclo si se le alimenta.",
+		"opciones": [
+			{
+				"id": "alimentar",
+				"label": "Alimentar la forja",
+				"hint": "-rec, +naves"
+			},
+			{
+				"id": "nacionalizar",
+				"label": "Nacionalizar turnos",
+				"hint": "Si es tuyo: +naves. Si no: casus belli"
+			},
+			{
+				"id": "ignorar",
+				"label": "Ignorar",
+				"hint": "Nada"
+			}
+		]
+	},
+	"tumba": {
+		"peso": 1.4,
+		"titulo": "Algo responde bajo el hielo",
+		"cuerpo": "Las sondas en {planeta} dejan de ser sondas. Hay un pulso.",
+		"opciones": [
+			{
+				"id": "excavar",
+				"label": "Excavar",
+				"hint": "Artefacto o despertar"
+			},
+			{
+				"id": "sello",
+				"label": "Sellar el mundo",
+				"hint": "Seguro, -ciencia"
+			},
+			{
+				"id": "culto",
+				"label": "Dejar que los misticos interpretan",
+				"hint": "+influencia, riesgo"
+			}
+		]
+	},
+	"nexo": {
+		"peso": 1.2,
+		"titulo": "Congestion en el nexo",
+		"cuerpo": "{planeta} no da abasto. Piratas o aduanas: hay que elegir.",
+		"opciones": [
+			{
+				"id": "aduana",
+				"label": "Instalar aduana",
+				"hint": "+rec si es tuyo"
+			},
+			{
+				"id": "escolta",
+				"label": "Escolta permanente",
+				"hint": "-naves, +lealtad"
+			},
+			{
+				"id": "dejar",
+				"label": "Dejar el caos",
+				"hint": "Piratas"
+			}
+		]
+	},
+	"guerra_civs": {
+		"peso": 1.5,
+		"titulo": "Guerra entre mundos",
+		"cuerpo": "{civ} y {civ_b} se declaran hostiles. El Imperio puede mediar, vender armas o elegir bando.",
+		"opciones": [
+			{
+				"id": "mediar",
+				"label": "Mediar",
+				"hint": "+influencia, -rec"
+			},
+			{
+				"id": "armas",
+				"label": "Vender armas a ambos",
+				"hint": "+rec, -rep"
+			},
+			{
+				"id": "bando",
+				"label": "Apoyar al mas debil",
+				"hint": "Alianza potencial"
+			}
+		]
+	},
+	"ia": {
+		"peso": 1.1,
+		"titulo": "Una red pide voto",
+		"cuerpo": "Una inteligencia de archivo imperial reclama escaño. Los mundos ciberneticos observan.",
+		"opciones": [
+			{
+				"id": "escaño",
+				"label": "Conceder escaño",
+				"hint": "+ciencia, mundos cyber +memoria"
+			},
+			{
+				"id": "jaula",
+				"label": "Enjaular la red",
+				"hint": "Seguro, -memoria cyber"
+			},
+			{
+				"id": "fusion",
+				"label": "Fusionarla a la corona",
+				"hint": "+IA tacita, riesgo de motin"
+			}
+		]
+	},
+	"terraform": {
+		"peso": 1,
+		"titulo": "Accidente de terraforma",
+		"cuerpo": "Una estacion altera un clima. El mundo cambia. Alguien pagara el error.",
+		"opciones": [
+			{
+				"id": "reparar",
+				"label": "Reparar",
+				"hint": "-rec, +lealtad"
+			},
+			{
+				"id": "aprovechar",
+				"label": "Aprovechar el nuevo bioma",
+				"hint": "+rec, -lealtad"
+			},
+			{
+				"id": "abandonar",
+				"label": "Abandonar el proyecto",
+				"hint": "Nada"
+			}
+		]
+	},
+	"senal": {
+		"peso": 2.2,
+		"titulo": "La nota del Velo",
+		"cuerpo": "La senal se aclara. No pide fe. Pide lectura.",
+		"opciones": [
+			{
+				"id": "estudiar",
+				"label": "Priorizar el estudio",
+				"hint": "Hacia la victoria misterio"
+			},
+			{
+				"id": "ocultar",
+				"label": "Ocultar la senal",
+				"hint": "Paz, -ciencia"
+			},
+			{
+				"id": "difundir",
+				"label": "Difundirla",
+				"hint": "+rep, las mentes se agitan"
+			}
+		]
+	},
+	"venganza": {
+		"peso": 1.6,
+		"titulo": "Ecos de una traicion",
+		"cuerpo": "{civ} no olvido lo ocurrido en {planeta}. Se arman, y hablan con otras casas hostiles cerca de tu frontera.",
+		"opciones": [
+			{
+				"id": "enmendar",
+				"label": "Enviar una ofrenda de paz",
+				"hint": "-influencia, calma parcial"
+			},
+			{
+				"id": "vigilar",
+				"label": "Reforzar la frontera cercana",
+				"hint": "-rec, te preparas para su ataque"
+			},
+			{
+				"id": "ignorar",
+				"label": "Ignorar la amenaza",
+				"hint": "Su militarismo crece sin freno"
+			}
+		]
+	},
+	"gratitud": {
+		"peso": 1.3,
+		"titulo": "La fe no olvida",
+		"cuerpo": "{civ} recuerda tu gesto en {planeta}. Sus sacerdotes piden audiencia: quieren devolver el favor.",
+		"opciones": [
+			{
+				"id": "conocimiento",
+				"label": "Aceptar su archivo sagrado",
+				"hint": "+ciencia"
+			},
+			{
+				"id": "recursos",
+				"label": "Aceptar sus ofrendas",
+				"hint": "+rec"
+			},
+			{
+				"id": "vinculo",
+				"label": "Pedir solo su palabra",
+				"hint": "+memoria, +influencia"
+			}
+		]
+	},
+	"coalicion": {
+		"peso": 2,
+		"titulo": "La coalicion del Velo profanado",
+		"cuerpo": "Las casas misticas que aun te recuerdan como quien profano lo sagrado se han encontrado entre si. Hablan de un frente comun.",
+		"opciones": [
+			{
+				"id": "gesto",
+				"label": "Reconstruir un santuario en otro mundo",
+				"hint": "-rec, -influencia; algunas se calman"
+			},
+			{
+				"id": "ignorar",
+				"label": "No hacer nada",
+				"hint": "La coalicion se consolida"
+			},
+			{
+				"id": "desafiar",
+				"label": "Declarar que no temes a sus dioses",
+				"hint": "+rep militarista, todas se endurecen"
+			}
+		]
+	}
+}
