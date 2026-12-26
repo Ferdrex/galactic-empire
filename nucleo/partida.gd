@@ -95,6 +95,8 @@ func actuar(accion: String) -> String:
 	var usados := Generador.nombres_usados(sistemas)
 	var r := Acciones.ejecutar(accion, p, jugador)
 	jugador.acciones -= 1
+	# Cada intento tiene su propia suerte, también dentro del mismo turno.
+	jugador.rngSalt += 1
 	Acciones.aplicar_efectos(jugador, r)
 	if accion == "liberar" and r.exito:
 		Imperio.quitar(jugador, p)
@@ -106,7 +108,10 @@ func actuar(accion: String) -> String:
 			var primitiva: bool = r.estadoNuevo == "aliado"
 			var sal: int = jugador.turno * 1337 + seleccion + (9 if primitiva else 0)
 			p.civ = Civilizaciones.leal(Rng.new(Rng.mezclar(jugador.seed, sal)), usados, primitiva)
+			p.civ.tutelada = true
 			p.vida = true
+	if accion == "invadir" and r.exito:
+		jugador.conquistados += 1
 	Acciones.aplicar_consecuencias(jugador, sistemas, p, accion, r)
 	if accion == "estudiar" and r.exito:
 		_anunciar_estudio(p)
@@ -158,13 +163,14 @@ func construir(id: String) -> String:
 		return "No se puede construir aqui"
 	if actuales.size() >= Planetas.ranuras(p):
 		return "Sin espacio para mas edificios"
-	var costo: int = Datos.reglas.edificios[id].costo
+	var costo := Imperio.costo_edificio(jugador, id)
 	if jugador.rec < costo:
 		return SIN_RECURSOS
 	jugador.rec -= costo
 	p.edificios = actuales + [id]
 	jugador.edificios[p.id] = p.edificios.duplicate()
 	Imperio.revisar_logros(jugador, sistemas)
+	_revisar_victoria()
 	return ""
 
 
@@ -200,8 +206,6 @@ func siguiente_turno() -> String:
 		_registrar(aviso.mensaje)
 	var logros := Imperio.revisar_logros(j, sistemas)
 	_revisar_victoria()
-	if j.turno >= 12 and Imperio.total_mundos(j) == 0:
-		j.derrota = true
 
 	for p: Dictionary in Imperio.planetas(sistemas):
 		if Imperio.es_propio(p) and not p.esCapital and p.lealtad < 25:
@@ -209,6 +213,7 @@ func siguiente_turno() -> String:
 	informe = {
 		"turno": j.turno,
 		"ingresos": tributo.ingresos,
+		"gastos": tributo.gastos,
 		"edificios": tributo.notas.slice(0, 8),
 		"evento": evento,
 		"ia": avisos,
@@ -280,7 +285,7 @@ func _registrar(texto: String) -> void:
 
 func _revisar_victoria() -> void:
 	var senda := Imperio.revisar_victoria(jugador, sistemas)
-	if senda and senda not in jugador.victoriasVistas:
+	if senda:
 		jugador.victoria = true
 		jugador.victoriaTipo = senda
 

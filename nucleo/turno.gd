@@ -13,7 +13,8 @@ static func generador(j: Dictionary) -> Rng:
 static func cobrar_tributo(j: Dictionary, sistemas: Array, rng: Rng) -> Dictionary:
 	var notas := []
 	var economia: bool = "economia" in j.techs
-	var factor := (1.5 if economia else 1.0) * Doctrinas.factor(j, "tribute")
+	var e: Dictionary = Datos.reglas.equilibrio
+	var factor: float = e.tributo * Datos.reglas.dificultades[j.dificultad].tributo * (1.5 if economia else 1.0) * Doctrinas.factor(j, "tribute")
 	var biologicos := Imperio.nivel_recurso(sistemas, "biologicos")
 	var ingresos := 0
 	for s: Dictionary in sistemas:
@@ -45,11 +46,17 @@ static func cobrar_tributo(j: Dictionary, sistemas: Array, rng: Rng) -> Dictiona
 	if biologicos >= 4:
 		j.influencia += 1
 	if j.rutas > 0:
-		var n: int = j.rutas * (260 if economia else 180)
+		var n := floori(j.rutas * e.ruta * (1.5 if economia else 1.0))
 		j.rec += n
 		ingresos += n
 		notas.append("Rutas abiertas (%d): +%d" % [j.rutas, n])
-	return {"ingresos": ingresos, "notas": notas}
+	var gastos := Imperio.gastos(j)
+	if gastos > j.rec:
+		var desertores := maxi(1, floori(j.flota * 0.1))
+		j.flota = maxi(1, j.flota - desertores)
+		notas.push_front("No alcanza para pagar a la flota: desertan %s" % Util.contar(desertores, "nave", "naves"))
+	j.rec = maxi(0, j.rec - gastos)
+	return {"ingresos": ingresos, "gastos": gastos, "notas": notas}
 
 
 static func _tributo_extra(p: Dictionary, fabrica: bool, nexo: bool) -> int:
@@ -75,7 +82,7 @@ static func _tributo_extra(p: Dictionary, fabrica: bool, nexo: bool) -> int:
 static func _producir(edificio: String, p: Dictionary, s: Dictionary, j: Dictionary, sistemas: Array, rng: Rng) -> String:
 	match edificio:
 		"mina":
-			var n := 780 if p.recursos.primario.id == "minerales" or p.tipo == "Volcanico" else 500
+			var n: int = Datos.reglas.equilibrio.mina_rica if p.recursos.primario.id == "minerales" or p.tipo == "Volcanico" else Datos.reglas.equilibrio.mina
 			j.rec += n
 			return "mina +%d" % n
 		"cuartel":
@@ -102,7 +109,7 @@ static func _producir(edificio: String, p: Dictionary, s: Dictionary, j: Diction
 					j.artefactos += 1
 				return "laboratorio revela %s" % Datos.textos.recursos[oculto.id].nombre
 		"mercado":
-			var n := 350 + (400 if p.superTipo == "nexo" else 0) + (200 if "economia" in j.techs else 0)
+			var n: int = Datos.reglas.equilibrio.mercado + (180 if p.superTipo == "nexo" else 0) + (80 if "economia" in j.techs else 0)
 			j.rec += n
 			j.influencia += 1
 			return "mercado +%d" % n
@@ -131,8 +138,7 @@ static func actualizar_lealtad(j: Dictionary, sistemas: Array) -> Array:
 	return notas
 
 
-## Las sumas siguen el orden de la web: cambiarlo altera el último decimal y, con él,
-## si un mundo cruza o no el umbral de rebelión.
+## Cuánto sube o baja la lealtad de un mundo en un turno.
 static func _cambio_lealtad(p: Dictionary, j: Dictionary, hay_comida: bool, mente_libre: bool) -> float:
 	var d := 0.0
 	match p.estado:
@@ -184,7 +190,7 @@ static func _disturbio(lealtad: float) -> String:
 	return "guerra_civil"
 
 
-## Suceso del turno, sistemas ocultos y crisis, en el mismo orden que la web.
+## Suceso del turno, sistemas ocultos y crisis.
 static func sucesos(j: Dictionary, sistemas: Array, rng: Rng) -> Dictionary:
 	var suceso: Variant = Eventos.elegir(rng, j, sistemas)
 	if suceso:
@@ -319,7 +325,7 @@ static func _atacar(j: Dictionary, s: Dictionary, enemigo: Dictionary, rng: Rng)
 	if j.guerraSanta and "mistica" in enemigo.civ.rasgos:
 		ataque *= 1.35
 	var edificios := Imperio.edificios(j, objetivo)
-	if ataque <= _defensa(j, edificios) * 0.7:
+	if ataque <= fuerza_defensa(j, edificios) * 0.7:
 		return _aviso(j, "ataque_repelido", "%s ataco %s — repelido por tu flota." % [enemigo.nombre, objetivo.nombre])
 	if "centro_control" in edificios and rng.suerte(0.55):
 		j.sold = maxi(0, j.sold - 1500)
@@ -329,17 +335,13 @@ static func _atacar(j: Dictionary, s: Dictionary, enemigo: Dictionary, rng: Rng)
 
 
 static func asedio(j: Dictionary, sistemas: Array, rng: Rng) -> Array:
-	var origen: Dictionary = sistemas[0]
-	var hostiles: Array = origen.planetas.filter(func(p: Dictionary) -> bool:
-		return p.civ and not Imperio.es_propio(p) and (p.civ.militarismo >= 50 or p.civ.actitud == "hostil"))
-	if not hostiles:
+	var enemigo: Variant = sitiador(sistemas)
+	if enemigo == null:
 		j.amenazaCapital = maxi(0, j.amenazaCapital - 8)
 		return []
-	var enemigo: Dictionary = hostiles.reduce(func(a: Dictionary, b: Dictionary) -> Dictionary:
-		return a if a.civ.tech > b.civ.tech else b)
 	var tech: int = enemigo.civ.tech
 	var tirano: bool = j.dificultad == "tirano"
-	var edificios := Imperio.edificios(j, origen.planetas[0])
+	var edificios := Imperio.edificios(j, sistemas[0].planetas[0])
 	var subida := 6 + tech + (4 if tirano else 0)
 	if "muralla" in edificios:
 		subida -= 4
@@ -347,26 +349,47 @@ static func asedio(j: Dictionary, sistemas: Array, rng: Rng) -> Array:
 		subida -= 3
 	if "escudos" in j.techs:
 		subida -= 2
-	j.amenazaCapital = clampi(j.amenazaCapital + subida, 0, 110)
+	# Desde otro sistema tardan más en reunir la flota.
+	if enemigo not in sistemas[0].planetas:
+		subida = ceili(subida / 2.0)
+	j.amenazaCapital = clampi(j.amenazaCapital + maxi(1, subida), 0, 110)
 	if j.amenazaCapital < 70:
 		return []
+	var fuerza := fuerza_asedio(j, enemigo)
 	if j.amenazaCapital < 100:
-		return [_aviso(j, "asedio", "%s concentra flotas cerca del Trono. Amenaza %d%%." % [enemigo.nombre, j.amenazaCapital])]
+		var consejo := "Tu defensa basta." if fuerza_defensa(j, edificios) >= fuerza[1] else "Tu defensa puede no bastar: refuerza la flota."
+		return [_aviso(j, "asedio", "%s concentra flotas cerca del Trono. Amenaza %d%%. %s" % [enemigo.nombre, j.amenazaCapital, consejo])]
 
-	var ataque: float = tech * rng.entero(70, 159) * (1.4 if tirano else 1.0)
-	j.amenazaCapital = 55
-	if ataque > _defensa(j, edificios):
+	var ataque := lerpf(fuerza[0], fuerza[1], rng.siguiente())
+	j.amenazaCapital = 40
+	if ataque > fuerza_defensa(j, edificios):
 		j.derrota = true
 		return [_aviso(j, "asedio", "%s rompe el cerco. El Trono de Nebulae cae." % enemigo.nombre)]
 	var naves := floori(2 + tech / 3.0)
 	j.flota = maxi(1, j.flota - naves)
 	j.sold = maxi(0, j.sold - 1500 - tech * 400)
-	if "asedio_roto" not in j.logros:
-		j.repelioAsedio = true
+	j.repelioAsedio = true
 	return [_aviso(j, "ataque_repelido", "Asedio al Trono repelido. Pierdes %d naves y tropas, pero la corona permanece." % naves)]
 
 
-static func _defensa(j: Dictionary, edificios: Array) -> float:
+## El pueblo libre y belicoso más avanzado, o null si nadie amenaza el Trono.
+static func sitiador(sistemas: Array) -> Variant:
+	var enemigo: Variant = null
+	for p: Dictionary in Imperio.planetas(sistemas):
+		if p.civ and not Imperio.es_propio(p) and (p.civ.militarismo >= 50 or p.civ.actitud == "hostil"):
+			if enemigo == null or p.civ.tech > enemigo.civ.tech:
+				enemigo = p
+	return enemigo
+
+
+## Fuerza mínima y máxima con la que atacaría. Crece con los turnos.
+static func fuerza_asedio(j: Dictionary, enemigo: Dictionary) -> Array:
+	var base: float = enemigo.civ.tech * Datos.reglas.dificultades[j.dificultad].asedio
+	base *= 1.0 + float(j.turno) / Datos.reglas.equilibrio.turnos_para_doblar_asedio
+	return [base * 70, base * 160]
+
+
+static func fuerza_defensa(j: Dictionary, edificios: Array) -> float:
 	var defensa: float = j.flota * NAVES_DEFENSA + j.sold / 80.0
 	if "escudos" in j.techs:
 		defensa *= 1.5

@@ -10,6 +10,28 @@ const LISTAS := {
 	"colonias": "Colonias",
 }
 
+const REQUISITOS := {
+	"conquistados": "Invadidos",
+	"mundos": "Mundos",
+	"socios": "Pueblos aliados o anexados",
+	"influencia": "Influencia",
+	"sistemas": "Sistemas",
+	"tecnologias": "Tecnologías",
+	"academias": "Academias",
+	"ciencia": "Ciencia",
+	"mercados": "Mercados",
+	"edificios": "Edificios",
+	"rec": "Recursos",
+	"artefactos": "Artefactos",
+}
+const CAMINOS := {
+	"conquista": ["Conquista", Estilo.ROJO],
+	"diplomacia": ["Diplomacia", Estilo.VERDE],
+	"ciencia": ["Ciencia", Estilo.CIAN],
+	"economia": ["Economía", Estilo.DORADO],
+	"misterio": ["Misterio", Estilo.MORADO],
+}
+
 var _j: Dictionary
 
 
@@ -22,9 +44,9 @@ func _construir() -> void:
 		parrafo("Crisis: %s, %d%%" % [_j.crisis.nombre, Util.redondear(_j.crisis.intensidad)], Estilo.ROJO)
 	if _j.guerraSanta:
 		parrafo("Guerra santa: las teocracias no perdonan.", Estilo.ROJO)
-	if _j.amenazaCapital > 0:
-		parrafo("Amenaza sobre el Trono: %d%%" % _j.amenazaCapital, Estilo.ROJO if _j.amenazaCapital >= 40 else Estilo.DORADO)
+	dato("Gastos por turno", "%s rec" % Util.abreviar(Imperio.gastos(_j)), Estilo.DORADO)
 	tarjeta("Caminos a la corona", _caminos, Estilo.DORADO)
+	tarjeta("Defensa del Trono", _defensa, Estilo.ROJO)
 	tarjeta("Doctrina imperial", _doctrinas)
 	tarjeta("Dominios", _dominios)
 	_memoria()
@@ -38,22 +60,34 @@ func _construir() -> void:
 
 
 func _caminos() -> void:
-	var mundos := Imperio.total_mundos(_j)
-	_camino("Conquista", "%d de 15 mundos" % mundos, mundos, 15, Estilo.ROJO)
-	_camino("Diplomacia", "%s, %d influencia" % [Util.contar(_j.aliados.size() + _j.anexados.size(), "socio", "socios"), _j.influencia], _j.aliados.size() + _j.anexados.size(), 7, Estilo.VERDE)
-	nota("7 aliados o anexados con 25 de influencia y 4 sistemas, o 5 con 70 de influencia. Sin invasiones ni mundos destruidos.")
-	_camino("Ciencia", "%d de 5 tecnologías" % _j.techs.size(), _j.techs.size(), 5, Estilo.CIAN)
-	nota("También hacen falta una academia y 8 mundos.")
-	var mercados := Imperio.contar_edificios(_j, ["mercado"])
-	_camino("Economía", "%d de 3 mercados" % mercados, mercados, 3, Estilo.DORADO)
-	nota("También 14 edificios (tienes %d), 45K recursos y 6 mundos." % Imperio.total_edificios(_j))
-	_camino("Misterio", "%d de 3 artefactos" % _j.artefactos, _j.artefactos, 3, Estilo.MORADO)
-	nota("Encuentra la señal del Velo y estudia su mundo, o reúne 5 artefactos y 60 de ciencia.")
+	for senda: String in CAMINOS:
+		var tono: Color = CAMINOS[senda][1]
+		var requisitos := Imperio.requisitos(_j, juego.partida.sistemas, senda)
+		var avance := 0.0
+		var partes := []
+		for r: Array in requisitos:
+			avance += minf(1.0, float(r[1]) / r[2]) / requisitos.size()
+			partes.append("%s %s de %s" % [REQUISITOS[r[0]], Util.abreviar(r[1]), Util.abreviar(r[2])])
+		dato(CAMINOS[senda][0], "%d%%" % floori(avance * 100), tono)
+		medidor(avance, 1.0, tono)
+		nota(" · ".join(partes))
+		var impedimento := Imperio.impedimento_senda(_j, senda)
+		if impedimento:
+			nota(impedimento, Estilo.ROJO)
 
 
-func _camino(nombre: String, avance: String, valor: float, maximo: float, tono: Color) -> void:
-	dato(nombre, avance, tono)
-	medidor(valor, maximo, tono)
+func _defensa() -> void:
+	var enemigo: Variant = Turno.sitiador(juego.partida.sistemas)
+	dato("Amenaza", "%d%%" % _j.amenazaCapital, Estilo.ROJO if _j.amenazaCapital >= 40 else Estilo.TEXTO)
+	var capital: Dictionary = juego.partida.sistemas[0].planetas[0]
+	var defensa := Turno.fuerza_defensa(_j, Imperio.edificios(_j, capital))
+	dato("Tu defensa", Util.abreviar(defensa))
+	if enemigo == null:
+		nota("Ningún pueblo conocido prepara un asedio.")
+		return
+	var fuerza := Turno.fuerza_asedio(_j, enemigo)
+	dato("Fuerza de %s" % enemigo.nombre, "%s a %s" % [Util.abreviar(fuerza[0]), Util.abreviar(fuerza[1])], Estilo.ROJO if defensa < fuerza[1] else Estilo.VERDE)
+	nota("Al llegar la amenaza a 100% atacarán. Si tu defensa no alcanza, cae el Trono.")
 
 
 func _doctrinas() -> void:

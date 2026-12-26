@@ -10,6 +10,7 @@ func _construir() -> void:
 	color = Estilo.ROJO if grave else Estilo.CIAN
 	encabezar("Informe del turno %d" % informe.turno)
 	dato("Tributo", "+%s rec" % Util.abreviar(informe.ingresos), Estilo.DORADO)
+	dato("Gastos", "−%s rec" % Util.abreviar(informe.gastos), Estilo.ROJO if informe.gastos > informe.ingresos else Estilo.TEXTO)
 	for nota_edificio: String in informe.edificios:
 		nota(nota_edificio)
 	for aviso: Dictionary in informe.ia:

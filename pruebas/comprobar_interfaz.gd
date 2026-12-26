@@ -108,6 +108,10 @@ func _ganar(juego: Juego) -> void:
 			_botones(juego)[0].pressed.emit()
 		elif juego._ventana:
 			_botones(juego)[-1].pressed.emit()
+		elif _peligra(juego.partida) and j.rec >= 1000:
+			_pulsar("Astillero", juego)
+			_botones(juego).filter(func(b: Boton) -> bool: return b.texto().begins_with("+5 naves"))[0].pressed.emit()
+			_pulsar("×", juego)
 		else:
 			var pendiente := -1
 			var planetas: Array = juego.partida.sistema.planetas
@@ -125,7 +129,20 @@ func _ganar(juego: Juego) -> void:
 		juego._terminar_transicion()
 		if i % 25 == 0:
 			await process_frame
-	_exigir(juego.partida.jugador.victoria, "se gana una partida entera sin ayudas (turno %d, %s)" % [juego.partida.jugador.turno, juego.partida.jugador.victoriaTipo])
+	var j := juego.partida.jugador
+	var final := "turno %d, %s" % [j.turno, j.victoriaTipo if j.victoria else "sin victoria"]
+	# Con otras semillas, este jugador tan simple también puede perder.
+	if OS.get_cmdline_user_args():
+		print("       partida sin ayudas: " + final)
+	else:
+		_exigir(j.victoria, "se gana una partida entera sin ayudas (%s)" % final)
+
+
+func _peligra(partida: Partida) -> bool:
+	var enemigo: Variant = Turno.sitiador(partida.sistemas)
+	if enemigo == null or partida.jugador.amenazaCapital < 50:
+		return false
+	return Turno.fuerza_defensa(partida.jugador, []) < Turno.fuerza_asedio(partida.jugador, enemigo)[1]
 
 
 func _probar_continuar(juego: Juego) -> void:

@@ -157,7 +157,7 @@
 		"pacifista": "Quieren un tratado de no agresion y no ver orbitas en llamas."
 	},
 	"victorias": {
-		"conquista": "Quince mundos juran tu corona. La galaxia aprende un nombre nuevo.",
+		"conquista": "Diez mundos cayeron y los demas juraron. La galaxia aprende un nombre nuevo.",
 		"diplomacia": "Mundos firman sin una sola orbita en llamas. La corona se llama paz.",
 		"ciencia": "La red academica ilumina la galaxia. El Imperio comprende antes de conquistar.",
 		"economia": "Los peajes sostienen la corona. Nadie dispara: todos pagan.",
@@ -175,9 +175,10 @@
 	"como_se_juega": [
 		"Explorar detecta un sistema; estudiarlo revela nombres, recursos y sociedades. Nada se entrega entero al primer vistazo.",
 		"Cada turno tienes acciones. Diplomacia, invasion, explorar, viajar y estudiar gastan una. Construir e investigar no.",
+		"Cada nave, cada soldado y cada mundo de mas cuestan recursos por turno. Si no puedes pagar, la flota deserta.",
 		"Las civilizaciones recuerdan. Invadir, ayudar, comerciar o destruir cambia su memoria y la de sus vecinos.",
 		"Cinco sendas: conquista, diplomacia, ciencia, economia o el misterio del Velo.",
 		"Los mundos invadidos pierden lealtad. Protestas, sabotaje y secesion llegan antes que la rebelion.",
-		"Si dejas enemigos militaristas en el Sistema Imperial, asediaran el Trono."
+		"Los pueblos libres y belicosos acaban asediando el Trono, y cada vez con mas fuerza. Mira en Imperio si tu defensa alcanza. Si cae el Trono, se acaba la partida."
 	]
 }

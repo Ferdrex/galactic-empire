@@ -1,182 +1,234 @@
 extends SceneTree
-## Repite en Godot las partidas grabadas en la versión web original
-## y comprueba que el estado coincide tras cada decisión. También prueba el guardado.
+## Comprueba las reglas: mismas decisiones, mismo resultado; partidas enteras sin
+## estados imposibles; las cinco victorias alcanzables; y los errores ya corregidos.
 ##
 ##   godot --headless --path . -s pruebas/comprobar_reglas.gd
-##
-## Con «-- partida:paso» imprime el estado de ese paso para compararlo con DETALLE.
-## Con «-- /ruta/otras.json» usa otra grabación.
 
-const GRABACION := "res://pruebas/partidas/partidas.json"
-const ACCIONES := [
-	"estudiar", "congeniar", "invadir", "controlar", "destruir", "anexar", "civilizar", "colonizar", "comerciar", "liberar",
-]
+const Jugador := preload("res://pruebas/jugador_automatico.gd")
+const SENDAS := ["conquista", "diplomacia", "ciencia", "economia", "misterio"]
+const PARTIDAS := 6
+const TURNOS := 100
+## Duración razonable de una partida normal, en turnos.
+const DURACION := [18, 55]
 
 var _fallos := 0
 var _carpeta := "user://prueba_guardado_%d" % OS.get_process_id()
 
 
 func _init() -> void:
-	var grabacion := GRABACION
-	var detalle := [-1, -1]
-	for argumento in OS.get_cmdline_user_args():
-		if argumento.ends_with(".json"):
-			grabacion = argumento
-			continue
-		detalle = Array(argumento.split(":")).map(func(n: String) -> int: return int(n))
-	var grabadas: Array = Util.normalizar(JSON.parse_string(FileAccess.get_file_as_string(grabacion)))
-	var pasos := 0
-	for n in grabadas.size():
-		if detalle[0] in [-1, n]:
-			pasos += _repetir(n, grabadas[n], detalle[1])
-	if detalle[0] == -1:
-		_probar_respaldo()
-		if _fallos == 0:
-			print("Reglas correctas: %d partidas, %d estados idénticos a la versión web." % [grabadas.size(), pasos])
-		else:
-			print("%d fallos." % _fallos)
+	_repetible()
+	_guardado()
+	_respaldo()
+	_sendas()
+	_partidas_validas()
+	_una_ruta_por_mundo()
+	_liberar_una_vez()
+	_edificios_de_mundos_perdidos()
+	_socios_con_historia()
+	_suerte_por_intento()
+	_pronostico_exacto()
+	_quiebra()
+	_asedio()
+	print("Reglas correctas" if _fallos == 0 else "%d fallos" % _fallos)
 	quit(mini(_fallos, 1))
 
 
-## Devuelve cuántos estados coincidieron. Se detiene en la primera diferencia.
-func _repetir(n: int, grabada: Dictionary, paso_detalle: int) -> int:
-	var partida := Partida.nueva(grabada.dificultad, grabada.codigo)
-	for paso in grabada.huellas.size():
-		if paso > 0:
-			_ejecutar(partida, grabada.ordenes[paso - 1])
-		var texto := _canonico(_estado(partida))
-		if paso == paso_detalle:
-			print(texto)
-			return paso
-		if texto.md5_text().left(10) != grabada.huellas[paso]:
-			_fallar("Partida %d, paso %d: el estado difiere tras %s" % [n, paso, grabada.ordenes[paso - 1] if paso else "empezar"])
-			return paso
-		# A media partida, guardar y cargar no debe cambiar nada.
-		if paso % 50 == 25:
-			partida = _guardar_y_cargar(partida, texto)
-	return grabada.huellas.size()
+func _repetible() -> void:
+	var a := Jugador.jugar("equilibrado", "novato", "REPETIR", 25)
+	var b := Jugador.jugar("equilibrado", "novato", "REPETIR", 25)
+	_exigir(_huella(a) == _huella(b), "las mismas decisiones dan la misma partida")
 
 
-func _ejecutar(partida: Partida, orden: Array) -> void:
-	match orden[0]:
-		"elegir":
-			partida.elegir(orden[1])
-		"explorar":
-			partida.explorar()
-		"viajar":
-			partida.viajar(orden[1])
-		"actuar":
-			partida.actuar(orden[1])
-		"naves":
-			partida.comprar_naves(orden[1])
-		"soldados":
-			partida.comprar_soldados(orden[1])
-		"investigar":
-			partida.investigar(orden[1])
-		"promulgar":
-			partida.promulgar(orden[1])
-		"construir":
-			partida.construir(orden[1])
-		"turno":
-			partida.siguiente_turno()
-		"resolver":
-			partida.resolver_suceso(orden[1])
-		"cerrar_hallazgo":
-			partida.cerrar_hallazgo()
-		"seguir":
-			partida.seguir_gobernando()
-		"dar":
-			partida.jugador[orden[1]] = orden[2]
-
-
-func _guardar_y_cargar(partida: Partida, esperado: String) -> Partida:
+func _guardado() -> void:
+	var partida := Jugador.jugar("equilibrado", "novato", "GUARDAR", 12)
 	Guardado.guardar(partida, 1, _carpeta)
 	var cargada := Guardado.cargar(1, _carpeta)
-	if cargada == null:
-		_fallar("La partida guardada no se pudo cargar")
-		return partida
-	# La selección y los últimos avisos en pantalla no se guardan.
-	cargada.seleccion = partida.seleccion
-	cargada.ultimo_resultado = partida.ultimo_resultado
-	cargada.informe = partida.informe
-	if _canonico(_estado(cargada)) != esperado:
-		_fallar("La partida cambia al guardarla y cargarla")
-	return cargada
+	_exigir(cargada != null and _huella(cargada) == _huella(partida), "guardar y cargar no cambia nada")
+	for p: Partida in [partida, cargada]:
+		while p.jugador.pendingEvent:
+			p.resolver_suceso(p.jugador.pendingEvent.opciones[0].id)
+		p.siguiente_turno()
+	_exigir(_huella(cargada) == _huella(partida), "la partida cargada continúa igual")
 
 
-func _probar_respaldo() -> void:
+func _respaldo() -> void:
 	var partida := Partida.nueva("equilibrado", "RESPALDO")
 	Guardado.guardar(partida, 2, _carpeta)
 	partida.siguiente_turno()
 	Guardado.guardar(partida, 2, _carpeta)
-	if Guardado.resumen(2, _carpeta).get("turno") != 1:
-		_fallar("El resumen de la ranura no muestra el último turno")
+	_exigir(Guardado.resumen(2, _carpeta).get("turno") == 1, "la ranura muestra el último turno")
 	var archivo := FileAccess.open(_carpeta + "/ranura_2.partida", FileAccess.WRITE)
 	archivo.store_string("{ dañado")
 	archivo.close()
 	Engine.print_error_messages = false
 	var recuperada := Guardado.cargar(2, _carpeta)
 	Engine.print_error_messages = true
-	if recuperada == null or recuperada.jugador.turno != 0:
-		_fallar("No se recuperó la copia anterior de una partida dañada")
-	if Guardado.resumen(3, _carpeta) or Guardado.cargar(3, _carpeta):
-		_fallar("Una ranura vacía no aparece vacía")
+	_exigir(recuperada != null and recuperada.jugador.turno == 0, "se recupera la copia anterior de una partida dañada")
+	_exigir(not Guardado.resumen(3, _carpeta) and not Guardado.cargar(3, _carpeta), "una ranura vacía aparece vacía")
 	for ranura in [1, 2]:
 		Guardado.borrar(ranura, _carpeta)
-	if Guardado.cargar(2, _carpeta):
-		_fallar("Una partida borrada se puede cargar")
+	_exigir(Guardado.cargar(2, _carpeta) == null, "una partida borrada no se puede cargar")
 	DirAccess.remove_absolute(_carpeta)
 
 
-func _estado(partida: Partida) -> Dictionary:
+func _sendas() -> void:
+	for senda: String in SENDAS:
+		var duraciones := []
+		var lograda := false
+		for i in PARTIDAS:
+			var j := Jugador.jugar("equilibrado", senda, "SENDA-%d" % i, TURNOS).jugador
+			if j.victoria:
+				duraciones.append(j.turno)
+				lograda = lograda or j.victoriaTipo == senda
+		duraciones.sort()
+		var mediana: int = duraciones[duraciones.size() / 2] if duraciones else 0
+		_exigir(lograda, "se puede ganar por %s" % senda)
+		_exigir(mediana >= DURACION[0] and mediana <= DURACION[1], "ganar buscando %s lleva un tiempo razonable (%d turnos)" % [senda, mediana])
+
+
+func _partidas_validas() -> void:
+	var problema := ""
+	for dificultad: String in Datos.reglas.dificultades:
+		for i in PARTIDAS:
+			var partida := Jugador.jugar(dificultad, "novato", "AZAR-%d" % i, TURNOS)
+			if not problema:
+				problema = _problema(partida)
+	_exigir(problema == "", "las partidas acaban en un estado posible " + problema)
+
+
+func _problema(partida: Partida) -> String:
 	var j := partida.jugador
-	var s := partida.sistemas
-	var cronica := Cronica.crear(j)
-	cronica.cifras = cronica.cifras.map(func(c: Array) -> Array: return [c[0], str(c[1])])
-	cronica.logros = cronica.logros.map(func(id: String) -> String: return Datos.reglas.logros[id].nombre)
-	return {
-		"jugador": j,
-		"sistemas": s,
-		"sistema": partida.sistema.id,
-		"seleccion": partida.seleccion,
-		"resultado": partida.ultimo_resultado,
-		"informe": partida.informe,
-		"mundos": partida.sistema.planetas.map(func(p: Dictionary) -> Dictionary: return {
-			"disponibles": Acciones.disponibles(p),
-			"pronosticos": ACCIONES.map(func(a: String) -> Dictionary: return Acciones.estimar(a, p, j)),
-		}),
-		"explorar": Imperio.costo_explorar(j, s),
-		"tecnologias": Datos.reglas.tecnologias.keys().map(func(id: String) -> int: return Imperio.costo_tecnologia(j, id, s)),
-		"poder": Imperio.poder(j),
-		"objetivo": Imperio.objetivo(j, s),
-		"cronica": cronica,
-	}
+	for clave in ["rec", "sold", "ciencia", "influencia", "artefactos", "rep"]:
+		if j[clave] < 0:
+			return "(%s negativo)" % clave
+	if j.flota < 1 or j.rep > 100:
+		return "(flota o reputación fuera de límites)"
+	var propios := {}
+	for p: Dictionary in Imperio.planetas(partida.sistemas):
+		if p.lealtad < 0 or p.lealtad > 100:
+			return "(lealtad fuera de límites)"
+		if Imperio.es_propio(p):
+			propios[p.id] = true
+			if p.id not in j[Imperio.LISTA_POR_ESTADO[p.estado]]:
+				return "(mundo fuera de su lista)"
+			if p.edificios.size() > Planetas.ranuras(p):
+				return "(demasiados edificios)"
+	if propios.size() != Imperio.total_mundos(j):
+		return "(mundos de más en las listas)"
+	for id: String in j.edificios:
+		if id not in propios:
+			return "(edificios de un mundo ajeno)"
+	return ""
 
 
-## Texto único para cada estado; la grabación lo construyó igual.
-func _canonico(v: Variant) -> String:
-	match typeof(v):
-		TYPE_NIL:
-			return "nada"
-		TYPE_BOOL:
-			return "si" if v else "no"
-		TYPE_INT:
-			return str(v)
-		TYPE_FLOAT:
-			return str(int(v)) if v == floorf(v) else "~%d" % floori(v * 1e6 + 0.5)
-		TYPE_ARRAY:
-			return "[" + ",".join(v.map(_canonico)) + "]"
-		TYPE_DICTIONARY:
-			var claves: Array = v.keys()
-			claves.sort()
-			var partes := PackedStringArray()
-			for clave: String in claves:
-				if v[clave] != null:
-					partes.append(clave + ":" + _canonico(v[clave]))
-			return "{" + ",".join(partes) + "}"
-	return "\"" + v.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+func _una_ruta_por_mundo() -> void:
+	var partida := _con_vecino()
+	partida.actuar("comerciar")
+	partida.actuar("comerciar")
+	_exigir(partida.jugador.rutas == 1, "comerciar dos veces con un mundo abre una sola ruta")
 
 
-func _fallar(mensaje: String) -> void:
-	_fallos += 1
-	printerr(mensaje)
+func _liberar_una_vez() -> void:
+	var partida := _con_vecino()
+	var j := partida.jugador
+	var p: Dictionary = partida.planeta_elegido()
+	for i in 2:
+		Imperio.otorgar(j, p, "aliado")
+		partida.actuar("liberar")
+	_exigir(j.influencia == 12, "liberar el mismo mundo solo da influencia una vez")
+
+
+func _edificios_de_mundos_perdidos() -> void:
+	var partida := _con_vecino()
+	var j := partida.jugador
+	var p: Dictionary = partida.planeta_elegido()
+	var antes := Imperio.total_edificios(j)
+	Imperio.otorgar(j, p, "anexado")
+	j.rec = 5000
+	partida.construir("mercado")
+	_exigir(Imperio.total_edificios(j) == antes + 1, "un edificio nuevo cuenta")
+	Imperio.quitar(j, p)
+	_exigir(Imperio.total_edificios(j) == antes, "los edificios de un mundo perdido no cuentan")
+	Imperio.otorgar(j, p, "anexado")
+	_exigir(Imperio.contar_edificios(j, ["mercado"]) == 1, "al recuperar el mundo vuelven sus edificios")
+
+
+func _socios_con_historia() -> void:
+	var partida := _con_vecino()
+	var j := partida.jugador
+	var p: Dictionary = partida.planeta_elegido()
+	Imperio.otorgar(j, p, "anexado")
+	_exigir(Imperio.socios(j, partida.sistemas) == 1, "un pueblo anexado cuenta como socio")
+	p.civ.tutelada = true
+	_exigir(Imperio.socios(j, partida.sistemas) == 0, "un pueblo fundado por el Imperio no cuenta como socio")
+
+
+func _suerte_por_intento() -> void:
+	var partida := _con_vecino()
+	var sal: int = partida.jugador.rngSalt
+	partida.actuar("congeniar")
+	_exigir(partida.jugador.rngSalt != sal, "cada intento tiene su propia suerte")
+
+
+## Repite el mismo intento con muchas semillas y compara la frecuencia con lo que se muestra.
+func _pronostico_exacto() -> void:
+	for accion in ["congeniar", "anexar", "controlar"]:
+		var peor := 0.0
+		for felicidad in [40, 60]:
+			var partida := _con_vecino()
+			var j := partida.jugador
+			var p: Dictionary = partida.planeta_elegido()
+			p.civ.merge({"felicidad": felicidad, "militarismo": 40, "rasgos": ["individualista"], "memoria": 0, "actitud": "neutral"}, true)
+			var mostrado := float(Acciones.estimar(accion, p, j).label.trim_suffix("%")) / 100.0
+			var exitos := 0
+			for i in 2000:
+				j.seed = i * 7919
+				if Acciones.ejecutar(accion, p.duplicate(true), j).exito:
+					exitos += 1
+			peor = maxf(peor, absf(exitos / 2000.0 - mostrado))
+		_exigir(peor < 0.05, "el porcentaje de «%s» es el real (se desvía %.1f puntos)" % [accion, peor * 100])
+
+
+func _quiebra() -> void:
+	var partida := Partida.nueva("equilibrado", "QUIEBRA")
+	partida.jugador.flota = 2000
+	partida.siguiente_turno()
+	_exigir(partida.jugador.rec == 0 and partida.jugador.flota <= 1800, "sin recursos para pagarla, la flota deserta")
+
+
+func _asedio() -> void:
+	for defendido: bool in [false, true]:
+		var partida := _con_vecino()
+		var j := partida.jugador
+		var p: Dictionary = partida.planeta_elegido()
+		p.civ.merge({"tech": 10, "militarismo": 90}, true)
+		j.merge({"amenazaCapital": 99, "flota": 200 if defendido else 1, "sold": 0}, true)
+		Turno.asedio(j, partida.sistemas, Rng.new(1))
+		_exigir(j.derrota != defendido, "el asedio %s" % ("se rechaza con flota suficiente" if defendido else "derriba un Trono sin defensa"))
+
+
+## Partida nueva con un pueblo ya estudiado y elegido en el sistema inicial.
+func _con_vecino() -> Partida:
+	var partida := Partida.nueva("equilibrado", "VECINO")
+	partida.jugador.acciones = 9
+	var i: int = partida.sistema.planetas.find_custom(func(p: Dictionary) -> bool: return p.civ and not p.esCapital)
+	if i < 0:
+		i = 1
+		var p: Dictionary = partida.sistema.planetas[1]
+		p.civ = Civilizaciones.leal(Rng.new(5), {}, false)
+		p.vida = true
+	partida.seleccion = i
+	var vecino: Dictionary = partida.sistema.planetas[i]
+	vecino.conocimiento = "conocido"
+	vecino.civ.actitud = "neutral"
+	return partida
+
+
+func _huella(partida: Partida) -> PackedByteArray:
+	return var_to_bytes([partida.jugador, partida.sistemas, partida.sistema.id])
+
+
+func _exigir(condicion: bool, que: String) -> void:
+	print(("ok     " if condicion else "FALLO  ") + que)
+	if not condicion:
+		_fallos += 1

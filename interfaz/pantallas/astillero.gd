@@ -5,6 +5,7 @@ extends Ventana
 func _construir() -> void:
 	var j := juego.partida.jugador
 	encabezar("Astillero imperial", "%s recursos · %d naves · %s soldados" % [Util.abreviar(j.rec), j.flota, Util.abreviar(j.sold)])
+	nota("Mantener la flota, las tropas y los mundos cuesta %s rec por turno." % Util.abreviar(Imperio.gastos(j)))
 	tarjeta("Naves", _ofertas.bind(Datos.reglas.ofertas_naves, juego.partida.comprar_naves, "naves", Estilo.CIAN))
 	tarjeta("Soldados", _ofertas.bind(Datos.reglas.ofertas_soldados, juego.partida.comprar_soldados, "soldados", Estilo.VERDE), Estilo.VERDE)
 

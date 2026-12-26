@@ -33,6 +33,7 @@ static func nuevo(dificultad: String) -> Dictionary:
 		"civilizados": [],
 		"colonias": [],
 		"destruidos": 0,
+		"conquistados": 0,
 		"techs": [],
 		"logros": [],
 		"edificios": {},
@@ -84,6 +85,8 @@ static func buscar_planeta(sistemas: Array, id: Variant) -> Variant:
 static func quitar(j: Dictionary, p: Dictionary) -> void:
 	for lista: String in LISTAS:
 		j[lista].erase(p.id)
+	# Los edificios se quedan en el mundo, pero dejan de contar para el imperio.
+	j.edificios.erase(p.id)
 
 
 static func otorgar(j: Dictionary, p: Dictionary, estado: String) -> void:
@@ -91,9 +94,10 @@ static func otorgar(j: Dictionary, p: Dictionary, estado: String) -> void:
 	p.estado = estado
 	if estado in LISTA_POR_ESTADO:
 		j[LISTA_POR_ESTADO[estado]].append(p.id)
+		if p.edificios:
+			j.edificios[p.id] = p.edificios.duplicate()
 	elif estado == "destruido":
 		j.destruidos += 1
-		j.edificios.erase(p.id)
 		p.merge({"edificios": [], "civ": null, "vida": false, "lealtad": 0, "unrest": ""}, true)
 
 
@@ -181,6 +185,25 @@ static func costo_explorar(j: Dictionary, sistemas: Array) -> int:
 	return maxi(120, floori(costo * Doctrinas.factor(j, "explore")))
 
 
+static func costo_edificio(j: Dictionary, id: String) -> int:
+	return Util.redondear(Datos.reglas.edificios[id].costo * (1.0 + total_edificios(j) * Datos.reglas.equilibrio.encarecimiento_edificio))
+
+
+## Lo que cuesta cada turno sostener las tropas y gobernar tantos mundos.
+static func gastos(j: Dictionary) -> int:
+	var e: Dictionary = Datos.reglas.equilibrio
+	var mundos := total_mundos(j)
+	var tropas: float = j.flota * e.mantenimiento_nave + j.sold / 1000.0 * e.mantenimiento_mil_soldados
+	return Util.redondear(tropas) + mundos * maxi(0, mundos - e.administracion_mundos_libres) * e.administracion_por_mundo
+
+
+## Pueblos con historia propia que siguen al Trono por acuerdo. No cuentan los que
+## el Imperio fundó ni los mundos sin civilización.
+static func socios(j: Dictionary, sistemas: Array) -> int:
+	return planetas(sistemas).filter(func(p: Dictionary) -> bool:
+		return p.id in j.aliados + j.anexados and p.civ and not p.civ.get("tutelada", false)).size()
+
+
 static func puede_construir(actuales: Array, id: String) -> bool:
 	if id not in Datos.reglas.edificios:
 		return false
@@ -220,28 +243,38 @@ static func revisar_logros(j: Dictionary, sistemas: Array) -> Array:
 	return nuevos
 
 
-## Senda de victoria cumplida, o "" si no hay ninguna.
-static func revisar_victoria(j: Dictionary, sistemas: Array) -> String:
-	var mundos := total_mundos(j)
-	if mundos >= 15:
-		return "conquista"
-	if j.techs.size() >= 5 and contar_edificios(j, ["academia"]) > 0 and mundos >= 8:
-		return "ciencia"
-	var socios: int = j.aliados.size() + j.anexados.size()
-	if j.destruidos == 0 and j.invasiones.is_empty():
-		if socios >= 7 and sistemas.size() >= 4 and j.influencia >= 25:
-			return "diplomacia"
-		if socios >= 5 and j.influencia >= 70:
-			return "diplomacia"
-	if contar_edificios(j, ["mercado"]) >= 3 and total_edificios(j) >= 14 and j.rec >= 45000 and mundos >= 6:
-		return "economia"
-	if j.senalDescubierta and j.umbralEstudiado and j.artefactos >= 3:
-		return "misterio"
-	if j.artefactos >= 5 and j.ciencia >= 60:
-		return "misterio"
+## Requisitos de cada senda: [clave, lo que hay, lo que hace falta].
+static func requisitos(j: Dictionary, sistemas: Array, senda: String) -> Array:
+	var tiene := {}
+	match senda:
+		"conquista":
+			tiene = {"conquistados": j.conquistados, "mundos": total_mundos(j)}
+		"diplomacia":
+			tiene = {"socios": socios(j, sistemas), "influencia": j.influencia, "sistemas": sistemas.size()}
+		"ciencia":
+			tiene = {"tecnologias": j.techs.size(), "academias": contar_edificios(j, ["academia"]), "ciencia": j.ciencia, "mundos": total_mundos(j)}
+		"economia":
+			tiene = {"mercados": contar_edificios(j, ["mercado"]), "edificios": total_edificios(j), "rec": j.rec, "mundos": total_mundos(j)}
+		"misterio":
+			tiene = {"artefactos": j.artefactos}
+	var pide: Dictionary = Datos.reglas.victorias[senda]
+	return pide.keys().map(func(clave: String) -> Array: return [clave, tiene[clave], pide[clave]])
+
+
+## Condiciones que no se miden con un número.
+static func impedimento_senda(j: Dictionary, senda: String) -> String:
+	if senda == "diplomacia" and (j.destruidos or j.invasiones):
+		return "Cerrada mientras haya mundos invadidos" if j.invasiones and not j.destruidos else "Cerrada: has destruido un mundo"
+	if senda == "misterio" and not j.umbralEstudiado:
+		return "Falta estudiar el mundo del Velo" if j.senalDescubierta else "Falta encontrar la señal del Velo"
 	return ""
 
 
-static func objetivo(j: Dictionary, sistemas: Array) -> String:
-	return "Conquista %d/15 · Diplomacia %d/7 aliados · Ciencia %d/5 tec · Eco %d · Misterio %d/3 · %d sistemas" % [
-		total_mundos(j), j.aliados.size(), j.techs.size(), j.rec, j.artefactos, sistemas.size()]
+## Senda de victoria cumplida que no se haya celebrado ya, o "" si no hay ninguna.
+static func revisar_victoria(j: Dictionary, sistemas: Array) -> String:
+	for senda: String in Datos.reglas.victorias:
+		if senda in j.victoriasVistas or impedimento_senda(j, senda):
+			continue
+		if requisitos(j, sistemas, senda).all(func(r: Array) -> bool: return r[1] >= r[2]):
+			return senda
+	return ""

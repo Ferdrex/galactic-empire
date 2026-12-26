@@ -41,7 +41,7 @@ func suerte(probabilidad: float) -> bool:
 	return siguiente() < probabilidad
 
 
-## Con una lista vacía devuelve null, pero gasta igual un valor (como la web).
+## Con una lista vacía devuelve null, pero gasta igual un valor.
 func elegir(lista: Array) -> Variant:
 	var i := floori(siguiente() * lista.size())
 	return lista[i] if lista else null
