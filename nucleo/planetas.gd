@@ -134,7 +134,8 @@ static func probabilidad_vida(tipo: String, adn: Dictionary, atmosfera: String, 
 	return {"vida": clampf(vida, 0.02, 0.95), "civ": clampf(civ, 0.08, 0.9)}
 
 
-static func costo_colonia(p: Dictionary) -> Dictionary:
+## Cada mundo del imperio encarece la siguiente colonia.
+static func costo_colonia(p: Dictionary, j: Dictionary) -> Dictionary:
 	var base: Array = {
 		"Gaseoso": [1800, 480],
 		"Volcanico": [1250, 340],
@@ -142,6 +143,7 @@ static func costo_colonia(p: Dictionary) -> Dictionary:
 		"Cristalino": [1400, 280],
 	}.get(p.tipo, [800, 200])
 	var factor := 1.25 if p.dna.potencialColonial < 30 else 0.85 if p.dna.potencialColonial > 70 else 1.0
+	factor *= 1.0 + (Imperio.total_mundos(j) - 1) * Datos.reglas.equilibrio.encarecimiento_colonia
 	return {"rec": Util.redondear(base[0] * factor), "sold": Util.redondear(base[1] * factor)}
 
 

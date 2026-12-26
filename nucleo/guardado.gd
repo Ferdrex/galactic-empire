@@ -43,6 +43,10 @@ static func cargar(ranura: int, carpeta := CARPETA) -> Partida:
 	# Campos que una versión posterior del juego haya añadido.
 	partida.jugador.merge(Imperio.nuevo(datos.jugador.dificultad))
 	partida.sistemas = datos.sistemas
+	# Las primeras versiones seguían contando los edificios de mundos perdidos.
+	for p: Dictionary in Imperio.planetas(partida.sistemas):
+		if not Imperio.es_propio(p):
+			partida.jugador.edificios.erase(p.id)
 	partida.sistema = partida.sistemas[0]
 	for s: Dictionary in partida.sistemas:
 		if s.id == datos.sistemaId:

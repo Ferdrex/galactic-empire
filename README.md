@@ -34,10 +34,19 @@ godot --headless --path . -s pruebas/comprobar_reglas.gd
 godot --headless --path . -s pruebas/comprobar_interfaz.gd
 ```
 
-`comprobar_reglas.gd` repite partidas grabadas en la versión web original y exige el mismo estado tras cada decisión.
-Fallará si se cambia una regla a propósito; entonces hay que sustituir la grabación por pruebas propias de Godot.
+`comprobar_reglas.gd` juega partidas enteras y comprueba que las cinco victorias son posibles, que duran lo previsto y
+que no vuelven los errores ya corregidos.
 
 `comprobar_interfaz.gd` gana una partida pulsando los botones y después pulsa al azar por todas las pantallas.
+
+## Equilibrio
+
+Los precios, los requisitos de cada victoria y el resto de cifras están en `datos/reglas.json`. Tras cambiarlos, esta
+orden juega 20 partidas por dificultad y estilo, y resume quién gana, cuándo y cómo:
+
+```
+godot --headless --path . -s pruebas/equilibrio.gd -- 20 100
+```
 
 ## Versión web original
 

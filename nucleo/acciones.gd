@@ -112,7 +112,7 @@ static func estimar(accion: String, p: Dictionary, j: Dictionary) -> Dictionary:
 		"congeniar":
 			if not p.civ:
 				return _pronostico("Seguro", "Vida primitiva", "green")
-			return _porcentaje(_probabilidad_alianza(p, j, 0.08))
+			return _porcentaje(_probabilidad_alianza(p, j))
 		"invadir":
 			return _estimar_invasion(p, j)
 		"controlar":
@@ -122,14 +122,13 @@ static func estimar(accion: String, p: Dictionary, j: Dictionary) -> Dictionary:
 		"anexar":
 			if not p.civ and p.estado != "colonia":
 				return _pronostico("Imposible", "Sin civilizacion", "grey", true)
-			var ajuste := 0.08 if Civilizaciones.tiene(p.civ, "individualista") else 0.0
-			return _porcentaje(_probabilidad_anexion(p, j, 0.12) - ajuste)
+			return _porcentaje(_probabilidad_anexion(p, j))
 		"civilizar":
 			if j.rec < 500 or j.sold < 500:
 				return _pronostico("Falta rec/sold", "500 rec y 500 soldados", "grey", true)
 			return _pronostico("Seguro", "Fundar colonia leal", "cyan")
 		"colonizar":
-			var costo := Planetas.costo_colonia(p)
+			var costo := Planetas.costo_colonia(p, j)
 			if j.rec < costo.rec or j.sold < costo.sold:
 				return _pronostico("Falta rec/sold", "%d rec y %d soldados" % [costo.rec, costo.sold], "grey", true)
 			return _pronostico("Seguro", "%d rec · %d colonos · colonia %d%%" % [costo.rec, costo.sold, p.dna.potencialColonial], "orange")
@@ -173,8 +172,10 @@ static func aplicar_consecuencias(j: Dictionary, sistemas: Array, p: Dictionary,
 		"liberar":
 			Civilizaciones.propagar(sistemas, p.id, 10, "liberacion")
 		"comerciar":
-			# La versión web nunca repite hechos, así que cada trato abre ruta.
-			j.rutas += 1
+			# Cada mundo sostiene una sola ruta; los tratos siguientes solo dejan ganancia.
+			if not p.get("ruta", false):
+				p.ruta = true
+				j.rutas += 1
 
 
 static func poder_ataque(j: Dictionary) -> float:
@@ -225,11 +226,10 @@ static func _bono_memoria(p: Dictionary) -> float:
 	return p.civ.memoria / 200.0 if p.civ else 0.0
 
 
-## El pronóstico usa un margen propio, algo menor que el de la acción real. Entra en
-## la suma en el mismo punto que en la web para que el redondeo sea idéntico.
-static func _probabilidad_alianza(p: Dictionary, j: Dictionary, margen := 0.0) -> float:
+## Las probabilidades son las mismas que muestra el pronóstico.
+static func _probabilidad_alianza(p: Dictionary, j: Dictionary) -> float:
 	var civ: Dictionary = p.civ
-	var prob: float = civ.felicidad / 100.0 - civ.militarismo / 220.0
+	var prob: float = 0.1 + civ.felicidad / 100.0 - civ.militarismo / 220.0
 	if "pacifista" in civ.rasgos:
 		prob += 0.22
 	if "militarista" in civ.rasgos:
@@ -242,12 +242,12 @@ static func _probabilidad_alianza(p: Dictionary, j: Dictionary, margen := 0.0) -
 		prob += 0.1
 	if j.guerraSanta and "mistica" in civ.rasgos:
 		prob -= 0.35
-	prob += _bono_reputacion(j) + _bono_memoria(p) + margen
+	prob += _bono_reputacion(j) + _bono_memoria(p)
 	if civ.actitud == "hostil":
 		prob -= 0.2
 	if civ.actitud in ["amigable", "interesado"]:
 		prob += 0.12
-	return prob
+	return _acotar(prob)
 
 
 static func _probabilidad_control(p: Dictionary, j: Dictionary) -> float:
@@ -262,17 +262,24 @@ static func _probabilidad_control(p: Dictionary, j: Dictionary) -> float:
 	if "democratica" in civ.rasgos:
 		prob -= 0.12
 	prob -= civ.tech * 0.04
-	return prob + (_bono_reputacion(j) * 0.5 + _bono_memoria(p))
+	return _acotar(prob + _bono_reputacion(j) * 0.5 + _bono_memoria(p))
 
 
-static func _probabilidad_anexion(p: Dictionary, j: Dictionary, margen := 0.0) -> float:
+static func _probabilidad_anexion(p: Dictionary, j: Dictionary) -> float:
 	var bono: float = {"aliado": 0.3, "invadido": 0.08, "controlado": 0.15}.get(p.estado, 0.0)
 	var felicidad: float = p.civ.felicidad / 100.0 if p.civ else 0.6
 	var tech: int = p.civ.tech if p.civ else 1
-	var prob: float = felicidad * 0.5 + bono - tech / 30.0 + _bono_reputacion(j) + margen + (p.lealtad - 40) / 200.0 + _bono_memoria(p)
+	var prob: float = felicidad * 0.5 + bono - tech / 30.0 + _bono_reputacion(j) + 0.15 + (p.lealtad - 40) / 200.0 + _bono_memoria(p)
 	if Civilizaciones.tiene(p.civ, "democratica") and p.civ.felicidad < 60:
 		prob -= 0.18
-	return prob
+	if Civilizaciones.tiene(p.civ, "individualista"):
+		prob -= 0.08
+	return _acotar(prob)
+
+
+## Nada es seguro ni imposible.
+static func _acotar(prob: float) -> float:
+	return clampf(prob, 0.04, 0.96)
 
 
 static func _estudiar(p: Dictionary, j: Dictionary) -> Dictionary:
@@ -337,7 +344,7 @@ static func _congeniar(p: Dictionary, j: Dictionary) -> Dictionary:
 			"Nace una alianza humilde. El universo es un poco menos solitario.",
 		], "aliado", {"rep": 8, "rec": rng.entero(50, 199), "influencia": 4, "hecho": "alianza"})
 	var civ: Dictionary = p.civ
-	if rng.suerte(_probabilidad_alianza(p, j) + 0.1):
+	if rng.suerte(_probabilidad_alianza(p, j)):
 		Civilizaciones.recordar(civ, 16, "alianza")
 		Planetas.revelar(p, "conocido", xeno)
 		return _exito("ALIANZA ESTABLECIDA", "green", "diplomacia", [
@@ -454,7 +461,7 @@ static func _anexar(p: Dictionary, j: Dictionary) -> Dictionary:
 	if not p.civ and p.estado != "colonia":
 		return _fallo("IMPOSIBLE", "grey", ["No hay civilizacion con quien negociar."])
 	var rng := _rng(j, 57)
-	if rng.suerte(_probabilidad_anexion(p, j) + 0.15):
+	if rng.suerte(_probabilidad_anexion(p, j)):
 		if p.civ:
 			Civilizaciones.recordar(p.civ, 10, "anexion")
 		Planetas.revelar(p, "conocido", "xenolinguistica" in j.techs)
@@ -479,7 +486,7 @@ static func _civilizar(p: Dictionary, j: Dictionary) -> Dictionary:
 
 
 static func _colonizar(p: Dictionary, j: Dictionary) -> Dictionary:
-	var costo := Planetas.costo_colonia(p)
+	var costo := Planetas.costo_colonia(p, j)
 	if j.rec < costo.rec or j.sold < costo.sold:
 		return _fallo("RECURSOS INSUFICIENTES", "grey", ["Necesitas %d rec y %d soldados." % [costo.rec, costo.sold]])
 	Planetas.revelar(p, "estudiado", "xenolinguistica" in j.techs)
@@ -513,12 +520,15 @@ static func _comerciar(p: Dictionary, j: Dictionary) -> Dictionary:
 static func _liberar(p: Dictionary) -> Dictionary:
 	if not Imperio.es_propio(p) or p.esCapital:
 		return _fallo("IMPOSIBLE", "grey", ["No puedes liberar esto."])
+	# El gesto solo impresiona la primera vez.
+	var primera: bool = not p.get("liberado", false)
+	p.liberado = true
 	if p.civ:
-		Civilizaciones.recordar(p.civ, 28, "liberacion")
+		Civilizaciones.recordar(p.civ, 28 if primera else 0, "liberacion")
 	return _exito("MUNDO LIBERADO", "green", "diplomacia", [
 		"Retiras la corona de %s." % p.nombre,
 		"La galaxia lo lee como gesto... o como debilidad, segun quien mire.",
-	], "", {"rep": 10, "influencia": 12, "hecho": "liberacion"})
+	], "", {"rep": 10 if primera else 0, "influencia": 12 if primera else 0, "hecho": "liberacion"})
 
 
 static func _rng(j: Dictionary, sal: int) -> Rng:
@@ -563,7 +573,7 @@ static func _pronostico(titulo: String, detalle: String, tono: String, bloqueada
 
 
 static func _porcentaje(probabilidad: float) -> Dictionary:
-	var pct := Util.redondear(clampf(probabilidad, 0.04, 0.96) * 100)
+	var pct := Util.redondear(probabilidad * 100)
 	if pct >= 65:
 		return _pronostico("%d%%" % pct, "Favorable", "green")
 	if pct >= 40:

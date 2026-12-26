@@ -21,7 +21,8 @@ func _construir() -> void:
 		tarjeta(edificio.nombre, func() -> void:
 			nota(edificio.efecto)
 			if Imperio.puede_construir(actuales, id):
-				boton("Construir · %s rec" % Util.abreviar(edificio.costo), juego.ordenar.bind(partida.construir.bind(id))) \
-						.bloquear(partida.jugador.rec < edificio.costo)
+				var costo := Imperio.costo_edificio(partida.jugador, id)
+				boton("Construir · %s rec" % Util.abreviar(costo), juego.ordenar.bind(partida.construir.bind(id))) \
+						.bloquear(partida.jugador.rec < costo)
 			else:
 				nota("Ya construido", Estilo.VERDE))

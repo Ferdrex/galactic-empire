@@ -180,7 +180,7 @@
 	"edificios": {
 		"mina": {
 			"nombre": "Mina Imperial",
-			"efecto": "+500 rec por turno. Mas en mundos minerales o volcanicos.",
+			"efecto": "+200 rec por turno. Mas en mundos minerales o volcanicos.",
 			"costo": 800,
 			"unique": false
 		},
@@ -423,6 +423,8 @@
 			"rec": 2400,
 			"flota": 7,
 			"sold": 16000,
+			"tributo": 1.15,
+			"asedio": 0.75,
 			"acciones": 3
 		},
 		"equilibrado": {
@@ -431,6 +433,8 @@
 			"rec": 1500,
 			"flota": 5,
 			"sold": 10000,
+			"tributo": 1.0,
+			"asedio": 1.0,
 			"acciones": 3
 		},
 		"tirano": {
@@ -439,15 +443,57 @@
 			"rec": 900,
 			"flota": 4,
 			"sold": 7000,
+			"tributo": 0.8,
+			"asedio": 1.3,
 			"acciones": 2
 		}
 	},
+	"victorias": {
+		"conquista": {
+			"conquistados": 10,
+			"mundos": 22
+		},
+		"diplomacia": {
+			"socios": 13,
+			"influencia": 220,
+			"sistemas": 7
+		},
+		"ciencia": {
+			"tecnologias": 7,
+			"academias": 3,
+			"ciencia": 900,
+			"mundos": 10
+		},
+		"economia": {
+			"mercados": 10,
+			"edificios": 45,
+			"rec": 100000,
+			"mundos": 10
+		},
+		"misterio": {
+			"artefactos": 5
+		}
+	},
+	"equilibrio": {
+		"tributo": 0.5,
+		"administracion_mundos_libres": 4,
+		"administracion_por_mundo": 25,
+		"mantenimiento_nave": 12,
+		"mantenimiento_mil_soldados": 1,
+		"encarecimiento_edificio": 0.06,
+		"encarecimiento_colonia": 0.12,
+		"mina": 200,
+		"mina_rica": 320,
+		"mercado": 160,
+		"ruta": 80,
+		"turnos_para_doblar_asedio": 60
+	},
 	"ofertas_naves": [
-		[1, 50],
-		[5, 250],
-		[10, 500],
-		[50, 2500],
-		[100, 5000]
+		[1, 200],
+		[5, 1000],
+		[10, 2000],
+		[50, 10000],
+		[100, 20000]
 	],
 	"ofertas_soldados": [
 		[1000, 50],

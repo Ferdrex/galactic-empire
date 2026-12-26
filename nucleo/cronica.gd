@@ -3,7 +3,7 @@ extends RefCounted
 ## Resumen final de una partida.
 
 const FRASES := {
-	"conquista": "Quince mundos juraron tu corona por la fuerza de las armas.",
+	"conquista": "Los mundos juraron tu corona por la fuerza de las armas.",
 	"diplomacia": "Una red de alianzas te corono sin una sola orbita en llamas.",
 	"ciencia": "El Imperio comprendio antes de conquistar, y eso basto.",
 	"economia": "Los peajes sostuvieron la corona; nadie disparo, todos pagaron.",
