@@ -1,0 +1,160 @@
+{
+	"biomas": {
+		"Oceanico": ["Arrecifes de cristal", "Archipielagos bioluminiscentes", "Abismos resonantes", "Mares de niebla", "Atolones de basalto", "Corrientes de plata"],
+		"Desertico": ["Dunas de silicio", "Canones de fuego", "Oasis subterraneos", "Mesetas de sal", "Erg de vidrio", "Cauces secos de un mar antiguo"],
+		"Helado": ["Glaciares eternos", "Tundras de metano", "Lagos criogenicos", "Seracs de diamante", "Noche polar perpetua", "Fisuras de hielo negro"],
+		"Volcanico": ["Mares de lava", "Columnas de obsidiana", "Nubes de azufre", "Calderas dormidas", "Rift de magma", "Cenizas que nunca caen"],
+		"Selvatico": ["Junglas bioluminiscentes", "Bosques de hongos gigantes", "Arboles-mundo", "Canopy de esporas", "Rios de clorofila", "Raices que cantan"],
+		"Gaseoso": ["Bandas de tormenta", "Nucleo de diamante liquido", "Auroras perpetuas", "Ojo ciclonico", "Ciudades flotantes en ruinas", "Corrientes de hidrogeno"],
+		"Cristalino": ["Bosques de cuarzo", "Cavernas resonantes", "Praderas de geoda", "Espejos tectonicos", "Catedrales de prisma", "Venas de datos vivos"]
+	},
+	"recursos": {
+		"energia": {
+			"nombre": "Energia",
+			"funcion": "Acelera investigacion y alimenta astilleros.",
+			"tone": "gold"
+		},
+		"minerales": {
+			"nombre": "Minerales",
+			"funcion": "Abastece minas, murallas y naves.",
+			"tone": "gold"
+		},
+		"alimentos": {
+			"nombre": "Alimentos",
+			"funcion": "Sostiene lealtad y colonias.",
+			"tone": "green"
+		},
+		"combustible": {
+			"nombre": "Combustible",
+			"funcion": "Abre rutas: explorar y viajar cuesta menos.",
+			"tone": "cyan"
+		},
+		"biologicos": {
+			"nombre": "Biomateriales",
+			"funcion": "Mitiga epidemias y sube felicidad.",
+			"tone": "green"
+		},
+		"exoticos": {
+			"nombre": "Exoticos",
+			"funcion": "Desbloquea tecnologias de frontera.",
+			"tone": "cyan"
+		},
+		"conocimiento": {
+			"nombre": "Conocimiento",
+			"funcion": "Produce ciencia al estudiar el mundo.",
+			"tone": "cyan"
+		},
+		"artefactos": {
+			"nombre": "Artefactos",
+			"funcion": "Fragmentos de una era anterior. Abren el misterio.",
+			"tone": "gold"
+		}
+	},
+	"sabor_recursos": {
+		"energia": ["Vetas geotermicas", "Mareas energeticas", "Pozos de fusion natural", "Relampagos de cristal"],
+		"minerales": ["Hierro denso", "Silicio puro", "Vetas de titanio", "Obsidiana estructural"],
+		"alimentos": ["Plancton lumínico", "Cosechas de oasis", "Krill de metano", "Frutos de dosel"],
+		"combustible": ["Helio-3", "Hidrogeno metalico", "Metano puro", "Deuterio polar"],
+		"biologicos": ["Biomasa rara", "Esporas medicinales", "Simbiontes marinos", "Micelio conductor"],
+		"exoticos": ["Silicio cuantico", "Antimateria residual", "Prismas energeticos", "Materia extraña"],
+		"conocimiento": ["Cristales de datos", "Archivos orbitales", "Ecos mnemónicos", "Mapas estelares nativos"],
+		"artefactos": ["Relicarios pre-velo", "Nodos de una mente muerta", "Sellos de una era anterior", "Llaves de umbral"]
+	},
+	"supermundos": {
+		"fortaleza": "MUNDO FORTALEZA",
+		"mente": "MUNDO MENTE",
+		"fabrica": "MUNDO FABRICA",
+		"sagrado": "MUNDO SAGRADO",
+		"antiguo": "MUNDO ANTIGUO",
+		"nexo": "MUNDO NEXO",
+		"tumba": "MUNDO TUMBA"
+	},
+	"detalle_supermundos": {
+		"fortaleza": "Ciudadela orbital. Satelites de defensa. Conquistarlo enciende a las sociedades militaristas.",
+		"mente": "Consciencia planetaria. Distorsiona sensores y puede alterar lealtades vecinas.",
+		"fabrica": "Forja de mundos. Produce flotas y convierte el sistema en un hub industrial.",
+		"sagrado": "Santuario galactico. Destruirlo desata una coalicion. Respetarlo da influencia.",
+		"antiguo": "Civilizacion anterior al universo. Informacion incompleta. Tecnologia imposible.",
+		"nexo": "Cruce de rutas. Comercio enorme si se protege; piratas si se abandona.",
+		"tumba": "Mundo muerto con ecos. Estudiarlo revela artefactos... o despierta algo."
+	},
+	"estados": {
+		"aliado": "ALIADO",
+		"controlado": "CONTROLADO",
+		"anexado": "ANEXADO",
+		"invadido": "INVADIDO",
+		"civilizado": "CIVILIZADO",
+		"colonia": "COLONIA",
+		"destruido": "DESTRUIDO"
+	},
+	"color_estados": {
+		"aliado": "#7dba7a",
+		"controlado": "#8a6cff",
+		"anexado": "#6aa8ff",
+		"invadido": "#c4843a",
+		"civilizado": "#4ecdc4",
+		"colonia": "#d4b45a",
+		"destruido": "#5a4038"
+	},
+	"color_estrellas": {
+		"Enana Amarilla": "#ffe9a8",
+		"Gigante Roja": "#ff7a4a",
+		"Enana Blanca": "#e8f4ff",
+		"Pulsar": "#7ecbff",
+		"Supergigante Azul": "#6aa8ff"
+	},
+	"conocimiento": {
+		"desconocido": "DESCONOCIDO",
+		"detectado": "DETECTADO",
+		"explorado": "EXPLORADO",
+		"estudiado": "ESTUDIADO",
+		"conocido": "CONOCIDO"
+	},
+	"origenes": {
+		"astronomical": "Catalogo astronomico",
+		"colonial": "Nomenclatura colonial",
+		"native": "Nombre nativo",
+		"religious": "Nombre sacro",
+		"military": "Designacion militar",
+		"scientific": "Registro cientifico",
+		"ancient": "Herencia antigua",
+		"generated": "Designacion imperial",
+		"descriptive": "Nombre descriptivo",
+		"commercial": "Nombre comercial",
+		"cyber": "Identificador artificial"
+	},
+	"gobiernos": {
+		"liga_mercantil": "Liga Mercantil",
+		"teocracia": "Teocracia",
+		"junta_militar": "Junta Militar",
+		"democracia": "Democracia cientifica",
+		"colectivo": "Colectivo",
+		"monarquia": "Casa dinastica",
+		"red_neural": "Red neural",
+		"consejo_anciano": "Consejo de ancianos",
+		"corporacion": "Directorio corporativo",
+		"enjambre": "Enjambre consensuado"
+	},
+	"tutorial": [
+		{
+			"title": "El sistema",
+			"body": "Cada esfera es un mundo. Arrastra para orbitar, rueda o pellizca para acercarte. Abajo, la lista de planetas: toca uno para inspeccionarlo. Los nombres cambian cuando lo estudias."
+		},
+		{
+			"title": "Explorar no es poseer",
+			"body": "Explorar detecta un sistema en el mapa — no lo revela del todo. Viaja hasta el, estudia sus mundos, y recien entonces sabras quien vive alli y que esconde."
+		},
+		{
+			"title": "Acciones",
+			"body": "Cada turno tienes pips dorados. Diplomacia, invasion, explorar, viajar y estudiar gastan uno. Construir, investigar y reclutar no gastan acciones, solo recursos."
+		},
+		{
+			"title": "Sociedades, no fichas",
+			"body": "Cada civilizacion recuerda lo que haces. Invadir, ayudar, comerciar o destruir cambia su memoria. Un Mundo Sagrado no se olvida. Un comerciante paga; un militarista respeta la fuerza."
+		},
+		{
+			"title": "Victoria",
+			"body": "Cinco sendas: conquista (15 mundos), diplomacia (aliados e influencia, sin holocaustos), ciencia, economia (mercados y tesoro) o el misterio del Velo. Avanza el turno para cobrar tributo."
+		}
+	]
+}

@@ -1,0 +1,458 @@
+{
+	"fisica": {
+		"Oceanico": {
+			"radio": [4200, 14000],
+			"grav": [0.62, 1.45],
+			"temp": [-8, 38],
+			"lunas": [0, 3],
+			"hab": [48, 92],
+			"riqueza": [40, 78],
+			"peligro": [8, 40],
+			"rareza": 0.08,
+			"colonial": [55, 90],
+			"ciencia": [30, 70],
+			"vida": 0.82,
+			"civGivenLife": 0.62
+		},
+		"Desertico": {
+			"radio": [3200, 11000],
+			"grav": [0.38, 1.35],
+			"temp": [12, 78],
+			"lunas": [0, 2],
+			"hab": [18, 55],
+			"riqueza": [45, 82],
+			"peligro": [22, 62],
+			"rareza": 0.06,
+			"colonial": [35, 70],
+			"ciencia": [20, 55],
+			"vida": 0.38,
+			"civGivenLife": 0.48
+		},
+		"Helado": {
+			"radio": [2800, 12000],
+			"grav": [0.28, 1.2],
+			"temp": [-210, -18],
+			"lunas": [0, 8],
+			"hab": [4, 38],
+			"riqueza": [30, 70],
+			"peligro": [30, 72],
+			"rareza": 0.1,
+			"colonial": [12, 48],
+			"ciencia": [35, 75],
+			"vida": 0.22,
+			"civGivenLife": 0.35
+		},
+		"Volcanico": {
+			"radio": [3500, 13000],
+			"grav": [0.7, 1.8],
+			"temp": [180, 620],
+			"lunas": [0, 2],
+			"hab": [2, 28],
+			"riqueza": [62, 95],
+			"peligro": [55, 92],
+			"rareza": 0.12,
+			"colonial": [8, 40],
+			"ciencia": [25, 60],
+			"vida": 0.18,
+			"civGivenLife": 0.3
+		},
+		"Selvatico": {
+			"radio": [4800, 15000],
+			"grav": [0.7, 1.4],
+			"temp": [12, 42],
+			"lunas": [0, 2],
+			"hab": [60, 96],
+			"riqueza": [48, 85],
+			"peligro": [15, 48],
+			"rareza": 0.09,
+			"colonial": [60, 92],
+			"ciencia": [28, 68],
+			"vida": 0.88,
+			"civGivenLife": 0.7
+		},
+		"Gaseoso": {
+			"radio": [38000, 92000],
+			"grav": [0.85, 2.8],
+			"temp": [-160, 40],
+			"lunas": [4, 18],
+			"hab": [0, 12],
+			"riqueza": [55, 92],
+			"peligro": [40, 80],
+			"rareza": 0.07,
+			"colonial": [5, 28],
+			"ciencia": [40, 78],
+			"vida": 0.08,
+			"civGivenLife": 0.55
+		},
+		"Cristalino": {
+			"radio": [3600, 16000],
+			"grav": [0.45, 1.7],
+			"temp": [-80, 60],
+			"lunas": [0, 4],
+			"hab": [10, 58],
+			"riqueza": [50, 96],
+			"peligro": [20, 60],
+			"rareza": 0.22,
+			"colonial": [18, 55],
+			"ciencia": [70, 98],
+			"vida": 0.35,
+			"civGivenLife": 0.55
+		}
+	},
+	"recursos_por_tipo": {
+		"Oceanico": {
+			"primario": ["alimentos", "energia"],
+			"secundario": ["biologicos", "combustible"],
+			"oculto": ["conocimiento", "exoticos"]
+		},
+		"Desertico": {
+			"primario": ["minerales", "energia"],
+			"secundario": ["combustible", "exoticos"],
+			"oculto": ["artefactos", "conocimiento"]
+		},
+		"Helado": {
+			"primario": ["combustible", "alimentos"],
+			"secundario": ["energia", "minerales"],
+			"oculto": ["exoticos", "artefactos"]
+		},
+		"Volcanico": {
+			"primario": ["minerales", "energia"],
+			"secundario": ["exoticos", "combustible"],
+			"oculto": ["artefactos", "conocimiento"]
+		},
+		"Selvatico": {
+			"primario": ["alimentos", "biologicos"],
+			"secundario": ["energia", "conocimiento"],
+			"oculto": ["exoticos", "artefactos"]
+		},
+		"Gaseoso": {
+			"primario": ["combustible", "energia"],
+			"secundario": ["exoticos", "minerales"],
+			"oculto": ["artefactos", "conocimiento"]
+		},
+		"Cristalino": {
+			"primario": ["conocimiento", "exoticos"],
+			"secundario": ["energia", "minerales"],
+			"oculto": ["artefactos", "biologicos"]
+		}
+	},
+	"atmosferas": {
+		"Oceanico": ["respirable", "densa", "tenue"],
+		"Desertico": ["tenue", "respirable", "toxica"],
+		"Helado": ["helada", "tenue", "ninguna"],
+		"Volcanico": ["toxica", "corrosiva", "densa"],
+		"Selvatico": ["respirable", "densa"],
+		"Gaseoso": ["densa", "metalica", "corrosiva"],
+		"Cristalino": ["tenue", "ninguna", "respirable"]
+	},
+	"familias_por_tipo": {
+		"Oceanico": ["tribal", "descriptive", "ancient", "colonial"],
+		"Desertico": ["tribal", "military", "descriptive", "religious"],
+		"Helado": ["ancient", "scientific", "descriptive", "alien"],
+		"Volcanico": ["military", "tribal", "descriptive", "religious"],
+		"Selvatico": ["tribal", "religious", "descriptive", "ancient"],
+		"Gaseoso": ["scientific", "astronomical", "cyber", "colonial"],
+		"Cristalino": ["ancient", "alien", "religious", "cyber"]
+	},
+	"familia_super": {
+		"fortaleza": "military",
+		"mente": "alien",
+		"fabrica": "cyber",
+		"sagrado": "religious",
+		"antiguo": "ancient",
+		"nexo": "commercial",
+		"tumba": "inherited"
+	},
+	"origen_por_familia": {
+		"scientific": "scientific",
+		"ancient": "ancient",
+		"colonial": "colonial",
+		"alien": "native",
+		"religious": "religious",
+		"military": "military",
+		"commercial": "commercial",
+		"tribal": "native",
+		"cyber": "cyber",
+		"inherited": "ancient",
+		"astronomical": "astronomical",
+		"descriptive": "descriptive"
+	},
+	"edificios": {
+		"mina": {
+			"nombre": "Mina Imperial",
+			"efecto": "+500 rec por turno. Mas en mundos minerales o volcanicos.",
+			"costo": 800,
+			"unique": false
+		},
+		"cuartel": {
+			"nombre": "Cuartel",
+			"efecto": "+2.000 soldados por turno. Mas en selvas y fortaleza.",
+			"costo": 1000,
+			"unique": true
+		},
+		"astillero": {
+			"nombre": "Astillero Planetario",
+			"efecto": "+1 nave por turno. Fabricas y gaseosos rinden extra.",
+			"costo": 1500,
+			"unique": true
+		},
+		"centro_control": {
+			"nombre": "Centro de Control",
+			"efecto": "Frena rebeliones y reconquistas. +estabilidad.",
+			"costo": 1200,
+			"unique": true
+		},
+		"academia": {
+			"nombre": "Academia Cientifica",
+			"efecto": "−20% costo de tecnologias. Produce ciencia.",
+			"costo": 2000,
+			"unique": true
+		},
+		"muralla": {
+			"nombre": "Muralla Orbital",
+			"efecto": "+40% defensa ante ataques y asedios.",
+			"costo": 1300,
+			"unique": true
+		},
+		"mercado": {
+			"nombre": "Mercado Estelar",
+			"efecto": "+tributo y +influencia. Especializa el mundo como hub.",
+			"costo": 1400,
+			"unique": true
+		},
+		"templo": {
+			"nombre": "Santuario Imperial",
+			"efecto": "+lealtad y calma cultural. En mundos sagrados, influencia extra.",
+			"costo": 1100,
+			"unique": true
+		},
+		"laboratorio": {
+			"nombre": "Laboratorio de Campo",
+			"efecto": "Produce ciencia y puede revelar el recurso oculto.",
+			"costo": 1600,
+			"unique": true
+		},
+		"baliza": {
+			"nombre": "Baliza de Cartografia",
+			"efecto": "Explorar cuesta menos. Sube el conocimiento del sistema.",
+			"costo": 900,
+			"unique": true
+		}
+	},
+	"tecnologias": {
+		"propulsion": {
+			"nombre": "Propulsion Cuantica",
+			"desc": "Flota x1.5 en combate. Viajar no gasta acciones. Explorar -15%.",
+			"costo": 2000
+		},
+		"ia_tactica": {
+			"nombre": "IA Tactica",
+			"desc": "Soldados rinden el doble. Mundos ciberneticos respetan mas al Imperio.",
+			"costo": 3000
+		},
+		"escudos": {
+			"nombre": "Escudos Resonantes",
+			"desc": "−35% perdidas de naves y mejor defensa ante asedios.",
+			"costo": 2500
+		},
+		"nanobots": {
+			"nombre": "Nanobots Medicos",
+			"desc": "−50% bajas. Epidemias y sabotajes biologicos se atenuan.",
+			"costo": 3500
+		},
+		"economia": {
+			"nombre": "Red Comercial",
+			"desc": "Ingresos x1.5. Mercados y nexos rinden mas.",
+			"costo": 4000
+		},
+		"sensores": {
+			"nombre": "Red de Sensores",
+			"desc": "Al viajar, un planeta del sistema se estudia solo. Explorar revela mas.",
+			"costo": 2200
+		},
+		"xenolinguistica": {
+			"nombre": "Xenolinguistica",
+			"desc": "Los nombres nativos aparecen antes. Diplomacia +memoria.",
+			"costo": 1800
+		}
+	},
+	"doctrinas": {
+		"pax": {
+			"nombre": "Pax Imperial",
+			"blurb": "La corona se llama paz. Las calles respiran; el tesoro adelgaza.",
+			"efecto": "Lealtad +, tributo -, IA menos agresiva, calma crisis.",
+			"tribute": 0.86,
+			"loyalty": 1.8,
+			"attack": 0.92,
+			"explore": 1,
+			"tech": 1,
+			"ia": 0.72,
+			"pirates": 0.7
+		},
+		"hierro": {
+			"nombre": "Tributo de Hierro",
+			"blurb": "El Imperio cobra. Las naves se llenan. Las paredes recuerdan.",
+			"efecto": "Tributo +, lealtad -, motines mas rapidos.",
+			"tribute": 1.28,
+			"loyalty": -2.2,
+			"attack": 1,
+			"explore": 1,
+			"tech": 1,
+			"ia": 1.12,
+			"pirates": 1
+		},
+		"ciencias": {
+			"nombre": "Edicto de las Ciencias",
+			"blurb": "Primero comprender. Las academias mandan; las tropas esperan.",
+			"efecto": "Tecnologia mas barata, ciencia extra, combate -.",
+			"tribute": 0.94,
+			"loyalty": 0.4,
+			"attack": 0.88,
+			"explore": 0.92,
+			"tech": 0.88,
+			"ia": 0.9,
+			"pirates": 0.9
+		},
+		"cruzada": {
+			"nombre": "Cruzada Estelar",
+			"blurb": "Toda orbita es un altar. Los misticos no perdonan.",
+			"efecto": "Invasiones mas fuertes, misticos hostiles, cisma mas probable.",
+			"tribute": 1.06,
+			"loyalty": -1.1,
+			"attack": 1.22,
+			"explore": 1,
+			"tech": 1,
+			"ia": 1.22,
+			"pirates": 0.85
+		},
+		"frontera": {
+			"nombre": "Frontera Abierta",
+			"blurb": "Mas alla hay mundos. Explorar es barato. Los lobos tambien lo saben.",
+			"efecto": "Explorar -, colonias rinden mas, piratas y la Armada crecen.",
+			"tribute": 1.05,
+			"loyalty": 0.3,
+			"attack": 1,
+			"explore": 0.78,
+			"tech": 1,
+			"ia": 1.05,
+			"pirates": 1.7
+		}
+	},
+	"logros": {
+		"primer_contacto": {
+			"nombre": "Primer Contacto",
+			"desc": "Firma una alianza."
+		},
+		"destructor": {
+			"nombre": "Destructor de Mundos",
+			"desc": "Aniquila un planeta."
+		},
+		"legion": {
+			"nombre": "Legion Infinita",
+			"desc": "Reune 100.000 soldados."
+		},
+		"explorador": {
+			"nombre": "Explorador Estelar",
+			"desc": "Cartografia 3 sistemas."
+		},
+		"senor": {
+			"nombre": "Senor de Sistemas",
+			"desc": "Controla 5 mundos."
+		},
+		"conquistador": {
+			"nombre": "Conquistador",
+			"desc": "Controla 10 mundos."
+		},
+		"emperador": {
+			"nombre": "Emperador Galactico",
+			"desc": "Controla 15 mundos."
+		},
+		"tecnoc": {
+			"nombre": "Tecnocracia",
+			"desc": "Investiga 5 tecnologias."
+		},
+		"pacifista": {
+			"nombre": "Emperador Pacifista",
+			"desc": "5 aliados sin destruir ningun mundo."
+		},
+		"constructor": {
+			"nombre": "Arquitecto Imperial",
+			"desc": "Construye 8 edificios."
+		},
+		"velo": {
+			"nombre": "El Velo",
+			"desc": "Sigue la senal del borde del universo."
+		},
+		"colonizador": {
+			"nombre": "Frontera Viva",
+			"desc": "Establece 3 colonias."
+		},
+		"asedio_roto": {
+			"nombre": "El Trono Resiste",
+			"desc": "Repela un asedio a la capital."
+		},
+		"cartografo": {
+			"nombre": "Cartografo del Vacio",
+			"desc": "Estudia 8 mundos."
+		},
+		"mercader": {
+			"nombre": "Ruta Imperial",
+			"desc": "Tres mercados activos."
+		},
+		"custodio": {
+			"nombre": "Custodio",
+			"desc": "Alia un Mundo Sagrado sin profanarlo."
+		},
+		"despertar": {
+			"nombre": "Ya entendimos",
+			"desc": "Reune artefactos del umbral."
+		}
+	},
+	"tributo": {
+		"aliado": 450,
+		"controlado": 850,
+		"anexado": 1100,
+		"invadido": 1300,
+		"civilizado": 750,
+		"colonia": 900
+	},
+	"dificultades": {
+		"pacifista": {
+			"nombre": "Pacifista",
+			"blurb": "Mas reserva, IA cauta, 3 acciones. La diplomacia respira.",
+			"rec": 2400,
+			"flota": 7,
+			"sold": 16000,
+			"acciones": 3
+		},
+		"equilibrado": {
+			"nombre": "Equilibrado",
+			"blurb": "El ritmo imperial. 3 acciones por turno.",
+			"rec": 1500,
+			"flota": 5,
+			"sold": 10000,
+			"acciones": 3
+		},
+		"tirano": {
+			"nombre": "Tirano",
+			"blurb": "Menos reserva, IA feroz, 2 acciones. El Trono no perdona.",
+			"rec": 900,
+			"flota": 4,
+			"sold": 7000,
+			"acciones": 2
+		}
+	},
+	"ofertas_naves": [
+		[1, 50],
+		[5, 250],
+		[10, 500],
+		[50, 2500],
+		[100, 5000]
+	],
+	"ofertas_soldados": [
+		[1000, 50],
+		[10000, 500],
+		[100000, 5000],
+		[1000000, 50000]
+	]
+}
