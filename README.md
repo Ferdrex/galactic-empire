@@ -10,7 +10,9 @@ exploras sistemas, tratas con otros pueblos y buscas una de las cinco victorias.
 3. Pulsa F5.
 
 Atajos: E explorar, T avanzar turno, M mapa, B astillero, C ciencia, I imperio, 1 a 9 elegir mundo, Esc cerrar o
-pausar, F11 pantalla completa.
+pausar, F11 pantalla completa. Tab, las flechas e Intro manejan los botones.
+
+En **Opciones** se puede agrandar el texto, subir el contraste y quitar destellos y sacudidas.
 
 ## Estructura
 
@@ -20,6 +22,7 @@ pausar, F11 pantalla completa.
 - `nucleo/`: reglas del juego, sin escenas. Se empieza por `partida.gd`
 - `datos/`: textos, precios, colores y sucesos que se pueden editar sin tocar el código
 - `assets/`: modelos, audio, tipografía y cinemática
+- `herramientas/sonidos.py`: genera los sonidos de botones y avisos
 - `pruebas/`: comprobaciones automáticas
 - `originales/`: imágenes y un modelo de la primera versión que el juego todavía no usa; Godot no las importa
 
@@ -36,6 +39,8 @@ godot --headless --path . -s pruebas/comprobar_interfaz.gd
 
 `comprobar_reglas.gd` juega partidas enteras y comprueba que las cinco victorias son posibles, que duran lo previsto y
 que no vuelven los errores ya corregidos.
+
+`comprobar_base.gd` revisa los archivos y que los textos lleven sus tildes.
 
 `comprobar_interfaz.gd` sigue el tutorial, gana una partida pulsando los botones y después pulsa al azar por todas las pantallas.
 

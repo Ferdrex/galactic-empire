@@ -42,7 +42,7 @@ static func ejecutar(accion: String, p: Dictionary, j: Dictionary) -> Dictionary
 			return _comerciar(p, j)
 		"liberar":
 			return _liberar(p)
-	return _fallo("ERROR", "grey", ["Accion desconocida."])
+	return _fallo("ERROR", "grey", ["Acción desconocida."])
 
 
 static func disponibles(p: Dictionary) -> Array:
@@ -58,18 +58,18 @@ static func disponibles(p: Dictionary) -> Array:
 	if Imperio.es_propio(p):
 		match p.estado:
 			"aliado":
-				ofrecer.call("anexar", "Proponer anexion", "blue")
+				ofrecer.call("anexar", "Proponer anexión", "blue")
 			"invadido":
 				ofrecer.call("anexar", "Pacificar y anexar", "blue")
 				if p.civ:
 					ofrecer.call("controlar", "Pasar a control encubierto", "purple")
 			"controlado":
-				ofrecer.call("anexar", "Formalizar anexion", "blue")
+				ofrecer.call("anexar", "Formalizar anexión", "blue")
 			"civilizado":
 				ofrecer.call("anexar", "Integrar al Imperio", "blue")
 			"colonia":
 				if not p.civ:
-					ofrecer.call("civilizar", "Fundar civilizacion leal", "cyan")
+					ofrecer.call("civilizar", "Fundar civilización leal", "cyan")
 		if p.civ and ("comerciante" in p.civ.rasgos or p.estado == "aliado"):
 			ofrecer.call("comerciar", "Renovar ruta comercial", "gold")
 		ofrecer.call("liberar", "Liberar el mundo", "green")
@@ -83,7 +83,7 @@ static func disponibles(p: Dictionary) -> Array:
 		if p.civ:
 			ofrecer.call("comerciar", "Abrir comercio", "gold")
 			ofrecer.call("controlar", "Control en las sombras", "purple")
-			ofrecer.call("anexar", "Proponer anexion", "blue")
+			ofrecer.call("anexar", "Proponer anexión", "blue")
 		else:
 			ofrecer.call("civilizar", "Civilizar el planeta", "cyan")
 	ofrecer.call("destruir", "Destruir el planeta", "grey")
@@ -117,29 +117,29 @@ static func estimar(accion: String, p: Dictionary, j: Dictionary) -> Dictionary:
 			return _estimar_invasion(p, j)
 		"controlar":
 			if not p.civ:
-				return _pronostico("Imposible", "Sin civilizacion", "grey", true)
+				return _pronostico("Imposible", "Sin civilización", "grey", true)
 			return _porcentaje(_probabilidad_control(p, j))
 		"anexar":
 			if not p.civ and p.estado != "colonia":
-				return _pronostico("Imposible", "Sin civilizacion", "grey", true)
+				return _pronostico("Imposible", "Sin civilización", "grey", true)
 			return _porcentaje(_probabilidad_anexion(p, j))
 		"civilizar":
 			if j.rec < 500 or j.sold < 500:
-				return _pronostico("Falta rec/sold", "500 rec y 500 soldados", "grey", true)
+				return _pronostico("Faltan recursos", "500 recursos y 500 soldados", "grey", true)
 			return _pronostico("Seguro", "Fundar colonia leal", "cyan")
 		"colonizar":
 			var costo := Planetas.costo_colonia(p, j)
 			if j.rec < costo.rec or j.sold < costo.sold:
-				return _pronostico("Falta rec/sold", "%d rec y %d soldados" % [costo.rec, costo.sold], "grey", true)
-			return _pronostico("Seguro", "%d rec · %d colonos · colonia %d%%" % [costo.rec, costo.sold, p.dna.potencialColonial], "orange")
+				return _pronostico("Faltan recursos", "%d recursos y %d soldados" % [costo.rec, costo.sold], "grey", true)
+			return _pronostico("Seguro", "%d recursos · %d colonos · colonia %d%%" % [costo.rec, costo.sold, p.dna.potencialColonial], "orange")
 		"destruir":
 			if p.esCapital:
 				return _pronostico("Prohibido", "El Trono no cae", "grey", true)
 			if p.superTipo == "sagrado":
-				return _pronostico("Sacrilegio", "Guerra santa. Reputacion −90", "red")
+				return _pronostico("Sacrilegio", "Guerra santa. Reputación −90", "red")
 			if p.superTipo == "antiguo":
 				return _pronostico("Irreversible", "Cierras el misterio para siempre", "red")
-			return _pronostico("Irreversible", "Reputacion −40. La galaxia recuerda.", "grey")
+			return _pronostico("Irreversible", "Reputación −40. La galaxia recuerda.", "grey")
 	return _pronostico("", "", "grey")
 
 
@@ -201,12 +201,12 @@ static func defensa_esperada(p: Dictionary) -> float:
 
 static func _estimar_invasion(p: Dictionary, j: Dictionary) -> Dictionary:
 	if not p.civ:
-		return _pronostico("Sin defensas", "Ocupacion inmediata", "orange")
+		return _pronostico("Sin defensas", "Ocupación inmediata", "orange")
 	var ratio := poder_ataque(j) / maxf(defensa_esperada(p), 0.1)
 	if p.superTipo == "fortaleza":
 		return _pronostico(
 			"Aplastante" if ratio > 1.8 else "Victorioso" if ratio > 1.1 else "Sangriento",
-			"Fortaleza · fuerza %.1fx · satelites" % ratio,
+			"Fortaleza · fuerza %.1fx · satélites" % ratio,
 			"gold" if ratio > 1.1 else "red")
 	var detalle := "Fuerza %.1fx" % ratio
 	if ratio > 1.8:
@@ -300,20 +300,20 @@ static func _estudiar(p: Dictionary, j: Dictionary) -> Dictionary:
 		"desconocido", "detectado":
 			var nivel := "estudiado" if "sensores" in j.techs else "explorado"
 			Planetas.revelar(p, nivel, xeno)
-			m.append("La sonda confirma un mundo %s. Catalogo: %s." % [p.tipo.to_lower(), p.catalogo])
+			m.append("La sonda confirma un mundo %s. Catálogo: %s." % [Datos.textos.tipos[p.tipo].to_lower(), p.catalogo])
 			if nivel == "estudiado":
 				m.append_array(datos)
 			if p.superTipo:
-				m.append("Las lecturas no cierran. Hay algo mas que un planeta.")
+				m.append("Las lecturas no cierran. Hay algo más que un planeta.")
 			elif p.senales:
-				m.append("Hay trafico. Alguien — o algo — emite.")
+				m.append("Hay tráfico. Alguien — o algo — emite.")
 		"explorado":
 			Planetas.revelar(p, "estudiado", xeno)
 			p.nombre = "%s — %s" % [p.catalogo, p.nombreNativo]
 			m.append_array(datos)
 			if oculto and not oculto.revelado and rng.suerte(0.35 + p.dna.potencialCientifico / 250.0):
 				oculto.revelado = true
-				m.append("Hallazgo: %s oculto bajo la corteza." % oculto.id)
+				m.append("Hallazgo: %s oculto bajo la corteza." % Datos.textos.recursos[oculto.id].nombre)
 				if oculto.id == "artefactos":
 					hallazgo = {"ciencia": 8, "artefactos": 1}
 		_:
@@ -323,7 +323,7 @@ static func _estudiar(p: Dictionary, j: Dictionary) -> Dictionary:
 				m.append(p.civ.cultura.filosofia)
 			if p.superTipo == "tumba" and oculto and not oculto.revelado and rng.suerte(0.55):
 				oculto.revelado = true
-				m.append("Bajo el silencio: %s." % oculto.id)
+				m.append("Bajo el silencio: %s." % Datos.textos.recursos[oculto.id].nombre)
 				if oculto.id == "artefactos":
 					hallazgo = {"ciencia": 10, "artefactos": 1, "hecho": "estudio"}
 	if hallazgo:
@@ -351,8 +351,8 @@ static func _congeniar(p: Dictionary, j: Dictionary) -> Dictionary:
 		Planetas.revelar(p, "conocido", xeno)
 		return _exito("ALIANZA ESTABLECIDA", "green", "diplomacia", [
 			"Tus emisarios llegan a %s..." % civ.nombre,
-			"Ven tu flota y deciden que el tratado es cordura." if "militarista" in civ.rasgos else "Propones un tratado de no agresion y comercio.",
-			"%s pasan a ser aliados del Imperio." % civ.nombre,
+			"Ven tu flota y deciden que el tratado es cordura." if "militarista" in civ.rasgos else "Propones un tratado de no agresión y comercio.",
+			"Desde hoy, %s cuenta como aliado del Imperio." % civ.nombre,
 			civ.cultura.filosofia,
 		], "aliado", {
 			"rep": 12,
@@ -362,9 +362,9 @@ static func _congeniar(p: Dictionary, j: Dictionary) -> Dictionary:
 			"hecho": "alianza",
 		})
 	Civilizaciones.recordar(civ, -6, "traicion")
-	return _fallo("RECHAZO DIPLOMATICO", "orange", [
-		"%s no firman. %s" % [civ.nombre, "Ya te tenian por amenaza." if civ.actitud == "hostil" else "Aun no confian."],
-		"La mision diplomatica fracasa.",
+	return _fallo("RECHAZO DIPLOMÁTICO", "orange", [
+		"%s no firman. %s" % [civ.nombre, "Ya te tenían por amenaza." if civ.actitud == "hostil" else "Aún no confían."],
+		"La misión diplomática fracasa.",
 	], {"rep": -4})
 
 
@@ -374,7 +374,7 @@ static func _invadir(p: Dictionary, j: Dictionary) -> Dictionary:
 	if not p.civ:
 		return _exito("CONQUISTA SIN RESISTENCIA", "orange", "combate", [
 			"Tu flota orbita %s... No hay defensas." % p.nombre,
-			"Tus tropas descienden sin oposicion.",
+			"Tus tropas descienden sin oposición.",
 			"%s es territorio imperial. Lealtad baja: vigila rebeliones." % p.nombre,
 		], "invadido", {"rep": -8, "rec": rng.entero(300, 799), "hecho": "invasion", "fuerzaRatio": 99})
 	var civ: Dictionary = p.civ
@@ -386,34 +386,34 @@ static func _invadir(p: Dictionary, j: Dictionary) -> Dictionary:
 	Civilizaciones.recordar(civ, -22, "invasion")
 	if ratio > 1.8:
 		var m := [
-			"La flota imperial llega en formacion de asalto...",
+			"La flota imperial llega en formación de asalto...",
 			"Fuerza %.1fx. Las defensas de %s colapsan en minutos." % [ratio, civ.nombre],
-			"Rendicion total. El mundo queda invadido — su lealtad es fragil.",
+			"Rendición total. El mundo queda invadido — su lealtad es frágil.",
 		]
 		if satelites:
-			m.append("Satelites de la fortaleza derriban %d naves al caer." % satelites)
+			m.append("Satélites de la fortaleza derriban %d naves al caer." % satelites)
 		return _exito("VICTORIA APLASTANTE", "orange", "combate", m, "invadido", {
 			"rep": -16, "rec": rng.entero(500, 1199) + botin, "flota": -satelites, "hecho": "invasion", "fuerzaRatio": ratio})
 	if ratio > 1.1:
 		var naves := _naves_perdidas(rng.entero(1, 3), j) + satelites + (2 if es_mente else 0)
 		var tropas := _tropas_perdidas(rng.entero(500, 2999), j) + (4000 if es_mente else 0)
 		return _exito("VICTORIA COSTOSA", "gold", "combate", [
-			"%s opone resistencia feroz. Tech Nv.%d · fuerza %.1fx." % [civ.nombre, civ.tech, ratio],
+			"%s opone resistencia feroz. Nivel técnico %d · fuerza %.1fx." % [civ.nombre, civ.tech, ratio],
 			"Pierdes %d naves y %s soldados." % [naves, Util.miles(tropas)],
-			"%s conquistado. Pacificalo antes de que se rebele." % p.nombre,
+			"%s conquistado. Pacifícalo antes de que se rebele." % p.nombre,
 		], "invadido", {
 			"rep": -22, "rec": rng.entero(200, 699) + botin, "flota": -naves, "sold": -tropas, "hecho": "invasion", "fuerzaRatio": ratio})
 	if ratio > 0.65:
 		var naves := _naves_perdidas(rng.entero(2, 4), j) + satelites + (3 if es_mente else 0)
 		var tropas := _tropas_perdidas(rng.entero(2000, 7999), j) + (5000 if es_mente else 0)
-		return _fallo("DERROTA TACTICA", "red", [
-			"Tech %d de %s supera tus estimaciones (fuerza %.1fx)." % [civ.tech, civ.nombre, ratio],
+		return _fallo("DERROTA TÁCTICA", "red", [
+			"El nivel técnico %d de %s supera tus estimaciones (fuerza %.1fx)." % [civ.tech, civ.nombre, ratio],
 			"Pierdes %d naves y %s soldados. Retirada." % [naves, Util.miles(tropas)],
 		], {"rep": -12, "flota": -naves, "sold": -tropas, "fuerzaRatio": ratio})
 	var naves := _naves_perdidas(rng.entero(3, 7), j) + satelites + (5 if es_mente else 0)
 	var tropas := _tropas_perdidas(rng.entero(5000, 19999), j) + (10000 if es_mente else 0)
-	return _fallo("DERROTA CATASTROFICA", "red", [
-		"%s tendia una trampa. Tech %d. Fuerza %.1fx." % [civ.nombre, civ.tech, ratio],
+	return _fallo("DERROTA CATASTRÓFICA", "red", [
+		"%s tendía una trampa. Nivel técnico %d. Fuerza %.1fx." % [civ.nombre, civ.tech, ratio],
 		"Pierdes %d naves y %s soldados." % [naves, Util.miles(tropas)],
 		"Mensaje: No vuelvas.",
 	], {"rep": -28, "flota": -naves, "sold": -tropas, "fuerzaRatio": ratio})
@@ -421,81 +421,81 @@ static func _invadir(p: Dictionary, j: Dictionary) -> Dictionary:
 
 static func _controlar(p: Dictionary, j: Dictionary) -> Dictionary:
 	if not p.civ:
-		return _fallo("IMPOSIBLE", "grey", ["No hay civilizacion que controlar."])
+		return _fallo("IMPOSIBLE", "grey", ["No hay civilización que controlar."])
 	var rng := _rng(j, 41)
 	var invadido: bool = p.estado == "invadido"
 	if rng.suerte(_probabilidad_control(p, j)):
 		Civilizaciones.recordar(p.civ, 4 if invadido else -8, "anexion")
 		return _exito("CONTROL EN LAS SOMBRAS", "purple", "diplomacia", [
-			"Tus agentes llevan meses en posicion...",
-			"La red cree que las ordenes nacen dentro." if "cibernetica" in p.civ.rasgos else "Sus lideres toman decisiones que creen propias.",
+			"Tus agentes llevan meses en posición...",
+			"La red cree que las órdenes nacen dentro." if "cibernetica" in p.civ.rasgos else "Sus líderes toman decisiones que creen propias.",
 			"El control perfecto es el que no se percibe.",
 		], "controlado", {"rep": 4 if invadido else -5, "rec": rng.entero(400, 999), "hecho": "anexion"})
 	Civilizaciones.recordar(p.civ, -18, "traicion")
-	return _fallo("OPERACION COMPROMETIDA", "red", [
+	return _fallo("OPERACIÓN COMPROMETIDA", "red", [
 		"Tus agentes son descubiertos.", "La galaxia entera se entera del intento."], {"rep": -18})
 
 
 static func _destruir(p: Dictionary, j: Dictionary) -> Dictionary:
 	if p.esCapital:
-		return _fallo("EL TRONO NO CAE", "grey", ["Ningun emperador destruye su propia corona."])
+		return _fallo("EL TRONO NO CAE", "grey", ["Ningún emperador destruye su propia corona."])
 	var rng := _rng(j, 73)
 	var m := [
 		"El arma orbital se carga lentamente...",
-		"Coordenadas confirmadas. No hay marcha atras.",
+		"Coordenadas confirmadas. No hay marcha atrás.",
 		"--- IMPACTO CONFIRMADO ---",
 		"%s se fragmenta en miles de pedazos." % p.nombre,
 	]
 	if p.superTipo == "sagrado":
-		m.append_array(["Has destruido un Mundo Sagrado.", "Todas las teocracias lo recordaran."])
-		return _exito("SACRILEGIO COSMICO", "red", "destruccion", m, "destruido", {"rep": -90, "hecho": "sacrilegio"})
+		m.append_array(["Has destruido un Mundo Sagrado.", "Todas las teocracias lo recordarán."])
+		return _exito("SACRILEGIO CÓSMICO", "red", "destruccion", m, "destruido", {"rep": -90, "hecho": "sacrilegio"})
 	if p.superTipo == "antiguo":
-		m.append("El misterio se cierra. Nadie volvera a leer esa nota.")
+		m.append("El misterio se cierra. Nadie volverá a leer esa nota.")
 		return _exito("ARCHIVO QUEMADO", "red", "destruccion", m, "destruido", {"rep": -55, "ciencia": -20, "hecho": "destruccion"})
 	if p.civ and p.civ.tech >= 9 and rng.suerte(0.35):
 		var naves := _naves_perdidas(rng.entero(2, 4), j)
 		m.append("ALERTA: %s contraataca. Pierdes %d naves." % [p.civ.nombre, naves])
-		return _exito("VICTORIA PIRRICA", "red", "destruccion", m, "destruido", {"rep": -50, "flota": -naves, "hecho": "destruccion"})
+		return _exito("VICTORIA PÍRRICA", "red", "destruccion", m, "destruido", {"rep": -50, "flota": -naves, "hecho": "destruccion"})
 	return _exito("PLANETA ANIQUILADO", "red", "destruccion", m, "destruido", {"rep": -40, "hecho": "destruccion"})
 
 
 static func _anexar(p: Dictionary, j: Dictionary) -> Dictionary:
 	if not p.civ and p.estado != "colonia":
-		return _fallo("IMPOSIBLE", "grey", ["No hay civilizacion con quien negociar."])
+		return _fallo("IMPOSIBLE", "grey", ["No hay civilización con quien negociar."])
 	var rng := _rng(j, 57)
 	if rng.suerte(_probabilidad_anexion(p, j)):
 		if p.civ:
 			Civilizaciones.recordar(p.civ, 10, "anexion")
 		Planetas.revelar(p, "conocido", "xenolinguistica" in j.techs)
-		return _exito("ANEXION COMPLETADA", "blue", "diplomacia", [
-			"Propones a %s la union formal..." % (p.civ.nombre if p.civ else p.nombre),
-			"Sus lideres firman el tratado. La corona se agranda.",
+		return _exito("ANEXIÓN COMPLETADA", "blue", "diplomacia", [
+			"Propones a %s la unión formal..." % (p.civ.nombre if p.civ else p.nombre),
+			"Sus líderes firman el tratado. La corona se agranda.",
 			"%s es parte del Imperio. Lealtad estabilizada." % p.nombre,
 		], "anexado", {"rep": 8, "rec": rng.entero(300, 899), "influencia": 5, "hecho": "anexion"})
 	if p.civ:
 		Civilizaciones.recordar(p.civ, -6, "traicion")
-	return _fallo("ANEXION RECHAZADA", "orange", ["%s rechaza la propuesta." % (p.civ.nombre if p.civ else p.nombre)], {"rep": -6})
+	return _fallo("ANEXIÓN RECHAZADA", "orange", ["%s rechaza la propuesta." % (p.civ.nombre if p.civ else p.nombre)], {"rep": -6})
 
 
 static func _civilizar(p: Dictionary, j: Dictionary) -> Dictionary:
 	if j.rec < 500 or j.sold < 500:
-		return _fallo("RECURSOS INSUFICIENTES", "grey", ["Necesitas 500 rec y 500 soldados como colonos."])
-	return _exito("CIVILIZACION FUNDADA", "cyan", "diplomacia", [
+		return _fallo("RECURSOS INSUFICIENTES", "grey", ["Necesitas 500 recursos y 500 soldados como colonos."])
+	return _exito("CIVILIZACIÓN FUNDADA", "cyan", "diplomacia", [
 		"Tus 500 colonos descienden hacia %s..." % p.nombre,
 		"Nace una casa leal al Imperio.",
-		"Tech baja. Felicidad alta. Recuerdan quien los fundo.",
+		"Técnica baja. Felicidad alta. Recuerdan quién los fundó.",
 	], "civilizado", {"rep": 5, "rec": -500, "sold": -500, "influencia": 3})
 
 
 static func _colonizar(p: Dictionary, j: Dictionary) -> Dictionary:
 	var costo := Planetas.costo_colonia(p, j)
 	if j.rec < costo.rec or j.sold < costo.sold:
-		return _fallo("RECURSOS INSUFICIENTES", "grey", ["Necesitas %d rec y %d soldados." % [costo.rec, costo.sold]])
+		return _fallo("RECURSOS INSUFICIENTES", "grey", ["Necesitas %d recursos y %d soldados." % [costo.rec, costo.sold]])
 	Planetas.revelar(p, "estudiado", "xenolinguistica" in j.techs)
 	return _exito("COLONIA ESTABLECIDA", "orange", "diplomacia", [
 		"Tus ingenieros aterrizan en %s..." % p.nombre,
 		"Recurso principal: %s. Potencial colonial %d%%." % [p.recurso, p.dna.potencialColonial],
-		"Ciudades flotantes. Caro, pero el combustible fluye." if p.tipo == "Gaseoso" else "Generara tributo por turno al Imperio.",
+		"Ciudades flotantes. Caro, pero el combustible fluye." if p.tipo == "Gaseoso" else "Generará tributo por turno al Imperio.",
 	], "colonia", {"rep": 3, "rec": -costo.rec, "sold": -costo.sold})
 
 
@@ -510,7 +510,7 @@ static func _comerciar(p: Dictionary, j: Dictionary) -> Dictionary:
 	return _exito("RUTA ABIERTA", "gold", "diplomacia", [
 		"%s aceptan el trueque." % civ.nombre,
 		civ.cultura.estiloEconomico + ".",
-		"El peaje no es vasallaje. Todavia.",
+		"El peaje no es vasallaje. Todavía.",
 	], "", {
 		"rec": 350 + p.dna.riqueza * 8 + (400 if "comerciante" in civ.rasgos else 0),
 		"ciencia": 5 if "cientifica" in civ.rasgos else 0,
@@ -529,7 +529,7 @@ static func _liberar(p: Dictionary) -> Dictionary:
 		Civilizaciones.recordar(p.civ, 28 if primera else 0, "liberacion")
 	return _exito("MUNDO LIBERADO", "green", "diplomacia", [
 		"Retiras la corona de %s." % p.nombre,
-		"La galaxia lo lee como gesto... o como debilidad, segun quien mire.",
+		"La galaxia lo lee como gesto... o como debilidad, según quién mire.",
 	], "", {"rep": 10 if primera else 0, "influencia": 12 if primera else 0, "hecho": "liberacion"})
 
 
@@ -580,4 +580,4 @@ static func _porcentaje(probabilidad: float) -> Dictionary:
 		return _pronostico("%d%%" % pct, "Favorable", "green")
 	if pct >= 40:
 		return _pronostico("%d%%" % pct, "Incierto", "gold")
-	return _pronostico("%d%%" % pct, "Dificil", "orange")
+	return _pronostico("%d%%" % pct, "Difícil", "orange")

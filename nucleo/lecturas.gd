@@ -14,22 +14,22 @@ static func tramo(tabla: String, valor: float) -> String:
 
 static func importancia(p: Dictionary) -> String:
 	if p.esCapital:
-		return "Corona del Imperio. Si cae, todo lo demas es rumor."
+		return "Corona del Imperio. Si cae, todo lo demás es rumor."
 	if p.superTipo:
 		return Datos.lecturas.importancia_super[p.superTipo]
 	if p.dna.rareza >= 70:
-		return "Mundo raro: su rareza no es cosmética, cambia eventos y botin."
+		return "Mundo raro: su rareza no es cosmética, cambia eventos y botín."
 	if p.dna.valorEstrategico >= 75:
-		return "Posicion o riqueza que altera el tablero del sistema."
+		return "Posición o riqueza que altera el tablero del sistema."
 	if Civilizaciones.tiene(p.civ, "comerciante") and p.dna.riqueza >= 60:
 		return "Posible centro comercial si se pacta, no si se saquea."
 	if p.dna.potencialCientifico >= 70:
-		return "Laboratorio natural. La ciencia cambia la partida aqui."
+		return "Laboratorio natural. La ciencia cambia la partida aquí."
 	if p.dna.potencialColonial >= 75:
-		return "Frontera fertil: colonizarlo vale la inversion."
+		return "Frontera fértil: colonizarlo vale la inversión."
 	if p.dna.peligrosidad >= 70:
-		return "Peligroso. La ocupacion sangra lealtad y naves."
-	return "Un mundo mas... hasta que deje de serlo."
+		return "Peligroso. La ocupación sangra lealtad y naves."
+	return "Un mundo más... hasta que deje de serlo."
 
 
 static func lealtad(p: Dictionary) -> String:
@@ -40,7 +40,7 @@ static func deseos(civ: Dictionary) -> String:
 	for rasgo: String in Datos.lecturas.deseos:
 		if rasgo in civ.rasgos:
 			return Datos.lecturas.deseos[rasgo]
-	return "Quieren no ser una estadistica."
+	return "Quieren no ser una estadística."
 
 
 ## Lo que se lee bajo el nombre de un mundo en las listas.
@@ -51,8 +51,13 @@ static func resumen(p: Dictionary) -> String:
 		return Util.mayuscula(p.conocimiento)
 	if p.superTipo:
 		return Datos.textos.supermundos[p.superTipo].capitalize()
-	return Util.mayuscula(p.estado) if p.estado else p.tipo
+	return Util.mayuscula(p.estado) if p.estado else Datos.textos.tipos[p.tipo]
 
 
 static func nombre_sistema(s: Dictionary) -> String:
 	return s.nombre if Planetas.conoce(s, "explorado") else s.catalogo
+
+
+## Nombre escrito correctamente de un identificador de las reglas, que no lleva tildes.
+static func nombre(id: String, grupo: String) -> String:
+	return Datos.textos[grupo].get(id, id)

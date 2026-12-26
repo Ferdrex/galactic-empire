@@ -9,8 +9,8 @@ func _construir() -> void:
 	var grave: bool = informe.ia.any(func(a: Dictionary) -> bool: return a.tipo in PERDIDAS or a.tipo == "asedio")
 	color = Estilo.ROJO if grave else Estilo.CIAN
 	encabezar("Informe del turno %d" % informe.turno)
-	dato("Tributo", "+%s rec" % Util.abreviar(informe.ingresos), Estilo.DORADO)
-	dato("Gastos", "−%s rec" % Util.abreviar(informe.gastos), Estilo.ROJO if informe.gastos > informe.ingresos else Estilo.TEXTO)
+	dato("Tributo", "+%s recursos" % Util.abreviar(informe.ingresos), Estilo.DORADO)
+	dato("Gastos", "−%s recursos" % Util.abreviar(informe.gastos), Estilo.ROJO if informe.gastos > informe.ingresos else Estilo.TEXTO)
 	for nota_edificio: String in informe.edificios:
 		nota(nota_edificio)
 	for aviso: Dictionary in informe.ia:

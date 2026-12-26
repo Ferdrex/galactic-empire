@@ -69,6 +69,8 @@ func _formar(modelo: String, sentido: int, bajas: float, huyen: bool, color: Col
 
 
 func _sacudir(cuanto: float) -> void:
+	if Ajustes.valores.menos_movimiento:
+		return
 	_temblor = minf(1.0, _temblor + cuanto)
 
 

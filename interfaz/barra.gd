@@ -5,6 +5,9 @@ extends Control
 const ALTO_SUPERIOR := 92.0
 const ALTO_INFERIOR := 134.0
 
+## La parte de arriba ocupa más renglones cuando no cabe en uno.
+signal alto_cambiado(alto: float)
+
 var _juego: Juego
 
 
@@ -62,6 +65,7 @@ func _crear_superior() -> void:
 
 	var panel := _panel(columna)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	panel.resized.connect(func() -> void: alto_cambiado.emit(maxf(panel.size.y, ALTO_SUPERIOR)))
 	add_child(panel)
 
 

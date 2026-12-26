@@ -180,19 +180,19 @@
 	"edificios": {
 		"mina": {
 			"nombre": "Mina Imperial",
-			"efecto": "+200 rec por turno. Mas en mundos minerales o volcanicos.",
+			"efecto": "+200 recursos por turno. Más en mundos minerales o volcánicos.",
 			"costo": 800,
 			"unique": false
 		},
 		"cuartel": {
 			"nombre": "Cuartel",
-			"efecto": "+2.000 soldados por turno. Mas en selvas y fortaleza.",
+			"efecto": "+2.000 soldados por turno. Más en selvas y fortaleza.",
 			"costo": 1000,
 			"unique": true
 		},
 		"astillero": {
 			"nombre": "Astillero Planetario",
-			"efecto": "+1 nave por turno. Fabricas y gaseosos rinden extra.",
+			"efecto": "+1 nave por turno. Fábricas y gaseosos rinden extra.",
 			"costo": 1500,
 			"unique": true
 		},
@@ -203,8 +203,8 @@
 			"unique": true
 		},
 		"academia": {
-			"nombre": "Academia Cientifica",
-			"efecto": "−20% costo de tecnologias. Produce ciencia.",
+			"nombre": "Academia Científica",
+			"efecto": "−20% costo de tecnologías. Produce ciencia.",
 			"costo": 2000,
 			"unique": true
 		},
@@ -216,7 +216,7 @@
 		},
 		"mercado": {
 			"nombre": "Mercado Estelar",
-			"efecto": "+tributo y +influencia. Especializa el mundo como hub.",
+			"efecto": "+tributo y +influencia. Especializa el mundo como centro comercial.",
 			"costo": 1400,
 			"unique": true
 		},
@@ -233,7 +233,7 @@
 			"unique": true
 		},
 		"baliza": {
-			"nombre": "Baliza de Cartografia",
+			"nombre": "Baliza de Cartografía",
 			"efecto": "Explorar cuesta menos. Sube el conocimiento del sistema.",
 			"costo": 900,
 			"unique": true
@@ -241,37 +241,37 @@
 	},
 	"tecnologias": {
 		"propulsion": {
-			"nombre": "Propulsion Cuantica",
-			"desc": "Flota x1.5 en combate. Viajar no gasta acciones. Explorar -15%.",
+			"nombre": "Propulsión Cuántica",
+			"desc": "Flota x1.5 en combate. Viajar no gasta acciones. Explorar −15%.",
 			"costo": 2000
 		},
 		"ia_tactica": {
-			"nombre": "IA Tactica",
-			"desc": "Soldados rinden el doble. Mundos ciberneticos respetan mas al Imperio.",
+			"nombre": "IA Táctica",
+			"desc": "Soldados rinden el doble. Mundos cibernéticos respetan más al Imperio.",
 			"costo": 3000
 		},
 		"escudos": {
 			"nombre": "Escudos Resonantes",
-			"desc": "−35% perdidas de naves y mejor defensa ante asedios.",
+			"desc": "−35% pérdidas de naves y mejor defensa ante asedios.",
 			"costo": 2500
 		},
 		"nanobots": {
-			"nombre": "Nanobots Medicos",
-			"desc": "−50% bajas. Epidemias y sabotajes biologicos se atenuan.",
+			"nombre": "Nanobots Médicos",
+			"desc": "−50% bajas. Epidemias y sabotajes biológicos se atenúan.",
 			"costo": 3500
 		},
 		"economia": {
 			"nombre": "Red Comercial",
-			"desc": "Ingresos x1.5. Mercados y nexos rinden mas.",
+			"desc": "Ingresos x1.5. Mercados y nexos rinden más.",
 			"costo": 4000
 		},
 		"sensores": {
 			"nombre": "Red de Sensores",
-			"desc": "Al viajar, un planeta del sistema se estudia solo. Explorar revela mas.",
+			"desc": "Al viajar, un planeta del sistema se estudia solo. Explorar revela más.",
 			"costo": 2200
 		},
 		"xenolinguistica": {
-			"nombre": "Xenolinguistica",
+			"nombre": "Xenolingüística",
 			"desc": "Los nombres nativos aparecen antes. Diplomacia +memoria.",
 			"costo": 1800
 		}
@@ -280,7 +280,7 @@
 		"pax": {
 			"nombre": "Pax Imperial",
 			"blurb": "La corona se llama paz. Las calles respiran; el tesoro adelgaza.",
-			"efecto": "Lealtad +, tributo -, IA menos agresiva, calma crisis.",
+			"efecto": "Lealtad +, tributo −, rivales menos agresivos, calma crisis.",
 			"tribute": 0.86,
 			"loyalty": 1.8,
 			"attack": 0.92,
@@ -293,7 +293,7 @@
 		"hierro": {
 			"nombre": "Tributo de Hierro",
 			"blurb": "El Imperio cobra. Las naves se llenan. Las paredes recuerdan.",
-			"efecto": "Tributo +, lealtad -, motines mas rapidos.",
+			"efecto": "Tributo +, lealtad −, motines más rápidos.",
 			"tribute": 1.28,
 			"loyalty": -2.2,
 			"attack": 1,
@@ -306,7 +306,7 @@
 		"ciencias": {
 			"nombre": "Edicto de las Ciencias",
 			"blurb": "Primero comprender. Las academias mandan; las tropas esperan.",
-			"efecto": "Tecnologia mas barata, +25% de ciencia por turno, combate -.",
+			"efecto": "Tecnología más barata, +25% de ciencia por turno, combate −.",
 			"tribute": 0.94,
 			"loyalty": 0.4,
 			"attack": 0.88,
@@ -318,8 +318,8 @@
 		},
 		"cruzada": {
 			"nombre": "Cruzada Estelar",
-			"blurb": "Toda orbita es un altar. Los misticos no perdonan.",
-			"efecto": "Invasiones mas fuertes, misticos mas hostiles, cisma mas probable.",
+			"blurb": "Toda órbita es un altar. Los místicos no perdonan.",
+			"efecto": "Invasiones más fuertes, místicos más hostiles, cisma más probable.",
 			"tribute": 1.06,
 			"loyalty": -1.1,
 			"attack": 1.22,
@@ -331,8 +331,8 @@
 		},
 		"frontera": {
 			"nombre": "Frontera Abierta",
-			"blurb": "Mas alla hay mundos. Explorar es barato. Los lobos tambien lo saben.",
-			"efecto": "Explorar -, colonias rinden mas, piratas y la Armada crecen.",
+			"blurb": "Más allá hay mundos. Explorar es barato. Los lobos también lo saben.",
+			"efecto": "Explorar −, colonias rinden más, piratas y la Armada crecen.",
 			"tribute": 1.05,
 			"loyalty": 0.3,
 			"attack": 1,
@@ -353,15 +353,15 @@
 			"desc": "Aniquila un planeta."
 		},
 		"legion": {
-			"nombre": "Legion Infinita",
-			"desc": "Reune 100.000 soldados."
+			"nombre": "Legión Infinita",
+			"desc": "Reúne 100.000 soldados."
 		},
 		"explorador": {
 			"nombre": "Explorador Estelar",
-			"desc": "Cartografia 3 sistemas."
+			"desc": "Cartografía 3 sistemas."
 		},
 		"senor": {
-			"nombre": "Senor de Sistemas",
+			"nombre": "Señor de Sistemas",
 			"desc": "Controla 5 mundos."
 		},
 		"conquistador": {
@@ -369,16 +369,16 @@
 			"desc": "Controla 10 mundos."
 		},
 		"emperador": {
-			"nombre": "Emperador Galactico",
+			"nombre": "Emperador Galáctico",
 			"desc": "Controla 15 mundos."
 		},
 		"tecnoc": {
 			"nombre": "Tecnocracia",
-			"desc": "Investiga 5 tecnologias."
+			"desc": "Investiga 5 tecnologías."
 		},
 		"pacifista": {
 			"nombre": "Emperador Pacifista",
-			"desc": "5 aliados sin destruir ningun mundo."
+			"desc": "5 aliados sin destruir ningún mundo."
 		},
 		"constructor": {
 			"nombre": "Arquitecto Imperial",
@@ -386,7 +386,7 @@
 		},
 		"velo": {
 			"nombre": "El Velo",
-			"desc": "Sigue la senal del borde del universo."
+			"desc": "Sigue la señal del borde del universo."
 		},
 		"colonizador": {
 			"nombre": "Frontera Viva",
@@ -394,10 +394,10 @@
 		},
 		"asedio_roto": {
 			"nombre": "El Trono Resiste",
-			"desc": "Repela un asedio a la capital."
+			"desc": "Repele un asedio a la capital."
 		},
 		"cartografo": {
-			"nombre": "Cartografo del Vacio",
+			"nombre": "Cartógrafo del Vacío",
 			"desc": "Estudia 8 mundos."
 		},
 		"mercader": {
@@ -406,11 +406,11 @@
 		},
 		"custodio": {
 			"nombre": "Custodio",
-			"desc": "Alia un Mundo Sagrado sin profanarlo."
+			"desc": "Alía un Mundo Sagrado sin profanarlo."
 		},
 		"despertar": {
 			"nombre": "Ya entendimos",
-			"desc": "Reune artefactos del umbral."
+			"desc": "Reúne artefactos del umbral."
 		}
 	},
 	"tributo": {
@@ -424,7 +424,7 @@
 	"dificultades": {
 		"pacifista": {
 			"nombre": "Pacifista",
-			"blurb": "Mas reserva, IA cauta, 3 acciones. La diplomacia respira.",
+			"blurb": "Más reserva, IA cauta, 3 acciones. La diplomacia respira.",
 			"rec": 2400,
 			"flota": 7,
 			"sold": 16000,

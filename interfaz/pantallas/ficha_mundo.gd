@@ -12,7 +12,7 @@ func _init(dueno: Juego) -> void:
 
 func _construir() -> void:
 	_p = juego.partida.planeta_elegido()
-	encabezar(_p.nombre, _p.tipo + (" · capital imperial" if _p.esCapital else ""))
+	encabezar(_p.nombre, Datos.textos.tipos[_p.tipo] + (" · capital imperial" if _p.esCapital else ""))
 	var explorado := Planetas.conoce(_p, "explorado")
 	var estudiado := Planetas.conoce(_p, "estudiado")
 	if not _p.esCapital and Imperio.es_propio(_p):
@@ -93,7 +93,7 @@ func _entorno(explorado: bool, estudiado: bool) -> void:
 	dato("Bioma", _p.bioma, Estilo.CIAN)
 	dato("Temperatura", "%d °C" % _p.temp)
 	dato("Gravedad", "%s g" % Util.texto(_p.grav))
-	dato("Atmósfera", Util.mayuscula(_p.atmosfera))
+	dato("Atmósfera", Util.mayuscula(Lecturas.nombre(_p.atmosfera, "atmosferas")))
 	dato("Radio", "%s km" % Util.abreviar(_p.radio))
 	dato("Lunas", str(_p.lunas))
 	if estudiado:
@@ -138,7 +138,7 @@ func _civilizacion(estudiado: bool) -> void:
 		return
 	dato("Gobierno", Datos.textos.gobiernos[civ.cultura.gobierno])
 	dato("Cultura", civ.cultura.nombre)
-	dato("Rasgos", ", ".join(civ.rasgos))
+	dato("Rasgos", ", ".join(civ.rasgos.map(Lecturas.nombre.bind("rasgos"))))
 	var tono_actitud := Estilo.ROJO if civ.actitud == "hostil" else Estilo.VERDE if civ.actitud == "amigable" else Estilo.TEXTO
 	dato("Actitud", Util.mayuscula(civ.actitud), tono_actitud)
 	nota(Datos.lecturas.actitud[civ.actitud])

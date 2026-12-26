@@ -4,7 +4,7 @@ extends RefCounted
 
 const SISTEMA_IMPERIAL := "Sistema Imperial"
 const BORDE_DEL_VELO := "Borde del Velo"
-const JARDIN_DE_DAYANA := "Jardin de Dayana"
+const JARDIN_DE_DAYANA := "Jardín de Dayana"
 
 
 static func sistema(rng: Rng, turno: int, dificultad: String, usados: Dictionary) -> Dictionary:
@@ -142,7 +142,7 @@ static func sistema_inicial(rng: Rng) -> Dictionary:
 		"atmosfera": "respirable",
 		"vida": true,
 		"bioma": "Arrecifes de cristal",
-		"recurso": "Mareas energeticas",
+		"recurso": "Mareas energéticas",
 		"recursos": {
 			"primario": {"id": "energia", "riqueza": 4, "revelado": true},
 			"secundario": {"id": "alimentos", "riqueza": 3, "revelado": true},
@@ -225,7 +225,7 @@ static func borde_del_velo(rng: Rng, turno: int) -> Dictionary:
 		"vida": true,
 		"radio": 14000,
 		"bioma": "Cavernas resonantes",
-		"recurso": "Silicio cuantico",
+		"recurso": "Silicio cuántico",
 		"atmosfera": "tenue",
 		"recursos": {
 			"primario": {"id": "conocimiento", "riqueza": 5, "revelado": false},
@@ -246,11 +246,11 @@ static func borde_del_velo(rng: Rng, turno: int) -> Dictionary:
 		"militarismo": 38,
 		"historia": [
 			"Año 0: dejaron una nota. Ya entendimos.",
-			"Año del Velo: la senal sigue abierta para quien se atreva.",
+			"Año del Velo: la señal sigue abierta para quien se atreva.",
 		],
 		"cronica": [
 			{"anno": 0, "texto": "Dejaron una nota. Ya entendimos.", "causa": "origen"},
-			{"anno": 1, "texto": "La senal sigue abierta para quien se atreva.", "causa": "velo"},
+			{"anno": 1, "texto": "La señal sigue abierta para quien se atreva.", "causa": "velo"},
 		],
 	}, true)
 	umbral.dna.merge({"rareza": 100, "potencialCientifico": 100}, true)
@@ -265,7 +265,7 @@ static func jardin_de_dayana(rng: Rng, turno: int) -> Dictionary:
 		"nombre": "Dayana",
 		"catalogo": "DAY-0a",
 		"nombreNativo": "Dayana",
-		"nombreEpico": "Dayana, el Jardin que no se Marchita",
+		"nombreEpico": "Dayana, el Jardín que no se marchita",
 		"nameOrigin": "religious",
 		"nameFamily": "religious",
 		"tipo": "Selvatico",
@@ -293,12 +293,12 @@ static func jardin_de_dayana(rng: Rng, turno: int) -> Dictionary:
 		"felicidad": 95,
 		"militarismo": 12,
 		"historia": [
-			"Año 0: Dayana entrego su aliento al ultimo arbol.",
-			"Año de la Savia: el jardin no volvio a marchitarse.",
+			"Año 0: Dayana entregó su aliento al último árbol.",
+			"Año de la Savia: el jardín no volvió a marchitarse.",
 		],
 		"cronica": [
-			{"anno": 0, "texto": "Dayana entrego su aliento al ultimo arbol.", "causa": "origen"},
-			{"anno": 1, "texto": "El jardin no volvio a marchitarse.", "causa": "jardin"},
+			{"anno": 0, "texto": "Dayana entregó su aliento al último árbol.", "causa": "origen"},
+			{"anno": 1, "texto": "El jardín no volvió a marchitarse.", "causa": "jardin"},
 		],
 	}, true)
 	jardin.dna.merge({"rareza": 92, "potencialCientifico": 55}, true)

@@ -71,6 +71,7 @@ func _probar() -> void:
 			_exigir(nombre in _vistas, "se pasó por la pantalla «%s»" % nombre)
 
 	_probar_continuar(juego)
+	await _accesibilidad(juego)
 	for nombre in ["opciones", "ayuda", "pausa"]:
 		juego.abrir(nombre)
 		await process_frame
@@ -172,6 +173,44 @@ func _saltar(juego: Juego) -> void:
 	if juego._batalla:
 		_vistas["batalla"] = true
 		juego._cerrar_batalla()
+
+
+## El teclado llega a los botones de la ventana y las opciones de accesibilidad se aplican.
+func _accesibilidad(juego: Juego) -> void:
+	juego.abrir("pausa")
+	_tecla(KEY_TAB)
+	await process_frame
+	var foco := root.gui_get_focus_owner()
+	_exigir(foco != null and juego._ventana.is_ancestor_of(foco), "Tab lleva a un botón de la ventana")
+	for i in 30:
+		_tecla(KEY_TAB)
+		await process_frame
+	_exigir(juego._ventana.is_ancestor_of(root.gui_get_focus_owner()), "Tab no sale de la ventana")
+	juego.abrir("opciones")
+	_exigir(juego._ventana.is_ancestor_of(root.gui_get_focus_owner()), "una ventana abierta con el teclado lo recibe")
+	_exigir(_pulsar("Muy grande", juego), "se puede agrandar el texto")
+	await process_frame
+	_exigir(is_equal_approx(root.content_scale_factor, 1.25) and juego.pantalla == "opciones", "el tamaño del texto se aplica")
+	_pulsar("Normal", juego)
+	Ajustes.cambiar("contraste", true)
+	juego.redibujar()
+	_exigir(Estilo.TEXTO == Color.WHITE, "el contraste alto se aplica")
+	Ajustes.cambiar("contraste", false)
+	Ajustes.cambiar("menos_movimiento", true)
+	juego._transicion("Salto hiperlumínico", "viaje", juego.abrir.bind("mapa"))
+	_exigir(juego._cortina.material == null, "sin movimiento, el salto es un fundido")
+	_saltar(juego)
+	Ajustes.cambiar("menos_movimiento", false)
+	juego.redibujar()
+	await process_frame
+
+
+func _tecla(tecla: Key) -> void:
+	for pulsada: bool in [true, false]:
+		var evento := InputEventKey.new()
+		evento.keycode = tecla
+		evento.pressed = pulsada
+		root.push_input(evento)
 
 
 func _peligra(partida: Partida) -> bool:

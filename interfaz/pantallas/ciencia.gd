@@ -19,7 +19,7 @@ func _construir() -> void:
 				nota("Ya investigada", Estilo.VERDE)
 				return
 			var costo := Imperio.costo_tecnologia(j, id, partida.sistemas)
-			boton("Investigar · %s rec" % Util.abreviar(costo), juego.ordenar.bind(partida.investigar.bind(id))).bloquear(j.rec < costo))
+			boton("Investigar · %s recursos" % Util.abreviar(costo), juego.ordenar.bind(partida.investigar.bind(id))).bloquear(j.rec < costo))
 
 
 func _descuentos() -> void:

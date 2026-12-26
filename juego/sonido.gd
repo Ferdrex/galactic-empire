@@ -1,14 +1,19 @@
 class_name Sonido
 extends Node
-## Música de fondo y efectos.
+## Música de fondo, efectos y sonidos de la interfaz.
 
 const CARPETA := "res://assets/audio/"
 const FUNDIDO := 1.2
+const INTERFAZ := ["pasar", "pulsar", "abrir", "aviso", "error", "logro", "turno", "suceso"]
+
+## El que está en la escena. Los botones suenan sin conocer el juego.
+static var _activo: Sonido
 
 var _musica := AudioStreamPlayer.new()
 var _efecto := AudioStreamPlayer.new()
 var _actual := ""
 var _transicion: Tween
+var _toques := {}
 
 
 func _ready() -> void:
@@ -16,6 +21,25 @@ func _ready() -> void:
 	_efecto.bus = "efectos"
 	add_child(_musica)
 	add_child(_efecto)
+	for nombre: String in INTERFAZ:
+		var toque := AudioStreamPlayer.new()
+		toque.stream = load(CARPETA + "interfaz/%s.ogg" % nombre)
+		toque.bus = "efectos"
+		toque.max_polyphony = 3
+		add_child(toque)
+		_toques[nombre] = toque
+	_activo = self
+
+
+func _exit_tree() -> void:
+	if _activo == self:
+		_activo = null
+
+
+## Un sonido corto de la interfaz, de los de la lista INTERFAZ.
+static func tocar(nombre: String) -> void:
+	if _activo:
+		(_activo._toques[nombre] as AudioStreamPlayer).play()
 
 
 ## Cambia de tema con un fundido. Si ya suena, no hace nada.

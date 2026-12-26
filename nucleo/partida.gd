@@ -6,7 +6,7 @@ extends RefCounted
 const LIMITE_REGISTRO := 40
 const AVISOS_MEMORABLES := ["ataque_exitoso", "rebelion", "expansion_super", "crisis"]
 const SIN_ACCIONES := "Sin acciones este turno"
-const SUCESO_PENDIENTE := "Hay una decision pendiente"
+const SUCESO_PENDIENTE := "Hay una decisión pendiente"
 const SIN_RECURSOS := "Recursos insuficientes"
 
 var jugador: Dictionary
@@ -50,7 +50,7 @@ func explorar() -> String:
 		return SIN_ACCIONES
 	var costo := Imperio.costo_explorar(jugador, sistemas)
 	if jugador.rec < costo:
-		return "Explorar cuesta %d rec" % costo
+		return "Explorar cuesta %d recursos" % costo
 	var sal: int = Rng.imul(jugador.turno + 3, 7919) ^ Rng.imul(sistemas.size() + 1, 1301) ^ jugador.rngSalt
 	var rng := Rng.new(Rng.mezclar(jugador.seed, sal))
 	var nuevo := Generador.sistema(rng, jugador.turno, jugador.dificultad, Generador.nombres_usados(sistemas))
@@ -63,7 +63,7 @@ func explorar() -> String:
 	jugador.acciones -= 1
 	jugador.rngSalt += 1
 	jugador.discovery = Eventos.hallazgo(nuevo)
-	_registrar("Exploracion: %s%s." % [nuevo.nombre, " (silencio)" if nuevo.abandonado else ""])
+	_registrar("Exploración: %s%s." % [nuevo.nombre, " (silencio)" if nuevo.abandonado else ""])
 	_revisar_logros()
 	sistema = nuevo
 	seleccion = -1
@@ -136,9 +136,9 @@ func comprar_soldados(oferta: int) -> String:
 
 func investigar(id: String) -> String:
 	if id not in Datos.reglas.tecnologias:
-		return "Tecnologia desconocida"
+		return "Tecnología desconocida"
 	if id in jugador.techs:
-		return "Tecnologia ya investigada"
+		return "Tecnología ya investigada"
 	var costo := Imperio.costo_tecnologia(jugador, id, sistemas)
 	if jugador.rec < costo:
 		return SIN_RECURSOS
@@ -162,9 +162,9 @@ func construir(id: String) -> String:
 		return "Elige un mundo del Imperio"
 	var actuales := Imperio.edificios(jugador, p)
 	if not Imperio.puede_construir(actuales, id):
-		return "No se puede construir aqui"
+		return "No se puede construir aquí"
 	if actuales.size() >= Planetas.ranuras(p):
-		return "Sin espacio para mas edificios"
+		return "Sin espacio para más edificios"
 	var costo := Imperio.costo_edificio(jugador, id)
 	if jugador.rec < costo:
 		return SIN_RECURSOS
@@ -197,9 +197,9 @@ func siguiente_turno() -> String:
 
 	var evento: Variant = null
 	if novedades.senal:
-		evento = _anunciar_sistema("anomalia", "La senal del Velo", novedades.senal, Generador.BORDE_DEL_VELO)
+		evento = _anunciar_sistema("anomalia", "La señal del Velo", novedades.senal, Generador.BORDE_DEL_VELO)
 	elif novedades.jardin:
-		evento = _anunciar_sistema("super", "El jardin imposible", novedades.jardin, Generador.JARDIN_DE_DAYANA)
+		evento = _anunciar_sistema("super", "El jardín imposible", novedades.jardin, Generador.JARDIN_DE_DAYANA)
 	if novedades.suceso:
 		_registrar("Suceso: %s" % novedades.suceso.titulo)
 		if not evento:
@@ -231,7 +231,7 @@ func siguiente_turno() -> String:
 func resolver_suceso(opcion: String) -> String:
 	var suceso: Variant = jugador.pendingEvent
 	if not suceso:
-		return "No hay ninguna decision pendiente"
+		return "No hay ninguna decisión pendiente"
 	var r := Eventos.resolver(Turno.generador(jugador), suceso, opcion, jugador, sistemas)
 	jugador.pendingEvent = null
 	jugador.rngSalt += 1
@@ -324,11 +324,11 @@ func _anunciar_estudio(p: Dictionary) -> void:
 		jugador.discovery = Eventos.crear_hallazgo(
 			"antigua" if p.superTipo in ["antiguo", "tumba"] else "super",
 			"Una era anterior" if p.superTipo == "antiguo" else "Mundo especial",
-			"%s no es un mundo mas. Las reglas locales son otras." % p.nombre, sistema.id, p.id)
+			"%s no es un mundo más. Las reglas locales son otras." % p.nombre, sistema.id, p.id)
 	elif p.recursos.oculto and p.recursos.oculto.revelado:
 		jugador.discovery = Eventos.crear_hallazgo(
 			"recurso", "Hallazgo bajo la corteza",
-			"%s escondia %s. El inventario imperial cambia." % [p.nombre, p.recursos.oculto.id], sistema.id, p.id)
+			"%s escondía %s. El inventario imperial cambia." % [p.nombre, Datos.textos.recursos[p.recursos.oculto.id].nombre], sistema.id, p.id)
 
 
 func _anunciar_sistema(tipo: String, titulo: String, mensaje: String, nombre: String) -> Dictionary:

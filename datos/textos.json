@@ -1,17 +1,26 @@
 {
+	"tipos": {
+		"Oceanico": "Oceánico", "Desertico": "Desértico", "Helado": "Helado", "Volcanico": "Volcánico",
+		"Selvatico": "Selvático", "Gaseoso": "Gaseoso", "Cristalino": "Cristalino"
+	},
+	"rasgos": {
+		"mistica": "mística", "cientifica": "científica", "nomada": "nómada", "cibernetica": "cibernética",
+		"democratica": "democrática", "artistica": "artística"
+	},
+	"atmosferas": {"toxica": "tóxica", "metalica": "metálica"},
 	"biomas": {
-		"Oceanico": ["Arrecifes de cristal", "Archipielagos bioluminiscentes", "Abismos resonantes", "Mares de niebla", "Atolones de basalto", "Corrientes de plata"],
-		"Desertico": ["Dunas de silicio", "Canones de fuego", "Oasis subterraneos", "Mesetas de sal", "Erg de vidrio", "Cauces secos de un mar antiguo"],
-		"Helado": ["Glaciares eternos", "Tundras de metano", "Lagos criogenicos", "Seracs de diamante", "Noche polar perpetua", "Fisuras de hielo negro"],
-		"Volcanico": ["Mares de lava", "Columnas de obsidiana", "Nubes de azufre", "Calderas dormidas", "Rift de magma", "Cenizas que nunca caen"],
-		"Selvatico": ["Junglas bioluminiscentes", "Bosques de hongos gigantes", "Arboles-mundo", "Canopy de esporas", "Rios de clorofila", "Raices que cantan"],
-		"Gaseoso": ["Bandas de tormenta", "Nucleo de diamante liquido", "Auroras perpetuas", "Ojo ciclonico", "Ciudades flotantes en ruinas", "Corrientes de hidrogeno"],
-		"Cristalino": ["Bosques de cuarzo", "Cavernas resonantes", "Praderas de geoda", "Espejos tectonicos", "Catedrales de prisma", "Venas de datos vivos"]
+		"Oceanico": ["Arrecifes de cristal", "Archipiélagos bioluminiscentes", "Abismos resonantes", "Mares de niebla", "Atolones de basalto", "Corrientes de plata"],
+		"Desertico": ["Dunas de silicio", "Cañones de fuego", "Oasis subterráneos", "Mesetas de sal", "Erg de vidrio", "Cauces secos de un mar antiguo"],
+		"Helado": ["Glaciares eternos", "Tundras de metano", "Lagos criogénicos", "Seracs de diamante", "Noche polar perpetua", "Fisuras de hielo negro"],
+		"Volcanico": ["Mares de lava", "Columnas de obsidiana", "Nubes de azufre", "Calderas dormidas", "Grieta de magma", "Cenizas que nunca caen"],
+		"Selvatico": ["Junglas bioluminiscentes", "Bosques de hongos gigantes", "Árboles-mundo", "Dosel de esporas", "Ríos de clorofila", "Raíces que cantan"],
+		"Gaseoso": ["Bandas de tormenta", "Núcleo de diamante líquido", "Auroras perpetuas", "Ojo ciclónico", "Ciudades flotantes en ruinas", "Corrientes de hidrógeno"],
+		"Cristalino": ["Bosques de cuarzo", "Cavernas resonantes", "Praderas de geoda", "Espejos tectónicos", "Catedrales de prisma", "Venas de datos vivos"]
 	},
 	"recursos": {
 		"energia": {
-			"nombre": "Energia",
-			"funcion": "Acelera investigacion y alimenta astilleros.",
+			"nombre": "Energía",
+			"funcion": "Acelera investigación y alimenta astilleros.",
 			"tone": "gold"
 		},
 		"minerales": {
@@ -35,8 +44,8 @@
 			"tone": "green"
 		},
 		"exoticos": {
-			"nombre": "Exoticos",
-			"funcion": "Desbloquea tecnologias de frontera.",
+			"nombre": "Exóticos",
+			"funcion": "Abarata las tecnologías.",
 			"tone": "cyan"
 		},
 		"conocimiento": {
@@ -51,30 +60,30 @@
 		}
 	},
 	"sabor_recursos": {
-		"energia": ["Vetas geotermicas", "Mareas energeticas", "Pozos de fusion natural", "Relampagos de cristal"],
+		"energia": ["Vetas geotérmicas", "Mareas energéticas", "Pozos de fusión natural", "Relámpagos de cristal"],
 		"minerales": ["Hierro denso", "Silicio puro", "Vetas de titanio", "Obsidiana estructural"],
 		"alimentos": ["Plancton lumínico", "Cosechas de oasis", "Krill de metano", "Frutos de dosel"],
-		"combustible": ["Helio-3", "Hidrogeno metalico", "Metano puro", "Deuterio polar"],
+		"combustible": ["Helio-3", "Hidrógeno metálico", "Metano puro", "Deuterio polar"],
 		"biologicos": ["Biomasa rara", "Esporas medicinales", "Simbiontes marinos", "Micelio conductor"],
-		"exoticos": ["Silicio cuantico", "Antimateria residual", "Prismas energeticos", "Materia extraña"],
+		"exoticos": ["Silicio cuántico", "Antimateria residual", "Prismas energéticos", "Materia extraña"],
 		"conocimiento": ["Cristales de datos", "Archivos orbitales", "Ecos mnemónicos", "Mapas estelares nativos"],
 		"artefactos": ["Relicarios pre-velo", "Nodos de una mente muerta", "Sellos de una era anterior", "Llaves de umbral"]
 	},
 	"supermundos": {
 		"fortaleza": "MUNDO FORTALEZA",
 		"mente": "MUNDO MENTE",
-		"fabrica": "MUNDO FABRICA",
+		"fabrica": "MUNDO FÁBRICA",
 		"sagrado": "MUNDO SAGRADO",
 		"antiguo": "MUNDO ANTIGUO",
 		"nexo": "MUNDO NEXO",
 		"tumba": "MUNDO TUMBA"
 	},
 	"detalle_supermundos": {
-		"fortaleza": "Ciudadela orbital. Satelites de defensa. Conquistarlo enciende a las sociedades militaristas.",
+		"fortaleza": "Ciudadela orbital. Satélites de defensa. Conquistarlo enciende a las sociedades militaristas.",
 		"mente": "Consciencia planetaria. Distorsiona sensores y puede alterar lealtades vecinas.",
-		"fabrica": "Forja de mundos. Produce flotas y convierte el sistema en un hub industrial.",
-		"sagrado": "Santuario galactico. Destruirlo desata una coalicion. Respetarlo da influencia.",
-		"antiguo": "Civilizacion anterior al universo. Informacion incompleta. Tecnologia imposible.",
+		"fabrica": "Forja de mundos. Produce flotas y convierte el sistema en un centro industrial.",
+		"sagrado": "Santuario galáctico. Destruirlo desata una coalición. Respetarlo da influencia.",
+		"antiguo": "Civilización anterior al universo. Información incompleta. Tecnología imposible.",
 		"nexo": "Cruce de rutas. Comercio enorme si se protege; piratas si se abandona.",
 		"tumba": "Mundo muerto con ecos. Estudiarlo revela artefactos... o despierta algo."
 	},
@@ -111,14 +120,14 @@
 		"conocido": "CONOCIDO"
 	},
 	"origenes": {
-		"astronomical": "Catalogo astronomico",
+		"astronomical": "Catálogo astronómico",
 		"colonial": "Nomenclatura colonial",
 		"native": "Nombre nativo",
 		"religious": "Nombre sacro",
-		"military": "Designacion militar",
-		"scientific": "Registro cientifico",
+		"military": "Designación militar",
+		"scientific": "Registro científico",
 		"ancient": "Herencia antigua",
-		"generated": "Designacion imperial",
+		"generated": "Designación imperial",
 		"descriptive": "Nombre descriptivo",
 		"commercial": "Nombre comercial",
 		"cyber": "Identificador artificial"
@@ -127,9 +136,9 @@
 		"liga_mercantil": "Liga Mercantil",
 		"teocracia": "Teocracia",
 		"junta_militar": "Junta Militar",
-		"democracia": "Democracia cientifica",
+		"democracia": "Democracia científica",
 		"colectivo": "Colectivo",
-		"monarquia": "Casa dinastica",
+		"monarquia": "Casa dinástica",
 		"red_neural": "Red neural",
 		"consejo_anciano": "Consejo de ancianos",
 		"corporacion": "Directorio corporativo",

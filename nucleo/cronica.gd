@@ -4,22 +4,22 @@ extends RefCounted
 
 const FRASES := {
 	"conquista": "Los mundos juraron tu corona por la fuerza de las armas.",
-	"diplomacia": "Una red de alianzas te corono sin una sola orbita en llamas.",
-	"ciencia": "El Imperio comprendio antes de conquistar, y eso basto.",
+	"diplomacia": "Una red de alianzas te coronó sin una sola órbita en llamas.",
+	"ciencia": "El Imperio comprendió antes de conquistar, y eso bastó.",
 	"economia": "Los peajes sostuvieron la corona; nadie disparo, todos pagaron.",
-	"misterio": "Leiste la nota. El Velo dejo de ser un rumor.",
+	"misterio": "Leíste la nota. El Velo dejó de ser un rumor.",
 }
 
 
 static func crear(j: Dictionary) -> Dictionary:
-	var titulo := "Cronica en marcha"
-	var resumen := "Turno %d. El Imperio aun escribe su propia historia." % j.turno
+	var titulo := "Crónica en marcha"
+	var resumen := "Turno %d. El Imperio aún escribe su propia historia." % j.turno
 	if j.victoria:
-		titulo = "Cronica de un Emperador"
+		titulo = "Crónica de un Emperador"
 		resumen = FRASES.get(j.victoriaTipo, resumen)
 	elif j.derrota:
-		titulo = "Cronica de una Caida"
-		resumen = "El Trono se apago. Sin corona, sin temor, sin mapa."
+		titulo = "Crónica de una Caída"
+		resumen = "El Trono se apagó. Sin corona, sin temor, sin mapa."
 	return {
 		"titulo": titulo,
 		"resumen": resumen,
@@ -31,7 +31,7 @@ static func crear(j: Dictionary) -> Dictionary:
 			["Anexados", j.anexados.size()],
 			["Invasiones", j.invasiones.size()],
 			["Mundos destruidos", j.destruidos],
-			["Tecnologias", j.techs.size()],
+			["Tecnologías", j.techs.size()],
 		],
 		"hitos": _hitos(j),
 		"logros": Datos.reglas.logros.keys().filter(func(id: String) -> bool: return id in j.logros),

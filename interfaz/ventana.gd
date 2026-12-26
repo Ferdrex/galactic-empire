@@ -29,6 +29,34 @@ func _ready() -> void:
 	_construir()
 
 
+const APARICION := 0.18
+
+
+## Aparece con un fundido breve y un leve crecimiento.
+func aparecer() -> void:
+	modulate.a = 0.0
+	_suavizar().tween_property(self, "modulate:a", 1.0, APARICION)
+	if Ajustes.valores.menos_movimiento:
+		return
+	# Los contenedores fijan la posición y la escala al colocar la ventana: se espera a que lo hagan.
+	await get_tree().process_frame
+	if is_inside_tree():
+		pivot_offset = size / 2.0
+		_suavizar().tween_property(self, "scale", Vector2.ONE, APARICION).from(Vector2.ONE * 0.97)
+
+
+func _suavizar() -> Tween:
+	return create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+
+
+## Botones que se pueden pulsar, sin contar el de cerrar si hay otros.
+func botones() -> Array[Node]:
+	var todos := find_children("*", "BaseButton", true, false).filter(func(b: BaseButton) -> bool: return not b.disabled)
+	if cerrable and todos.size() > 1:
+		todos.append(todos.pop_front())
+	return todos
+
+
 ## Cada pantalla la redefine.
 func _construir() -> void:
 	pass

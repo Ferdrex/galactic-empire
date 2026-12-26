@@ -25,7 +25,7 @@ static func cobrar_tributo(j: Dictionary, sistemas: Array, rng: Rng) -> Dictiona
 			if not Imperio.es_propio(p):
 				continue
 			if p.unrest in ["huelgas", "guerra_civil"]:
-				notas.append("%s: produccion detenida (%s)" % [p.nombre, p.unrest])
+				notas.append("%s: producción detenida (%s)" % [p.nombre, Datos.lecturas.disturbios[p.unrest][0].to_lower()])
 				continue
 			ingresos += floori((Datos.reglas.tributo[p.estado] + _tributo_extra(p, fabrica, nexo)) * factor)
 			if p.recursos.primario.id == "conocimiento" and Planetas.conoce(p, "estudiado"):
@@ -135,7 +135,7 @@ static func actualizar_lealtad(j: Dictionary, sistemas: Array) -> Array:
 			p.lealtad = clampf(p.lealtad + _cambio_lealtad(p, j, hay_comida, mente_libre), 0, 100)
 			var disturbio := _disturbio(p.lealtad)
 			if disturbio and disturbio != p.unrest:
-				notas.append("%s: %s" % [p.nombre, disturbio])
+				notas.append("%s: %s" % [p.nombre, Datos.lecturas.disturbios[disturbio][0].to_lower()])
 			p.unrest = disturbio
 	return notas
 
@@ -203,13 +203,13 @@ static func sucesos(j: Dictionary, sistemas: Array, rng: Rng) -> Dictionary:
 		j.senalDescubierta = true
 		var s := Generador.borde_del_velo(Rng.new(j.seed ^ (j.turno + 99) * 7919), j.turno)
 		sistemas.append(s)
-		senal = "Una senal extrana llega del borde del universo. El mapa marca un sistema nuevo: %s." % s.nombre
+		senal = "Una señal extraña llega del borde del universo. El mapa marca un sistema nuevo: %s." % s.nombre
 	var jardin := ""
 	if not j.dayanaDescubierta and rng.suerte(0.06 + j.rep / 600.0):
 		j.dayanaDescubierta = true
 		var s := Generador.jardin_de_dayana(Rng.new(j.seed ^ (j.turno + 41) * 104173), j.turno)
 		sistemas.append(s)
-		jardin = "Los astronomos marcan un jardin imposible bajo una estrella moribunda: %s." % s.nombre
+		jardin = "Los astrónomos marcan un jardín imposible bajo una estrella moribunda: %s." % s.nombre
 	return {"suceso": suceso, "senal": senal, "jardin": jardin, "crisis": Doctrinas.avanzar_crisis(j, sistemas, rng)}
 
 
@@ -304,7 +304,7 @@ static func rivales(j: Dictionary, sistemas: Array, rng: Rng) -> Array:
 				if destino:
 					_asentar(civ, destino)
 					p.civ = null
-					avisos.append(_aviso(j, "migracion", "Una nacion nomada abandona %s y aparece en %s." % [p.nombre, destino.nombre]))
+					avisos.append(_aviso(j, "migracion", "Una nación nómada abandona %s y aparece en %s." % [p.nombre, destino.nombre]))
 			if p.superTipo and j.turno > 8 and j.turno % 5 == 0 and rng.suerte(0.38 if tirano else 0.22):
 				var i: int = s.planetas.find_custom(func(o: Dictionary) -> bool:
 					return o.id != p.id and Imperio.es_propio(o) and not o.esCapital)
@@ -330,10 +330,10 @@ static func _atacar(j: Dictionary, s: Dictionary, enemigo: Dictionary, rng: Rng)
 		ataque *= 1.2
 	var edificios := Imperio.edificios(j, objetivo)
 	if ataque <= fuerza_defensa(j, edificios) * 0.7:
-		return _aviso(j, "ataque_repelido", "%s ataco %s — repelido por tu flota." % [enemigo.nombre, objetivo.nombre])
+		return _aviso(j, "ataque_repelido", "%s atacó %s — repelido por tu flota." % [enemigo.nombre, objetivo.nombre])
 	if "centro_control" in edificios and rng.suerte(0.55):
 		j.sold = maxi(0, j.sold - 1500)
-		return _aviso(j, "ataque_repelido", "%s asalto %s, pero el Centro de Control sostuvo la linea." % [enemigo.nombre, objetivo.nombre])
+		return _aviso(j, "ataque_repelido", "%s asaltó %s, pero el Centro de Control sostuvo la línea." % [enemigo.nombre, objetivo.nombre])
 	_perder(j, objetivo, 35, 5, 300)
 	return _aviso(j, "ataque_exitoso", "%s ha sido reconquistado por %s." % [objetivo.nombre, enemigo.nombre])
 

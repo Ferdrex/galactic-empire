@@ -5,6 +5,8 @@ extends Node
 
 const CINEMATICA := "res://assets/video/cinematica-batalla.ogv"
 const DURACION_TRANSICION := 0.9
+const DURACION_SALTO := 1.7
+const SALTO := preload("res://interfaz/salto.gdshader")
 const AMENAZA_CON_MUSICA := 40
 
 static var _pantallas := {
@@ -40,6 +42,7 @@ var _interfaz := Control.new()
 var _fondo := ColorRect.new()
 var _centro := CenterContainer.new()
 var _barra := Barra.new(self)
+var _alto_barra := Barra.ALTO_SUPERIOR
 var _menu: Menu
 var _tutorial := Tutorial.new(self)
 var _batalla: VistaBatalla
@@ -48,6 +51,10 @@ var _tiempo_aviso: Tween
 var _cortina := ColorRect.new()
 var _rotulo := Estilo.titulo("", Estilo.DORADO, 26)
 var _tiempo_cortina: Tween
+## Velo que se aclara al entrar y salir de una partida. No detiene al jugador.
+var _velo := ColorRect.new()
+var _tiempo_velo: Tween
+var _con_teclado := false
 var _video := VideoStreamPlayer.new()
 
 
@@ -68,6 +75,11 @@ func _crear_interfaz() -> void:
 	_interfaz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	capa.add_child(_interfaz)
 	_interfaz.add_child(_barra)
+	_barra.alto_cambiado.connect(func(alto: float) -> void:
+		_alto_barra = alto
+		_tutorial.position.y = alto + 14
+		if _ventana and _ventana.lateral:
+			_ventana.offset_top = alto + 10)
 	_menu = Menu.new(self)
 	_interfaz.add_child(_menu)
 
@@ -84,7 +96,7 @@ func _crear_interfaz() -> void:
 
 	var marco := CenterContainer.new()
 	marco.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	marco.offset_top = Barra.ALTO_SUPERIOR + 14
+	marco.offset_top = 6
 	marco.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -107,6 +119,11 @@ func _crear_interfaz() -> void:
 	_cortina.add_child(_rotulo)
 	_cortina.hide()
 	_interfaz.add_child(_cortina)
+
+	_velo.color = Estilo.FONDO
+	_velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_interfaz.add_child(_velo)
 
 	_video.stream = load(CINEMATICA)
 	_video.expand = true
@@ -132,6 +149,7 @@ func volver_al_menu() -> void:
 	_vista.con_nombres = false
 	_vista.lado = SistemaSolar.DERECHA
 	_sonido.musica("menu")
+	_aclarar(1.2)
 
 
 func preparar_partida(nueva_ranura: int) -> void:
@@ -150,7 +168,7 @@ func empezar(dificultad: String, codigo: String) -> void:
 func continuar(otra_ranura: int) -> void:
 	var cargada := Guardado.cargar(otra_ranura, carpeta)
 	if cargada == null:
-		avisar("No se pudo abrir la partida")
+		avisar("No se pudo abrir la partida", "error")
 		return
 	ranura = otra_ranura
 	partida = cargada
@@ -192,6 +210,7 @@ func repetir_tutorial() -> void:
 func _entrar() -> void:
 	_menu.hide()
 	_barra.show()
+	_aclarar(0.8)
 	_mostrar_pendiente()
 
 
@@ -221,7 +240,7 @@ func actuar(accion: String) -> void:
 		return
 	_tutorial.hecho(accion)
 	if accion == "destruir" and partida.ultimo_resultado.exito:
-		_transicion("Impacto confirmado", "destruccion", abrir.bind("resultado"))
+		_destruir(partida.seleccion)
 	elif accion == "invadir":
 		var despues := abrir.bind("resultado")
 		if defensores and Ajustes.valores.batallas:
@@ -263,11 +282,11 @@ func _cumplir(orden: Callable) -> bool:
 	var logros: int = partida.jugador.logros.size()
 	var motivo: String = orden.call()
 	if motivo:
-		avisar(motivo)
+		avisar(motivo, "error")
 		return false
 	var nuevos: Array = partida.jugador.logros.slice(logros)
 	if nuevos:
-		avisar("Logro: " + ", ".join(nuevos.map(func(id: String) -> String: return Datos.reglas.logros[id].nombre)))
+		avisar("Logro: " + ", ".join(nuevos.map(func(id: String) -> String: return Datos.reglas.logros[id].nombre)), "logro")
 	guardar()
 	return true
 
@@ -275,7 +294,7 @@ func _cumplir(orden: Callable) -> bool:
 func guardar() -> bool:
 	var error := Guardado.guardar(partida, ranura, carpeta)
 	if error:
-		avisar("No se pudo guardar la partida (%s)" % error_string(error))
+		avisar("No se pudo guardar la partida (%s)" % error_string(error), "error")
 	return error == OK
 
 
@@ -283,7 +302,10 @@ func guardar() -> bool:
 
 func abrir(nombre: String) -> void:
 	var lugar := _ventana.desplazamiento() if _ventana and nombre == pantalla else 0
+	var foco := _ventana.botones().find(get_viewport().gui_get_focus_owner()) if _ventana and nombre == pantalla else 0
 	_poner(_pantallas[nombre].new(self), nombre)
+	if _con_teclado:
+		_enfocar(maxi(foco, 0))
 	_tutorial.hecho(nombre)
 	if lugar:
 		# El contenido tiene que ocupar su sitio antes de poder desplazarse.
@@ -294,9 +316,12 @@ func abrir(nombre: String) -> void:
 
 func confirmar(texto: String, aviso: String, accion: Callable) -> void:
 	_poner(PantallaConfirmacion.new(self, texto, aviso, accion), "confirmacion")
+	if _con_teclado:
+		_enfocar(0)
 
 
-func avisar(texto: String) -> void:
+func avisar(texto: String, sonido := "aviso") -> void:
+	Sonido.tocar(sonido)
 	_aviso.text = texto
 	var marco: Control = _aviso.get_parent().get_parent()
 	if _tiempo_aviso:
@@ -307,6 +332,8 @@ func avisar(texto: String) -> void:
 
 
 func _poner(ventana: Ventana, nombre: String) -> void:
+	var es_nueva := nombre != pantalla
+	var habia_fondo := _fondo.visible
 	_cerrar_ventana()
 	pantalla = nombre
 	_ventana = ventana
@@ -318,11 +345,18 @@ func _poner(ventana: Ventana, nombre: String) -> void:
 		_ventana.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 		_ventana.offset_left = -_ventana.ancho - 16
 		_ventana.offset_right = -16
-		_ventana.offset_top = Barra.ALTO_SUPERIOR + 10
+		_ventana.offset_top = _alto_barra + 10
 		_ventana.offset_bottom = -Barra.ALTO_INFERIOR - 10
 	else:
 		_centro.add_child(_ventana)
 		_ventana.limitar_alto(_interfaz.size.y * 0.86)
+	_atender_solo_ventana(_fondo.visible)
+	if es_nueva:
+		Sonido.tocar({"informe": "turno", "suceso": "suceso"}.get(nombre, "abrir"))
+		_ventana.aparecer()
+		if _fondo.visible and not habia_fondo:
+			_fondo.modulate.a = 0.0
+			_fondo.create_tween().tween_property(_fondo, "modulate:a", 1.0, Ventana.APARICION)
 	_actualizar_vista()
 
 
@@ -333,6 +367,37 @@ func _cerrar_ventana() -> void:
 	_ventana = null
 	pantalla = ""
 	_fondo.hide()
+	_atender_solo_ventana(false)
+
+
+## Con una ventana delante, el teclado no alcanza lo que queda detrás.
+func _atender_solo_ventana(activo: bool) -> void:
+	for detras: Control in [_barra, _menu, _tutorial]:
+		detras.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED if activo else Control.FOCUS_BEHAVIOR_INHERITED
+
+
+## Lleva el teclado a un botón de la ventana o, si no hay ninguna, a la barra o al menú.
+func _enfocar(indice := 0) -> void:
+	var opciones: Array[Node]
+	if _ventana:
+		opciones = _ventana.botones()
+	else:
+		opciones = (_barra if partida else _menu).find_children("*", "Boton", true, false)
+	if opciones:
+		(opciones[mini(indice, opciones.size() - 1)] as Control).grab_focus()
+
+
+## Rehace todo lo visible tras cambiar el tamaño o los colores.
+func redibujar() -> void:
+	_interfaz.theme = Estilo.tema()
+	var nuevo := Menu.new(self)
+	nuevo.visible = _menu.visible
+	_menu.add_sibling(nuevo)
+	_menu.queue_free()
+	_interfaz.remove_child(_menu)
+	_menu = nuevo
+	if pantalla:
+		abrir(pantalla)
 
 
 func _actualizar_vista() -> void:
@@ -415,23 +480,62 @@ func _al_pulsar_fondo(evento: InputEvent) -> void:
 		_al_cerrar()
 
 
+func _aclarar(duracion: float) -> void:
+	if _tiempo_velo:
+		_tiempo_velo.kill()
+	_velo.modulate.a = 1.0
+	_tiempo_velo = create_tween()
+	_tiempo_velo.tween_property(_velo, "modulate:a", 0.0, duracion).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
+
 func _transicion(texto: String, efecto: String, despues: Callable) -> void:
 	_sonido.efecto(efecto)
 	_rotulo.text = texto
+	_cortina.material = null
+	var duracion := DURACION_TRANSICION
+	if efecto == "viaje" and not Ajustes.valores.menos_movimiento:
+		duracion = DURACION_SALTO
+		var tunel := ShaderMaterial.new()
+		tunel.shader = SALTO
+		_cortina.material = tunel
+		create_tween().tween_method(func(avance: float) -> void: tunel.set_shader_parameter("avance", avance), 0.0, 1.0, duracion)
 	_cortina.modulate.a = 0.0
 	_cortina.show()
 	_tiempo_cortina = create_tween()
-	_tiempo_cortina.tween_property(_cortina, "modulate:a", 1.0, DURACION_TRANSICION * 0.4)
+	_tiempo_cortina.tween_property(_cortina, "modulate:a", 1.0, duracion * 0.35)
 	_tiempo_cortina.tween_callback(despues)
-	_tiempo_cortina.tween_interval(DURACION_TRANSICION * 0.2)
-	_tiempo_cortina.tween_property(_cortina, "modulate:a", 0.0, DURACION_TRANSICION * 0.4)
+	_tiempo_cortina.tween_interval(duracion * 0.3)
+	_tiempo_cortina.tween_property(_cortina, "modulate:a", 0.0, duracion * 0.35)
+	_tiempo_cortina.tween_callback(_cortina.hide)
+
+
+## El mundo estalla a la vista. La cortina, transparente, impide pulsar nada mientras tanto.
+func _destruir(indice: int) -> void:
+	if Ajustes.valores.menos_movimiento:
+		_transicion("Impacto confirmado", "destruccion", abrir.bind("resultado"))
+		return
+	_sonido.efecto("destruccion")
+	_cerrar_ventana()
+	_cortina.modulate.a = 0.0
+	_cortina.show()
+	_vista.destruir(indice)
+	_tiempo_cortina = create_tween()
+	_tiempo_cortina.tween_interval(Explosion.DURACION)
+	_tiempo_cortina.tween_callback(abrir.bind("resultado"))
 	_tiempo_cortina.tween_callback(_cortina.hide)
 
 
 ## Un clic durante la transición la completa de inmediato.
 func _terminar_transicion() -> void:
 	if _tiempo_cortina and _tiempo_cortina.is_valid():
-		_tiempo_cortina.custom_step(DURACION_TRANSICION)
+		_tiempo_cortina.custom_step(10.0)
+
+
+func _input(evento: InputEvent) -> void:
+	if evento is InputEventMouseButton:
+		_con_teclado = false
+	elif evento is InputEventKey:
+		_con_teclado = true
 
 
 func _unhandled_key_input(evento: InputEvent) -> void:
@@ -451,6 +555,8 @@ func _unhandled_key_input(evento: InputEvent) -> void:
 			_al_cerrar()
 		elif partida and not _ventana:
 			abrir("pausa")
+	elif tecla in [KEY_TAB, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT] and not get_viewport().gui_get_focus_owner():
+		_enfocar()
 	elif partida and not _fondo.visible:
 		_atajo(tecla)
 

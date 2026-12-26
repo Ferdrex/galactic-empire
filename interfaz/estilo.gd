@@ -5,18 +5,20 @@ extends RefCounted
 const FONDO := Color("07060c")
 const SUPERFICIE := Color("10101a")
 const ELEVADO := Color("171724")
-const TEXTO := Color("efe6d2")
-const APAGADO := Color("a39b8a")
 const DORADO := Color("d4b45a")
 const CIAN := Color("4ecdc4")
 const ROJO := Color("e0675d")
 const VERDE := Color("7dba7a")
 const MORADO := Color("a78fff")
-const BORDE := Color("3a3424")
 const TITULOS := preload("res://assets/fonts/Cinzel.ttf")
 
+## Estos cambian con la opción de contraste alto.
+static var TEXTO := Color("efe6d2")
+static var APAGADO := Color("a39b8a")
+static var BORDE := Color("3a3424")
+
 ## Nombres de color que usan las reglas.
-const POR_NOMBRE := {
+static var POR_NOMBRE := {
 	"gold": DORADO,
 	"cyan": CIAN,
 	"red": ROJO,
@@ -28,6 +30,13 @@ const POR_NOMBRE := {
 }
 
 
+static func contrastar(alto: bool) -> void:
+	TEXTO = Color.WHITE if alto else Color("efe6d2")
+	APAGADO = Color("dcd6c8") if alto else Color("a39b8a")
+	BORDE = Color("a8955a") if alto else Color("3a3424")
+	POR_NOMBRE.grey = APAGADO
+
+
 static func tema() -> Theme:
 	var t := Theme.new()
 	t.default_font_size = 15
@@ -37,14 +46,25 @@ static func tema() -> Theme:
 	t.set_stylebox("focus", "LineEdit", caja(Color.TRANSPARENT, DORADO, 8, 10))
 	t.set_color("font_color", "LineEdit", TEXTO)
 	t.set_color("font_placeholder_color", "LineEdit", Color(APAGADO, 0.7))
+	t.set_icon("unchecked", "CheckBox", _icono_casilla(false))
+	t.set_icon("checked", "CheckBox", _icono_casilla(true))
 	return t
 
 
-static func caja(fondo: Color, borde: Color, radio: int, margen: int) -> StyleBoxFlat:
+static func _icono_casilla(marcada: bool) -> ImageTexture:
+	var imagen := Image.create_empty(20, 20, false, Image.FORMAT_RGBA8)
+	imagen.fill(CIAN if marcada else APAGADO)
+	imagen.fill_rect(Rect2i(2, 2, 16, 16), ELEVADO)
+	if marcada:
+		imagen.fill_rect(Rect2i(5, 5, 10, 10), CIAN)
+	return ImageTexture.create_from_image(imagen)
+
+
+static func caja(fondo: Color, borde: Color, radio: int, margen: int, grosor := 1) -> StyleBoxFlat:
 	var c := StyleBoxFlat.new()
 	c.bg_color = fondo
 	c.border_color = borde
-	c.set_border_width_all(1)
+	c.set_border_width_all(grosor)
 	c.set_corner_radius_all(radio)
 	c.set_content_margin_all(margen)
 	return c
