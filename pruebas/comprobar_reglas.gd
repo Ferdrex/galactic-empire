@@ -9,7 +9,7 @@ const SENDAS := ["conquista", "diplomacia", "ciencia", "economia", "misterio"]
 const PARTIDAS := 6
 const TURNOS := 100
 ## Duración razonable de una partida normal, en turnos.
-const DURACION := [18, 55]
+const DURACION := [12, 28]
 
 var _fallos := 0
 var _carpeta := "user://prueba_guardado_%d" % OS.get_process_id()
@@ -29,6 +29,8 @@ func _init() -> void:
 	_pronostico_exacto()
 	_quiebra()
 	_asedio()
+	_doctrinas()
+	_hitos()
 	print("Reglas correctas" if _fallos == 0 else "%d fallos" % _fallos)
 	quit(mini(_fallos, 1))
 
@@ -205,6 +207,36 @@ func _asedio() -> void:
 		j.merge({"amenazaCapital": 99, "flota": 200 if defendido else 1, "sold": 0}, true)
 		Turno.asedio(j, partida.sistemas, Rng.new(1))
 		_exigir(j.derrota != defendido, "el asedio %s" % ("se rechaza con flota suficiente" if defendido else "derriba un Trono sin defensa"))
+
+
+## Lo que promete el texto de cada doctrina tiene que notarse.
+func _doctrinas() -> void:
+	var ciencia := []
+	for edicto: Variant in [null, "ciencias"]:
+		var partida := Partida.nueva("equilibrado", "DOCTRINA")
+		var j := partida.jugador
+		j.edicto = edicto
+		j.edificios[partida.sistema.planetas[0].id] = ["academia", "laboratorio"]
+		var antes: int = j.ciencia
+		Turno.cobrar_tributo(j, partida.sistemas, Rng.new(1))
+		ciencia.append(j.ciencia - antes)
+	_exigir(ciencia[1] > ciencia[0], "el Edicto de las Ciencias da más ciencia por turno (%d y %d)" % ciencia)
+
+	var partida := _con_vecino()
+	var p: Dictionary = partida.planeta_elegido()
+	p.civ.merge({"felicidad": 50, "militarismo": 40, "rasgos": ["mistica"], "memoria": 0}, true)
+	var sin_cruzada := float(Acciones.estimar("congeniar", p, partida.jugador).label.trim_suffix("%"))
+	partida.jugador.edicto = "cruzada"
+	var con_cruzada := float(Acciones.estimar("congeniar", p, partida.jugador).label.trim_suffix("%"))
+	_exigir(con_cruzada < sin_cruzada, "la Cruzada aleja a los pueblos místicos (%d%% y %d%%)" % [sin_cruzada, con_cruzada])
+
+
+func _hitos() -> void:
+	var j := Jugador.jugar("equilibrado", "conquista", "CRONICA", TURNOS).jugador
+	var hitos: Array = Cronica.crear(j).hitos
+	_exigir(hitos.any(func(h: String) -> bool: return "primera conquista" in h) and "Victoria" in hitos[-1], "la crónica recoge la primera conquista y la victoria")
+	j.erase("hitos")
+	_exigir(not Cronica.crear(j).hitos.is_empty(), "una partida antigua también tiene crónica")
 
 
 ## Partida nueva con un pueblo ya estudiado y elegido en el sistema inicial.

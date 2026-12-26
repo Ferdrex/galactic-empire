@@ -124,8 +124,14 @@ func _veta(nombre: String, veta: Dictionary, tono: Color) -> void:
 
 func _civilizacion(estudiado: bool) -> void:
 	var civ: Dictionary = _p.civ
-	parrafo(civ.nombre, Estilo.DORADO)
-	nota(Lecturas.deseos(civ))
+	var cabecera := Estilo.fila(12)
+	cabecera.add_child(Emblema.new(civ, 56))
+	var textos := Estilo.columna(2)
+	textos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	textos.add_child(Estilo.etiqueta(civ.nombre, Estilo.DORADO))
+	textos.add_child(Estilo.etiqueta(Lecturas.deseos(civ), Estilo.APAGADO, 13))
+	cabecera.add_child(textos)
+	agregar(cabecera)
 	dato("Población", Util.abreviar(civ.poblacion))
 	if not estudiado:
 		nota("Sociedad detectada. Estudia el mundo para leer su gobierno y su memoria.")

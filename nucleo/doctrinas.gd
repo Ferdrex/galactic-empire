@@ -20,6 +20,11 @@ static func lealtad(j: Dictionary) -> float:
 	return Datos.reglas.doctrinas[j.edicto].loyalty if j.edicto else 0.0
 
 
+## La Cruzada persigue a los pueblos místicos que siguen libres.
+static func ofende_a(j: Dictionary, civ: Variant) -> bool:
+	return j.edicto == "cruzada" and Civilizaciones.tiene(civ, "mistica")
+
+
 static func espera_restante(j: Dictionary) -> int:
 	return maxi(0, ESPERA - (j.turno - j.edictoTurno)) if j.edicto else 0
 

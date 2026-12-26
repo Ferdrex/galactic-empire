@@ -8,7 +8,8 @@ extends SceneTree
 
 const PULSACIONES := 1500
 ## Botones que sacarían de la partida o no llevan a ninguna parte.
-const EVITAR := ["Salir", "Ver cinemática", "Volver al menú", "Borrar", "Opciones", "Cómo se juega"]
+const EVITAR := ["Salir", "Ver cinemática", "Volver al menú", "Borrar", "Opciones", "Cómo se juega",
+	"Guardar como imagen", "Copiar como texto"]
 
 ## Cada semilla usa su carpeta para poder lanzar varias pruebas a la vez.
 var _carpeta := "user://prueba_interfaz"
@@ -37,6 +38,7 @@ func _probar() -> void:
 	_exigir(_pulsar("Nueva partida", juego), "una ranura vacía ofrece empezar")
 	_exigir(_pulsar("Despertar el Imperio", juego), "se puede empezar una partida")
 	_exigir(juego.partida != null, "la partida empieza")
+	await _tutorial(juego)
 	await _ganar(juego)
 
 	var turnos := 0
@@ -60,9 +62,10 @@ func _probar() -> void:
 		if boton.texto() == "Avanzar turno":
 			turnos += 1
 		boton.pressed.emit()
-		juego._terminar_transicion()
+		_saltar(juego)
 		if i % 25 == 0:
 			await process_frame
+	_exigir("batalla" in _vistas, "se vio una batalla")
 	for nombre: String in Juego._pantallas:
 		if nombre not in ["opciones", "ayuda", "partidas", "nueva", "final"]:
 			_exigir(nombre in _vistas, "se pasó por la pantalla «%s»" % nombre)
@@ -126,7 +129,7 @@ func _ganar(juego: Juego) -> void:
 					explorar[0].pressed.emit()
 				else:
 					_pulsar("Avanzar turno", juego)
-		juego._terminar_transicion()
+		_saltar(juego)
 		if i % 25 == 0:
 			await process_frame
 	var j := juego.partida.jugador
@@ -138,6 +141,39 @@ func _ganar(juego: Juego) -> void:
 		_exigir(j.victoria, "se gana una partida entera sin ayudas (%s)" % final)
 
 
+## Sigue los pasos en orden y comprueba que el tutorial avanza y se despide.
+func _tutorial(juego: Juego) -> void:
+	_exigir(juego._tutorial.visible, "la primera partida muestra el tutorial")
+	var j := juego.partida.jugador
+	j.rec += 5000
+	juego.elegir_mundo(0)
+	juego.actuar("estudiar")
+	juego.actuar("estudiar")
+	juego.elegir_mundo(1)
+	var tratos := Acciones.disponibles(juego.partida.sistema.planetas[1]).map(func(a: Dictionary) -> String: return a.id)
+	juego.actuar(tratos.filter(func(id: String) -> bool: return id in Tutorial.TRATOS)[0])
+	_saltar(juego)
+	for nombre in ["edificios", "imperio"]:
+		juego.partida.elegir(0)
+		juego.abrir(nombre)
+	juego.avanzar_turno()
+	j.pendingEvent = null
+	juego.explorar()
+	_saltar(juego)
+	_exigir(j.tutorial != null and j.tutorial.paso == Datos.textos.tutorial.size() - 1, "el tutorial avanza al hacer lo que pide")
+	juego._tutorial._terminar()
+	_exigir(not juego._tutorial.visible and not Ajustes.valores.tutorial, "el tutorial termina y no vuelve en la siguiente partida")
+	await process_frame
+
+
+## Termina el fundido y la batalla, si los hay.
+func _saltar(juego: Juego) -> void:
+	juego._terminar_transicion()
+	if juego._batalla:
+		_vistas["batalla"] = true
+		juego._cerrar_batalla()
+
+
 func _peligra(partida: Partida) -> bool:
 	var enemigo: Variant = Turno.sitiador(partida.sistemas)
 	if enemigo == null or partida.jugador.amenazaCapital < 50:
@@ -147,7 +183,7 @@ func _peligra(partida: Partida) -> bool:
 
 func _probar_continuar(juego: Juego) -> void:
 	var antes := juego.partida.jugador.duplicate(true)
-	juego._guardar()
+	juego.guardar()
 	juego.volver_al_menu()
 	_pulsar("Jugar", juego)
 	_exigir(_pulsar("Continuar", juego), "la partida guardada se puede continuar")

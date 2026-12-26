@@ -15,13 +15,13 @@ pausar, F11 pantalla completa.
 ## Estructura
 
 - `juego/`: escena principal; une las reglas, la vista 3D y las pantallas. También sonido y ajustes
-- `interfaz/`: menú, barra y una pantalla por archivo en `interfaz/pantallas/`
-- `mundo3d/`: estrella, mundos, cámara y sombreadores
+- `interfaz/`: menú, barra, tutorial, emblemas y una pantalla por archivo en `interfaz/pantallas/`
+- `mundo3d/`: sistema solar, naves y soldados (`modelos.gd`), batalla, hangar y sombreadores
 - `nucleo/`: reglas del juego, sin escenas. Se empieza por `partida.gd`
 - `datos/`: textos, precios, colores y sucesos que se pueden editar sin tocar el código
 - `assets/`: modelos, audio, tipografía y cinemática
 - `pruebas/`: comprobaciones automáticas
-- `originales/`: imágenes de la primera versión que el juego todavía no usa; Godot no las importa
+- `originales/`: imágenes y un modelo de la primera versión que el juego todavía no usa; Godot no las importa
 
 Las pantallas piden órdenes a `Juego` y muestran el resultado. Solo `nucleo/` cambia el estado de la partida.
 
@@ -37,7 +37,7 @@ godot --headless --path . -s pruebas/comprobar_interfaz.gd
 `comprobar_reglas.gd` juega partidas enteras y comprueba que las cinco victorias son posibles, que duran lo previsto y
 que no vuelven los errores ya corregidos.
 
-`comprobar_interfaz.gd` gana una partida pulsando los botones y después pulsa al azar por todas las pantallas.
+`comprobar_interfaz.gd` sigue el tutorial, gana una partida pulsando los botones y después pulsa al azar por todas las pantallas.
 
 ## Equilibrio
 

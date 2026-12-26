@@ -20,10 +20,6 @@ static func crear(j: Dictionary) -> Dictionary:
 	elif j.derrota:
 		titulo = "Cronica de una Caida"
 		resumen = "El Trono se apago. Sin corona, sin temor, sin mapa."
-	var hitos := []
-	for hito: String in j.logEventos:
-		if hito not in hitos:
-			hitos.append(hito)
 	return {
 		"titulo": titulo,
 		"resumen": resumen,
@@ -37,6 +33,33 @@ static func crear(j: Dictionary) -> Dictionary:
 			["Mundos destruidos", j.destruidos],
 			["Tecnologias", j.techs.size()],
 		],
-		"hitos": hitos.slice(0, 6),
+		"hitos": _hitos(j),
 		"logros": Datos.reglas.logros.keys().filter(func(id: String) -> bool: return id in j.logros),
 	}
+
+
+## La crónica como texto, para copiarla.
+static func como_texto(j: Dictionary) -> String:
+	var cronica := crear(j)
+	var lineas := ["%s — Universo %s" % [cronica.titulo, j.seedLabel], cronica.resumen, ""]
+	for cifra: Array in cronica.cifras:
+		lineas.append("%s: %s" % [cifra[0], Util.abreviar(cifra[1])])
+	lineas.append_array(["", "Momentos del reinado:"])
+	lineas.append_array(cronica.hitos.map(func(hito: String) -> String: return "- " + hito))
+	if cronica.logros:
+		lineas.append_array(["", "Logros:"])
+		lineas.append_array(cronica.logros.map(func(id: String) -> String:
+			return "- %s: %s" % [Datos.reglas.logros[id].nombre, Datos.reglas.logros[id].desc]))
+	return "\n".join(lineas)
+
+
+## Los momentos memorables, del primero al último. Las partidas anteriores a la
+## crónica no los guardaban: para ellas se usan los últimos sucesos.
+static func _hitos(j: Dictionary) -> Array:
+	if j.get("hitos"):
+		return j.hitos.map(func(h: Dictionary) -> String: return "Turno %d. %s" % [h.turno, h.texto])
+	var ultimos := []
+	for suceso: String in j.logEventos:
+		if suceso not in ultimos and ultimos.size() < 6:
+			ultimos.push_front(suceso)
+	return ultimos

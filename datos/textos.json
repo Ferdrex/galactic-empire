@@ -137,24 +137,44 @@
 	},
 	"tutorial": [
 		{
-			"title": "El sistema",
-			"body": "Cada esfera es un mundo. Arrastra para orbitar, rueda o pellizca para acercarte. Abajo, la lista de planetas: toca uno para inspeccionarlo. Los nombres cambian cuando lo estudias."
+			"espera": "ficha",
+			"titulo": "Tu primer mundo",
+			"texto": "Cada esfera es un mundo. Arrastra para girar la vista y usa la rueda para acercarte. Haz clic en un mundo, o en su nombre abajo, para ver su ficha."
 		},
 		{
-			"title": "Explorar no es poseer",
-			"body": "Explorar detecta un sistema en el mapa — no lo revela del todo. Viaja hasta el, estudia sus mundos, y recien entonces sabras quien vive alli y que esconde."
+			"espera": "estudiar",
+			"titulo": "Conocer antes de actuar",
+			"texto": "De muchos mundos solo ves un nombre de catálogo. En la ficha, elige «Estudiar el mundo», o «Estudiar el Trono» en tu capital. Estudiar, viajar, explorar y negociar gastan acciones: las ves arriba a la derecha."
 		},
 		{
-			"title": "Acciones",
-			"body": "Cada turno tienes pips dorados. Diplomacia, invasion, explorar, viajar y estudiar gastan uno. Construir, investigar y reclutar no gastan acciones, solo recursos."
+			"espera": "mundo",
+			"titulo": "Amplía el Imperio",
+			"texto": "Según lo que hayas descubierto, puedes fundar una colonia, aliarte, comerciar o invadir. Los porcentajes que ves son los reales. Prueba una de esas acciones en cualquier mundo."
 		},
 		{
-			"title": "Sociedades, no fichas",
-			"body": "Cada civilizacion recuerda lo que haces. Invadir, ayudar, comerciar o destruir cambia su memoria. Un Mundo Sagrado no se olvida. Un comerciante paga; un militarista respeta la fuerza."
+			"espera": "edificios",
+			"titulo": "Haz crecer la capital",
+			"texto": "Haz clic en tu capital y abre «Edificios». Una mina da recursos cada turno. Construir no gasta acciones."
 		},
 		{
-			"title": "Victoria",
-			"body": "Cinco sendas: conquista (mundos tomados por la fuerza), diplomacia (aliados e influencia, sin holocaustos), ciencia, economia (mercados y tesoro) o el misterio del Velo. Avanza el turno para cobrar tributo."
+			"espera": "imperio",
+			"titulo": "Elige un camino",
+			"texto": "Abre «Imperio» en la barra de abajo. Hay cinco formas de ganar y ahí ves cuánto te falta para cada una. También puedes elegir una doctrina: la primera es gratis."
+		},
+		{
+			"espera": "turno",
+			"titulo": "Avanza el turno",
+			"texto": "Cuando no te queden acciones, pulsa «Avanzar turno». Cobras tributo, pagas a la flota y la galaxia responde."
+		},
+		{
+			"espera": "explorar",
+			"titulo": "Busca otros sistemas",
+			"texto": "Pulsa «Explorar» para descubrir un sistema nuevo. Cuesta recursos y una acción. Para volver a uno conocido, usa el mapa."
+		},
+		{
+			"espera": "",
+			"titulo": "Vigila el Trono",
+			"texto": "Los pueblos belicosos pueden asediar tu capital. En «Imperio» comparas su fuerza con tu defensa, y en el «Astillero» compras naves. Si cae el Trono, se acaba la partida."
 		}
 	]
 }

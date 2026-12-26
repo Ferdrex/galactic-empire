@@ -9,6 +9,8 @@ func _construir() -> void:
 	_volumen("Efectos", "efectos")
 	_casilla("Silenciar todo", "silencio")
 	_casilla("Pantalla completa (F11)", "pantalla_completa")
+	_casilla("Mostrar las batallas en 3D", "batallas")
+	_casilla("Tutorial en las partidas nuevas", "tutorial")
 	boton("Listo", cerrada.emit)
 
 

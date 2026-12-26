@@ -24,6 +24,15 @@ const REQUISITOS := {
 	"rec": "Recursos",
 	"artefactos": "Artefactos",
 }
+const EFECTOS_DOCTRINA := {
+	"tribute": "tributo",
+	"attack": "fuerza de ataque",
+	"explore": "costo de explorar",
+	"tech": "costo de tecnologías",
+	"science": "ciencia por turno",
+	"ia": "ataques rivales y cismas",
+	"pirates": "piratería",
+}
 const CAMINOS := {
 	"conquista": ["Conquista", Estilo.ROJO],
 	"diplomacia": ["Diplomacia", Estilo.VERDE],
@@ -94,7 +103,8 @@ func _doctrinas() -> void:
 	if _j.edicto:
 		var vigente: Dictionary = Datos.reglas.doctrinas[_j.edicto]
 		parrafo(vigente.nombre, Estilo.DORADO)
-		nota(vigente.efecto)
+		nota(vigente.blurb)
+		_efectos(_j.edicto)
 		var espera := Doctrinas.espera_restante(_j)
 		if espera:
 			nota("Cambio posible en %d turno%s." % [espera, "" if espera == 1 else "s"])
@@ -104,8 +114,22 @@ func _doctrinas() -> void:
 		if id == _j.edicto:
 			continue
 		var doctrina: Dictionary = Datos.reglas.doctrinas[id]
-		boton("%s · %s" % [doctrina.nombre, Doctrinas.costo(_j)], juego.ordenar.bind(juego.partida.promulgar.bind(id)), Estilo.CIAN, doctrina.efecto) \
+		boton("%s · %s" % [doctrina.nombre, Doctrinas.costo(_j)], juego.ordenar.bind(juego.partida.promulgar.bind(id)), Estilo.CIAN) \
 				.bloquear(Doctrinas.impedimento(_j, id) != "")
+		_efectos(id)
+
+
+## Las cifras exactas de una doctrina, tal como las usan las reglas.
+func _efectos(id: String) -> void:
+	var doctrina: Dictionary = Datos.reglas.doctrinas[id]
+	var partes := []
+	for clave: String in EFECTOS_DOCTRINA:
+		if doctrina[clave] != 1:
+			partes.append("%s %s%%" % [EFECTOS_DOCTRINA[clave], Util.con_signo(roundi((doctrina[clave] - 1.0) * 100))])
+	partes.append("lealtad %s%s por turno" % ["+" if doctrina.loyalty > 0 else "", Util.texto(doctrina.loyalty)])
+	if id == "cruzada":
+		partes.append("los pueblos místicos libres se vuelven más hostiles")
+	nota(Util.mayuscula(", ".join(partes)) + ".")
 
 
 func _dominios() -> void:
@@ -125,4 +149,11 @@ func _memoria() -> void:
 	pueblos.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return absi(a.civ.memoria) > absi(b.civ.memoria))
 	tarjeta("Memoria galáctica", func() -> void:
 		for p: Dictionary in pueblos.slice(0, 8):
-			dato(p.civ.nombre, "%s (%s)" % [p.civ.actitud, Util.con_signo(p.civ.memoria)], Estilo.ROJO if p.civ.memoria < 0 else Estilo.VERDE))
+			var fila := Estilo.fila(10)
+			fila.add_child(Emblema.new(p.civ, 30))
+			var nombre := Estilo.etiqueta(p.civ.nombre, Estilo.TEXTO, 14)
+			nombre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			fila.add_child(nombre)
+			var tono := Estilo.ROJO if p.civ.memoria < 0 or p.civ.actitud == "hostil" else Estilo.VERDE
+			fila.add_child(Estilo.etiqueta("%s (%s)" % [p.civ.actitud, Util.con_signo(p.civ.memoria)], tono, 14, false))
+			agregar(fila))

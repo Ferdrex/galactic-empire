@@ -4,7 +4,8 @@ extends Control
 
 signal sistema_elegido(id: String)
 
-const MARGEN := 18.0
+const MARGEN := 34.0
+const COLOR_ESPECIAL := Color("ffe08a")
 
 var _partida: Partida
 var _senalado := -1
@@ -12,13 +13,18 @@ var _senalado := -1
 
 func _init(partida: Partida) -> void:
 	_partida = partida
-	custom_minimum_size.y = 230
+	custom_minimum_size.y = 330
 	mouse_exited.connect(_senalar.bind(-1))
 
 
 func _draw() -> void:
 	draw_style_box(Estilo.caja(Estilo.FONDO, Estilo.BORDE, 10, 0), Rect2(Vector2.ZERO, size))
 	var sistemas := _partida.sistemas
+	for i in range(1, 10):
+		var x := size.x * i / 10.0
+		draw_line(Vector2(x, 1), Vector2(x, size.y - 1), Color(Estilo.BORDE, 0.35))
+		var y := size.y * i / 10.0
+		draw_line(Vector2(1, y), Vector2(size.x - 1, y), Color(Estilo.BORDE, 0.35))
 	for i in range(1, sistemas.size()):
 		draw_line(_punto(sistemas[i - 1]), _punto(sistemas[i]), Estilo.BORDE, 1.0, true)
 	for i in sistemas.size():
@@ -30,9 +36,32 @@ func _draw() -> void:
 		draw_circle(lugar, 5.0, color, true, -1.0, true)
 		if s.id == _partida.sistema.id:
 			draw_circle(lugar, 11.0, Estilo.DORADO, false, 1.5, true)
-	if _senalado >= 0:
-		var nombre := Lecturas.nombre_sistema(sistemas[_senalado])
-		draw_string(Estilo.TITULOS, Vector2(12, size.y - 12), nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Estilo.DORADO)
+		if s.planetas.any(func(p: Dictionary) -> bool: return p.superTipo and Planetas.conoce(p, "explorado")):
+			draw_circle(lugar + Vector2(9, -9), 3.0, COLOR_ESPECIAL, true, -1.0, true)
+	_escribir_nombres()
+
+
+## El sistema señalado y el actual van primero; los demás, si caben sin pisarse.
+func _escribir_nombres() -> void:
+	var sistemas := _partida.sistemas
+	var orden := range(sistemas.size())
+	orden.sort_custom(func(a: int, b: int) -> bool: return _prioridad(a) > _prioridad(b))
+	var ocupados: Array[Rect2] = []
+	for i: int in orden:
+		var nombre := Lecturas.nombre_sistema(sistemas[i])
+		var tamano := Estilo.TITULOS.get_string_size(nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+		var esquina := _punto(sistemas[i]) + Vector2(-tamano.x / 2.0, 14)
+		esquina.x = clampf(esquina.x, 6, size.x - tamano.x - 6)
+		var sitio := Rect2(esquina, tamano)
+		if ocupados.any(sitio.intersects):
+			continue
+		ocupados.append(sitio)
+		var color := Estilo.DORADO if _prioridad(i) else Estilo.APAGADO
+		draw_string(Estilo.TITULOS, esquina + Vector2(0, tamano.y * 0.75), nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)
+
+
+func _prioridad(i: int) -> int:
+	return 2 if i == _senalado else 1 if _partida.sistemas[i].id == _partida.sistema.id else 0
 
 
 func _gui_input(evento: InputEvent) -> void:

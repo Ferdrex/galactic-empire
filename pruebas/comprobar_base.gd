@@ -8,7 +8,7 @@ var _fallos := 0
 
 
 func _initialize() -> void:
-	_modelos("res://assets/models/ships", 13, ["Idle", "Thrust"])
+	_modelos("res://assets/models/ships", 12, ["Idle", "Thrust"])
 	_modelos("res://assets/models/troops", 6, ["Idle"])
 	var pistas := _listar("res://assets/audio", ["mp3", "ogg"])
 	_exigir(pistas.size() == 8, "8 pistas de audio (hay %d)" % pistas.size())
