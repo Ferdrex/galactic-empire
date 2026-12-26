@@ -1,0 +1,45 @@
+# Galactic Empire
+
+Juego de estrategia por turnos para computadora, hecho con Godot 4.8. Diriges un imperio desde el Trono de Nebulae:
+exploras sistemas, tratas con otros pueblos y buscas una de las cinco victorias.
+
+## Jugar
+
+1. Instala [Godot 4.8 estable](https://godotengine.org/download/archive/4.8-stable/).
+2. En Godot, elige **Importar** y selecciona `project.godot`.
+3. Pulsa F5.
+
+Atajos: E explorar, T avanzar turno, M mapa, B astillero, C ciencia, I imperio, 1 a 9 elegir mundo, Esc cerrar o
+pausar, F11 pantalla completa.
+
+## Estructura
+
+- `juego/`: escena principal; une las reglas, la vista 3D y las pantallas. También sonido y ajustes
+- `interfaz/`: menú, barra y una pantalla por archivo en `interfaz/pantallas/`
+- `mundo3d/`: estrella, mundos, cámara y sombreadores
+- `nucleo/`: reglas del juego, sin escenas. Se empieza por `partida.gd`
+- `datos/`: textos, precios, colores y sucesos que se pueden editar sin tocar el código
+- `assets/`: modelos, audio, tipografía y cinemática
+- `pruebas/`: comprobaciones automáticas
+- `originales/`: imágenes de la primera versión que el juego todavía no usa; Godot no las importa
+
+Las pantallas piden órdenes a `Juego` y muestran el resultado. Solo `nucleo/` cambia el estado de la partida.
+
+## Pruebas
+
+```
+godot --headless --path . --import
+godot --headless --path . -s pruebas/comprobar_base.gd
+godot --headless --path . -s pruebas/comprobar_reglas.gd
+godot --headless --path . -s pruebas/comprobar_interfaz.gd
+```
+
+`comprobar_reglas.gd` repite partidas grabadas en la versión web original y exige el mismo estado tras cada decisión.
+Fallará si se cambia una regla a propósito; entonces hay que sustituir la grabación por pruebas propias de Godot.
+
+`comprobar_interfaz.gd` gana una partida pulsando los botones y después pulsa al azar por todas las pantallas.
+
+## Versión web original
+
+El juego empezó como una página web. Su código ya no está aquí, pero sigue en el historial:
+`git checkout 0f7eee6` lo recupera entero.

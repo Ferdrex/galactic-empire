@@ -1,8 +1,4 @@
-node_modules
-.vercel
-.tanstack
-dist
-.output
+.godot/
+/export/
 .DS_Store
 *.log
-.mcp.json
