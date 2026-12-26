@@ -38,6 +38,12 @@ static func impedimento(j: Dictionary, id: String) -> String:
 	return ""
 
 
+static func costo(j: Dictionary) -> String:
+	if not j.edicto:
+		return "sin costo"
+	return "%d influencia" % COSTO_INFLUENCIA if j.influencia >= COSTO_INFLUENCIA else "%d rec" % COSTO_RECURSOS
+
+
 static func promulgar(j: Dictionary, id: String) -> void:
 	if j.edicto:
 		if j.influencia >= COSTO_INFLUENCIA:

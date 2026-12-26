@@ -1,7 +1,6 @@
 extends SceneTree
 ## Uso: godot --headless --path godot -s res://pruebas/comprobar_base.gd
 
-const Visor := preload("res://visor/visor.gd")
 ## Resumen de 100.000 valores por semilla, calculado con src/game/rng.ts.
 const REFERENCIA_RNG := {1: 2884541485, 12345: 4283084031, 4294967295: 160715765}
 
@@ -11,12 +10,12 @@ var _fallos := 0
 func _initialize() -> void:
 	_modelos("res://assets/models/ships", 13, ["Idle", "Thrust"])
 	_modelos("res://assets/models/troops", 6, ["Idle"])
-	var pistas := Visor.listar("res://assets/audio", ["mp3", "ogg"])
+	var pistas := _listar("res://assets/audio", ["mp3", "ogg"])
 	_exigir(pistas.size() == 8, "8 pistas de audio (hay %d)" % pistas.size())
 	for ruta in pistas:
 		var pista := load(ruta) as AudioStream
 		_exigir(pista != null and pista.get_length() > 1.0, "audio %s" % ruta.get_file())
-	_exigir(load(Visor.VIDEO) is VideoStream, "cinemática")
+	_exigir(load(Juego.CINEMATICA) is VideoStream, "cinemática")
 	_exigir(load("res://assets/fonts/Cinzel.ttf") is Font, "tipografía")
 	for semilla: int in REFERENCIA_RNG:
 		var rng := Rng.new(semilla)
@@ -28,8 +27,16 @@ func _initialize() -> void:
 	quit(mini(_fallos, 1))
 
 
+func _listar(carpeta: String, extensiones: Array[String]) -> Array[String]:
+	var rutas: Array[String] = []
+	for archivo in ResourceLoader.list_directory(carpeta):
+		if archivo.get_extension() in extensiones:
+			rutas.append(carpeta.path_join(archivo))
+	return rutas
+
+
 func _modelos(carpeta: String, cantidad: int, animaciones: Array[String]) -> void:
-	var rutas := Visor.listar(carpeta, ["glb"])
+	var rutas := _listar(carpeta, ["glb"])
 	_exigir(rutas.size() == cantidad, "%d modelos en %s (hay %d)" % [cantidad, carpeta, rutas.size()])
 	for ruta in rutas:
 		var escena := load(ruta) as PackedScene
