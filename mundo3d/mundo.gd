@@ -8,6 +8,8 @@ const SOMBREADOR_ATMOSFERA := preload("res://mundo3d/atmosfera.gdshader")
 const FUENTE := preload("res://assets/fonts/Cinzel.ttf")
 const DORADO := Color("d4b45a")
 const CON_FLOTA := ["anexado", "invadido"]
+## Técnica a partir de la cual un pueblo tiene naves en órbita.
+const TECNICA_ESPACIAL := 4
 
 var datos: Dictionary
 var radio := 1.0
@@ -83,7 +85,9 @@ func preparar(p: Dictionary) -> void:
 	for i in mini(p.lunas, 3):
 		_crear_luna(i)
 	if p.esCapital or p.estado in CON_FLOTA:
-		_crear_flota(DORADO if p.esCapital else Color("4ecdc4"))
+		_crear_flota("imperial", 3 if p.esCapital else 2)
+	elif explorado and p.civ and p.civ.tech >= TECNICA_ESPACIAL:
+		_crear_flota(Modelos.faccion(p.civ), 2)
 
 
 ## Coloca el mundo en su órbita. El tiempo es el de la escena, en segundos.
@@ -148,16 +152,14 @@ func _crear_luna(i: int) -> void:
 	_lunas.add_child(eje)
 
 
-func _crear_flota(color: Color) -> void:
-	var forma := PrismMesh.new()
-	forma.size = Vector3(0.16, 0.42, 0.06)
-	forma.material = _plano(color, 1.0)
-	for i in 3:
-		var nave := MeshInstance3D.new()
-		nave.mesh = forma
-		var angulo := TAU * i / 3.0
-		nave.position = Vector3(cos(angulo), 0.08, sin(angulo)) * radio * 1.4
-		nave.rotation = Vector3(PI / 2.0, -angulo, 0.0)
+func _crear_flota(faccion: String, cantidad: int) -> void:
+	var tipo := Rng.hash_texto(datos.id)
+	for i in cantidad:
+		var nave := Modelos.nave(tipo % 7 + i, faccion, datos.id)
+		var angulo := TAU * i / cantidad
+		nave.scale = Vector3.ONE * (0.62 if i == 0 else 0.46)
+		nave.position = Vector3(cos(angulo), 0.08 + i * 0.12, sin(angulo)) * radio * 1.5
+		nave.rotation.y = PI - angulo
 		_flota.add_child(nave)
 
 

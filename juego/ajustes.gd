@@ -8,6 +8,8 @@ static var valores := {
 	"efectos": 0.7,
 	"silencio": false,
 	"pantalla_completa": false,
+	"batallas": true,
+	"tutorial": true,
 }
 
 

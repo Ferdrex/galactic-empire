@@ -17,6 +17,7 @@ static func cobrar_tributo(j: Dictionary, sistemas: Array, rng: Rng) -> Dictiona
 	var factor: float = e.tributo * Datos.reglas.dificultades[j.dificultad].tributo * (1.5 if economia else 1.0) * Doctrinas.factor(j, "tribute")
 	var biologicos := Imperio.nivel_recurso(sistemas, "biologicos")
 	var ingresos := 0
+	var ciencia_previa: int = j.ciencia
 	for s: Dictionary in sistemas:
 		var fabrica := _posee_super(s, "fabrica")
 		var nexo := _posee_super(s, "nexo")
@@ -43,6 +44,7 @@ static func cobrar_tributo(j: Dictionary, sistemas: Array, rng: Rng) -> Dictiona
 			if p.superTipo == "fabrica" and "astillero" not in edificios and rng.suerte(0.35):
 				j.flota += 1
 				notas.append("%s: la forja escupe una quilla extra" % p.nombre)
+	j.ciencia += roundi((j.ciencia - ciencia_previa) * (Doctrinas.factor(j, "science") - 1.0))
 	if biologicos >= 4:
 		j.influencia += 1
 	if j.rutas > 0:
@@ -324,6 +326,8 @@ static func _atacar(j: Dictionary, s: Dictionary, enemigo: Dictionary, rng: Rng)
 	ataque *= {"fortaleza": 1.4, "fabrica": 1.2}.get(enemigo.superTipo, 1.0)
 	if j.guerraSanta and "mistica" in enemigo.civ.rasgos:
 		ataque *= 1.35
+	if Doctrinas.ofende_a(j, enemigo.civ):
+		ataque *= 1.2
 	var edificios := Imperio.edificios(j, objetivo)
 	if ataque <= fuerza_defensa(j, edificios) * 0.7:
 		return _aviso(j, "ataque_repelido", "%s ataco %s — repelido por tu flota." % [enemigo.nombre, objetivo.nombre])

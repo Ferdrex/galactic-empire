@@ -10,6 +10,7 @@ func _construir() -> void:
 	var plano := PlanoGalactico.new(partida)
 	plano.sistema_elegido.connect(juego.viajar)
 	agregar(plano)
+	nota("Dorado: tienes mundos allí. Con anillo: donde estás. Con punto: hay un mundo especial. Haz clic en un sistema para viajar.")
 	var gratis: bool = "propulsion" in j.techs
 	nota("Con la propulsión cuántica, viajar no gasta acciones." if gratis else "Viajar gasta 1 acción. Te quedan %d." % j.acciones)
 	var costo := Imperio.costo_explorar(j, partida.sistemas)
@@ -24,6 +25,16 @@ func _sistema(s: Dictionary) -> void:
 	var partida := juego.partida
 	var propios: int = s.planetas.filter(Imperio.es_propio).size()
 	dato(s.tipo, "%d mundos, %d tuyos" % [s.planetas.size(), propios])
+	var pendientes: int = s.planetas.filter(func(p: Dictionary) -> bool: return not Planetas.conoce(p, "explorado")).size()
+	var pueblos: int = s.planetas.filter(func(p: Dictionary) -> bool:
+		return p.civ and Planetas.conoce(p, "explorado") and not Imperio.es_propio(p)).size()
+	var notas := []
+	if pendientes:
+		notas.append(Util.contar(pendientes, "mundo sin estudiar", "mundos sin estudiar"))
+	if pueblos:
+		notas.append(Util.contar(pueblos, "pueblo libre", "pueblos libres"))
+	if notas:
+		nota(" · ".join(notas))
 	if s.anomalia:
 		nota("Anomalía detectada.", Estilo.CIAN)
 	if s.abandonado:

@@ -286,6 +286,7 @@
 			"attack": 0.92,
 			"explore": 1,
 			"tech": 1,
+			"science": 1,
 			"ia": 0.72,
 			"pirates": 0.7
 		},
@@ -298,30 +299,33 @@
 			"attack": 1,
 			"explore": 1,
 			"tech": 1,
+			"science": 1,
 			"ia": 1.12,
 			"pirates": 1
 		},
 		"ciencias": {
 			"nombre": "Edicto de las Ciencias",
 			"blurb": "Primero comprender. Las academias mandan; las tropas esperan.",
-			"efecto": "Tecnologia mas barata, ciencia extra, combate -.",
+			"efecto": "Tecnologia mas barata, +25% de ciencia por turno, combate -.",
 			"tribute": 0.94,
 			"loyalty": 0.4,
 			"attack": 0.88,
 			"explore": 0.92,
 			"tech": 0.88,
+			"science": 1.25,
 			"ia": 0.9,
 			"pirates": 0.9
 		},
 		"cruzada": {
 			"nombre": "Cruzada Estelar",
 			"blurb": "Toda orbita es un altar. Los misticos no perdonan.",
-			"efecto": "Invasiones mas fuertes, misticos hostiles, cisma mas probable.",
+			"efecto": "Invasiones mas fuertes, misticos mas hostiles, cisma mas probable.",
 			"tribute": 1.06,
 			"loyalty": -1.1,
 			"attack": 1.22,
 			"explore": 1,
 			"tech": 1,
+			"science": 1,
 			"ia": 1.22,
 			"pirates": 0.85
 		},
@@ -334,6 +338,7 @@
 			"attack": 1,
 			"explore": 0.78,
 			"tech": 1,
+			"science": 1,
 			"ia": 1.05,
 			"pirates": 1.7
 		}
@@ -450,28 +455,28 @@
 	},
 	"victorias": {
 		"conquista": {
-			"conquistados": 10,
-			"mundos": 22
+			"conquistados": 7,
+			"mundos": 14
 		},
 		"diplomacia": {
-			"socios": 13,
-			"influencia": 220,
-			"sistemas": 7
+			"socios": 9,
+			"influencia": 150,
+			"sistemas": 5
 		},
 		"ciencia": {
-			"tecnologias": 7,
+			"tecnologias": 6,
 			"academias": 3,
-			"ciencia": 900,
-			"mundos": 10
+			"ciencia": 350,
+			"mundos": 8
 		},
 		"economia": {
-			"mercados": 10,
-			"edificios": 45,
-			"rec": 100000,
-			"mundos": 10
+			"mercados": 7,
+			"edificios": 28,
+			"rec": 50000,
+			"mundos": 8
 		},
 		"misterio": {
-			"artefactos": 5
+			"artefactos": 4
 		}
 	},
 	"equilibrio": {
@@ -486,7 +491,7 @@
 		"mina_rica": 320,
 		"mercado": 160,
 		"ruta": 80,
-		"turnos_para_doblar_asedio": 60
+		"turnos_para_doblar_asedio": 35
 	},
 	"ofertas_naves": [
 		[1, 200],

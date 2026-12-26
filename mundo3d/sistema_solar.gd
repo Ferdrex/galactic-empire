@@ -17,6 +17,7 @@ const TOLERANCIA_CLIC := 6.0
 ## Hacia dónde se aparta el sistema para dejar sitio a un panel.
 const IZQUIERDA := 0.26
 const DERECHA := -0.34
+const HUECO_TUTORIAL := 0.16
 
 var lado := 0.0
 var con_nombres := true

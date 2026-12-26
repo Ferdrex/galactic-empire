@@ -19,6 +19,7 @@ static var _pantallas := {
 	"resultado": PantallaResultado,
 	"hallazgo": PantallaHallazgo,
 	"final": PantallaFinal,
+	"cronica": PantallaCronica,
 	"pausa": PantallaPausa,
 	"opciones": PantallaOpciones,
 	"ayuda": PantallaAyuda,
@@ -40,6 +41,8 @@ var _fondo := ColorRect.new()
 var _centro := CenterContainer.new()
 var _barra := Barra.new(self)
 var _menu: Menu
+var _tutorial := Tutorial.new(self)
+var _batalla: VistaBatalla
 var _aviso := Estilo.etiqueta("", Estilo.TEXTO, 16, false)
 var _tiempo_aviso: Tween
 var _cortina := ColorRect.new()
@@ -67,6 +70,8 @@ func _crear_interfaz() -> void:
 	_interfaz.add_child(_barra)
 	_menu = Menu.new(self)
 	_interfaz.add_child(_menu)
+
+	_interfaz.add_child(_tutorial)
 
 	_fondo.color = Color(Estilo.FONDO, 0.6)
 	_fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -121,6 +126,7 @@ func volver_al_menu() -> void:
 	partida = null
 	_cerrar_ventana()
 	_barra.hide()
+	_tutorial.hide()
 	_menu.show()
 	_vista.mostrar(Generador.sistema_inicial(Rng.new(randi())), -1)
 	_vista.con_nombres = false
@@ -135,7 +141,9 @@ func preparar_partida(nueva_ranura: int) -> void:
 
 func empezar(dificultad: String, codigo: String) -> void:
 	partida = Partida.nueva(dificultad, codigo)
-	_guardar()
+	if Ajustes.valores.tutorial:
+		_tutorial.empezar()
+	guardar()
 	_entrar()
 
 
@@ -155,7 +163,7 @@ func borrar(otra_ranura: int) -> void:
 
 
 func guardar_a_mano() -> void:
-	if _guardar():
+	if guardar():
 		avisar("Partida guardada")
 
 
@@ -173,6 +181,12 @@ func _cerrar_cinematica() -> void:
 	_video.stop()
 	_video.hide()
 	_sonido.pausar_musica(false)
+
+
+func repetir_tutorial() -> void:
+	_tutorial.empezar()
+	guardar()
+	_mostrar_pendiente()
 
 
 func _entrar() -> void:
@@ -200,18 +214,26 @@ func ordenar(orden: Callable) -> bool:
 
 
 func actuar(accion: String) -> void:
+	var p: Dictionary = partida.planeta_elegido()
+	# La batalla puede cambiar al pueblo: se muestra al que defendía.
+	var defensores: Variant = p.civ.duplicate(true) if p.civ else null
 	if not _cumplir(partida.actuar.bind(accion)):
 		return
+	_tutorial.hecho(accion)
 	if accion == "destruir" and partida.ultimo_resultado.exito:
 		_transicion("Impacto confirmado", "destruccion", abrir.bind("resultado"))
 	elif accion == "invadir":
-		_transicion("La flota entra en combate", "combate", abrir.bind("resultado"))
+		var despues := abrir.bind("resultado")
+		if defensores and Ajustes.valores.batallas:
+			despues = _mostrar_batalla.bind(p, defensores)
+		_transicion("La flota entra en combate", "combate", despues)
 	else:
 		abrir("resultado")
 
 
 func explorar() -> void:
 	if _cumplir(partida.explorar):
+		_tutorial.hecho("explorar")
 		_transicion("Salto hiperlumínico", "viaje", _mostrar_pendiente)
 
 
@@ -222,6 +244,7 @@ func viajar(id: String) -> void:
 
 func avanzar_turno() -> void:
 	if _cumplir(partida.siguiente_turno):
+		_tutorial.hecho("turno")
 		abrir("informe")
 
 
@@ -232,20 +255,24 @@ func resolver(opcion: String) -> void:
 
 func seguir_gobernando() -> void:
 	partida.seguir_gobernando()
-	_guardar()
+	guardar()
 	_mostrar_pendiente()
 
 
 func _cumplir(orden: Callable) -> bool:
+	var logros: int = partida.jugador.logros.size()
 	var motivo: String = orden.call()
 	if motivo:
 		avisar(motivo)
 		return false
-	_guardar()
+	var nuevos: Array = partida.jugador.logros.slice(logros)
+	if nuevos:
+		avisar("Logro: " + ", ".join(nuevos.map(func(id: String) -> String: return Datos.reglas.logros[id].nombre)))
+	guardar()
 	return true
 
 
-func _guardar() -> bool:
+func guardar() -> bool:
 	var error := Guardado.guardar(partida, ranura, carpeta)
 	if error:
 		avisar("No se pudo guardar la partida (%s)" % error_string(error))
@@ -257,6 +284,7 @@ func _guardar() -> bool:
 func abrir(nombre: String) -> void:
 	var lugar := _ventana.desplazamiento() if _ventana and nombre == pantalla else 0
 	_poner(_pantallas[nombre].new(self), nombre)
+	_tutorial.hecho(nombre)
 	if lugar:
 		# El contenido tiene que ocupar su sitio antes de poder desplazarse.
 		await get_tree().process_frame
@@ -311,9 +339,13 @@ func _actualizar_vista() -> void:
 	if not partida:
 		return
 	_barra.actualizar()
+	_tutorial.actualizar()
 	_vista.mostrar(partida.sistema, partida.seleccion)
 	_vista.con_nombres = true
 	_vista.lado = SistemaSolar.IZQUIERDA if _ventana and _ventana.lateral else 0.0
+	if _tutorial.visible:
+		# El tutorial ocupa la izquierda.
+		_vista.lado -= SistemaSolar.HUECO_TUTORIAL
 	var j := partida.jugador
 	if j.derrota:
 		_sonido.musica("derrota")
@@ -321,6 +353,24 @@ func _actualizar_vista() -> void:
 		_sonido.musica("victoria")
 	else:
 		_sonido.musica("asedio-capital" if j.amenazaCapital >= AMENAZA_CON_MUSICA else "espacio-ambiente")
+
+
+func _mostrar_batalla(p: Dictionary, defensores: Dictionary) -> void:
+	_cerrar_ventana()
+	_batalla = VistaBatalla.new(partida, p, defensores)
+	_batalla.terminada.connect(_cerrar_batalla)
+	_interfaz.add_child(_batalla)
+	_interfaz.move_child(_batalla, _cortina.get_index())
+	_vista.hide()
+
+
+func _cerrar_batalla() -> void:
+	if not _batalla:
+		return
+	_batalla.queue_free()
+	_batalla = null
+	_vista.show()
+	abrir("resultado")
 
 
 ## Lo que el jugador debe ver antes de seguir: final, suceso, hallazgo o el sistema.
@@ -346,11 +396,13 @@ func _al_cerrar() -> void:
 			_mostrar_pendiente()
 		"hallazgo":
 			partida.cerrar_hallazgo()
-			_guardar()
+			guardar()
 			_mostrar_pendiente()
 		"nueva", "confirmacion" when partida == null:
 			abrir("partidas")
-		"opciones", "ayuda" when partida != null:
+		"cronica" when partida.jugador.victoria or partida.jugador.derrota:
+			abrir("final")
+		"opciones", "ayuda", "cronica" when partida != null:
 			abrir("pausa")
 		_ when partida != null:
 			_mostrar_pendiente()
@@ -392,6 +444,8 @@ func _unhandled_key_input(evento: InputEvent) -> void:
 		_cerrar_cinematica()
 	elif _cortina.visible:
 		_terminar_transicion()
+	elif _batalla:
+		_cerrar_batalla()
 	elif tecla == KEY_ESCAPE:
 		if _ventana and _ventana.cerrable:
 			_al_cerrar()

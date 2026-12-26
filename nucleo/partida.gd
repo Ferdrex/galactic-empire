@@ -4,6 +4,7 @@ extends RefCounted
 ## cumplió, o el motivo por el que no.
 
 const LIMITE_REGISTRO := 40
+const AVISOS_MEMORABLES := ["ataque_exitoso", "rebelion", "expansion_super", "crisis"]
 const SIN_ACCIONES := "Sin acciones este turno"
 const SUCESO_PENDIENTE := "Hay una decision pendiente"
 const SIN_RECURSOS := "Recursos insuficientes"
@@ -63,7 +64,7 @@ func explorar() -> String:
 	jugador.rngSalt += 1
 	jugador.discovery = Eventos.hallazgo(nuevo)
 	_registrar("Exploracion: %s%s." % [nuevo.nombre, " (silencio)" if nuevo.abandonado else ""])
-	Imperio.revisar_logros(jugador, sistemas)
+	_revisar_logros()
 	sistema = nuevo
 	seleccion = -1
 	return ""
@@ -112,13 +113,14 @@ func actuar(accion: String) -> String:
 			p.vida = true
 	if accion == "invadir" and r.exito:
 		jugador.conquistados += 1
+		if jugador.conquistados == 1:
+			_anotar_hito("La primera conquista: %s cae ante la flota imperial." % p.nombre)
+	elif accion == "destruir" and r.exito:
+		_anotar_hito("El Imperio destruye %s." % p.nombre)
 	Acciones.aplicar_consecuencias(jugador, sistemas, p, accion, r)
 	if accion == "estudiar" and r.exito:
 		_anunciar_estudio(p)
-	var logros := Imperio.revisar_logros(jugador, sistemas)
-	if logros:
-		var nombres := logros.map(func(id: String) -> String: return Datos.reglas.logros[id].nombre)
-		_registrar("Logro: " + ", ".join(nombres))
+	_revisar_logros()
 	_revisar_victoria()
 	ultimo_resultado = r
 	return ""
@@ -142,7 +144,7 @@ func investigar(id: String) -> String:
 		return SIN_RECURSOS
 	jugador.rec -= costo
 	jugador.techs.append(id)
-	Imperio.revisar_logros(jugador, sistemas)
+	_revisar_logros()
 	_revisar_victoria()
 	return ""
 
@@ -169,7 +171,7 @@ func construir(id: String) -> String:
 	jugador.rec -= costo
 	p.edificios = actuales + [id]
 	jugador.edificios[p.id] = p.edificios.duplicate()
-	Imperio.revisar_logros(jugador, sistemas)
+	_revisar_logros()
 	_revisar_victoria()
 	return ""
 
@@ -204,7 +206,9 @@ func siguiente_turno() -> String:
 			evento = {"color": "gold", "mensaje": novedades.suceso.titulo}
 	for aviso: Dictionary in avisos:
 		_registrar(aviso.mensaje)
-	var logros := Imperio.revisar_logros(j, sistemas)
+		if aviso.tipo in AVISOS_MEMORABLES:
+			_anotar_hito(aviso.mensaje)
+	var logros := _revisar_logros()
 	_revisar_victoria()
 
 	for p: Dictionary in Imperio.planetas(sistemas):
@@ -232,7 +236,7 @@ func resolver_suceso(opcion: String) -> String:
 	jugador.pendingEvent = null
 	jugador.rngSalt += 1
 	_registrar(r.log)
-	Imperio.revisar_logros(jugador, sistemas)
+	_revisar_logros()
 	_revisar_victoria()
 	ultimo_resultado = {
 		"exito": true,
@@ -283,9 +287,24 @@ func _registrar(texto: String) -> void:
 	jugador.logEventos.resize(mini(jugador.logEventos.size(), LIMITE_REGISTRO))
 
 
+## Momentos que recogerá la crónica del reinado.
+func _anotar_hito(texto: String) -> void:
+	jugador.get_or_add("hitos", []).append({"turno": jugador.turno, "texto": texto})
+
+
+func _revisar_logros() -> Array:
+	var nuevos := Imperio.revisar_logros(jugador, sistemas)
+	for id: String in nuevos:
+		_registrar("Logro: " + Datos.reglas.logros[id].nombre)
+		_anotar_hito("%s: %s" % [Datos.reglas.logros[id].nombre, Datos.reglas.logros[id].desc])
+	return nuevos
+
+
 func _revisar_victoria() -> void:
 	var senda := Imperio.revisar_victoria(jugador, sistemas)
 	if senda:
+		if not jugador.victoria:
+			_anotar_hito("Victoria por la senda de %s." % senda)
 		jugador.victoria = true
 		jugador.victoriaTipo = senda
 

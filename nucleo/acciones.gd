@@ -242,6 +242,8 @@ static func _probabilidad_alianza(p: Dictionary, j: Dictionary) -> float:
 		prob += 0.1
 	if j.guerraSanta and "mistica" in civ.rasgos:
 		prob -= 0.35
+	if Doctrinas.ofende_a(j, civ):
+		prob -= 0.2
 	prob += _bono_reputacion(j) + _bono_memoria(p)
 	if civ.actitud == "hostil":
 		prob -= 0.2
