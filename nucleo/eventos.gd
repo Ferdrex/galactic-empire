@@ -87,26 +87,26 @@ static func _resolver(rng: Rng, id: String, opcion: String, j: Dictionary, siste
 					_sumar(j, "rec", -200)
 					_recordar(p, 18, "refugio")
 					_lealtad(p, 6)
-					return "Aceptas a los refugiados. El Imperio se hace mas pesado y mas recordado."
+					return "Aceptas a los refugiados. El Imperio se hace más pesado y más recordado."
 				"vender":
 					_sumar(j, "rec", 900)
 					_reputacion(j, -8)
 					_recordar(p, -30, "traicion")
-					return "Los vendes como colonos. El rec llega. La fama, tambien."
+					return "Los vendes como colonos. El dinero llega. La fama, también."
 				"entregar":
 					_reputacion(j, 4)
 					_sumar(j, "influencia", -10)
 					_recordar(p, -40, "traicion")
-					return "Los entregas. Los militaristas asienten. Nadie mas."
+					return "Los entregas. Los militaristas asienten. Nadie más."
 			_recordar(p, -6, "traicion")
-			return "La senal se apaga. Alguien lo anotara."
+			return "La señal se apaga. Alguien lo anotará."
 		"motin":
 			match opcion:
 				"autonomia":
 					_lealtad(p, 18)
 					p.unrest = ""
 					j.influencia += 4
-					return "%s recibe estatuto. El tributo bajara, la bandera no se ira." % p.nombre
+					return "%s recibe estatuto. El tributo bajará, la bandera no se irá." % p.nombre
 				"reprimir":
 					_sumar(j, "sold", -2500)
 					_lealtad(p, -8)
@@ -128,7 +128,7 @@ static func _resolver(rng: Rng, id: String, opcion: String, j: Dictionary, siste
 					_sumar(j, "rec", 1400)
 					_lealtad(p, -12)
 					_recordar(p, -8, "comercio")
-					return "Monopolio imperial. El rec sube. El mercado no olvida."
+					return "Monopolio imperial. El tesoro crece. El mercado no olvida."
 			return "Rechazas. Las naves mercantes buscan otro sol."
 		"piratas":
 			match opcion:
@@ -187,18 +187,18 @@ static func _resolver(rng: Rng, id: String, opcion: String, j: Dictionary, siste
 				"dejar":
 					var pueblo: String = p.civ.nombre
 					_vaciar(p)
-					return "%s abandonan %s. El mundo queda a la sonda." % [pueblo, p.nombre]
+					return "%s abandonan %s. El mundo queda en silencio." % [pueblo, p.nombre]
 				"salvoconducto":
 					j.influencia += 10
 					_recordar(p, 16, "ayuda")
 					p.civ.migrado = true
 					j.favorNomada = {"civ": p.civ, "turno": j.turno + rng.entero(2, 5)}
 					_vaciar(p)
-					return "Salvoconducto. Volveran. Lo recuerdan como deuda, no como huida."
+					return "Salvoconducto. Volverán. Lo recuerdan como deuda, no como huida."
 			Imperio.otorgar(j, p, "invadido")
 			p.lealtad = 22
 			_recordar(p, -25, "invasion")
-			return "Los retienes. Es una invasion con otro nombre."
+			return "Los retienes. Es una invasión con otro nombre."
 		"mente":
 			match opcion:
 				"escuchar":
@@ -207,13 +207,13 @@ static func _resolver(rng: Rng, id: String, opcion: String, j: Dictionary, siste
 					for mundo: Dictionary in todos:
 						if mundo.estado and rng.suerte(0.25):
 							_lealtad(mundo, -5)
-					return "Escuchas. Aprendes. Alguien mas tambien escucha, dentro de tus mundos."
+					return "Escuchas. Aprendes. Alguien más también escucha, dentro de tus mundos."
 				"aislar":
 					_sumar(j, "ciencia", -4)
-					return "Aislas el sistema. Los suenos cesan."
+					return "Aíslas el sistema. Los sueños cesan."
 			_sumar(j, "rec", 800)
 			_recordar(p, -40, "invasion")
-			return "Fuerzas la mente. El botin llega. La consciencia no perdonara."
+			return "Fuerzas la mente. El botín llega. La consciencia no perdonará."
 		"peregrinacion":
 			match opcion:
 				"permitir":
@@ -223,10 +223,10 @@ static func _resolver(rng: Rng, id: String, opcion: String, j: Dictionary, siste
 				"tasar":
 					_sumar(j, "rec", 700)
 					_recordar(p, -12, "comercio")
-					return "Tasas lo sagrado. El rec es limpio. La memoria, no."
+					return "Tasas lo sagrado. El dinero es limpio. La memoria, no."
 			_reputacion(j, -6)
 			_recordar(p, -18, "traicion")
-			return "Prohibes. Orden en orbita, herida en el mito."
+			return "Prohíbes. Orden en órbita, herida en el mito."
 		"forja":
 			match opcion:
 				"alimentar":
@@ -240,7 +240,7 @@ static func _resolver(rng: Rng, id: String, opcion: String, j: Dictionary, siste
 					_recordar(p, -20, "invasion")
 					_reputacion(j, -5)
 					return "Intentas nacionalizar lo que no es tuyo. Casus belli."
-			return "La forja sigue ajenos ritmos."
+			return "La forja sigue ritmos ajenos."
 		"tumba":
 			match opcion:
 				"excavar":
@@ -249,7 +249,7 @@ static func _resolver(rng: Rng, id: String, opcion: String, j: Dictionary, siste
 						j.ciencia += 8
 						if p.recursos.oculto:
 							p.recursos.oculto.revelado = true
-						return "Un sello cede. Un artefacto cabe en la palma y no deberia."
+						return "Un sello cede. Un artefacto cabe en la palma y no debería."
 					p.vida = true
 					p.anomalia = true
 					return "Despiertas algo. El silencio se acaba."
@@ -259,7 +259,7 @@ static func _resolver(rng: Rng, id: String, opcion: String, j: Dictionary, siste
 			j.influencia += 8
 			if rng.suerte(0.3):
 				j.artefactos += 1
-			return "Los misticos interpretan. A veces aciertan."
+			return "Los místicos interpretan. A veces aciertan."
 		"nexo":
 			match opcion:
 				"aduana":
@@ -278,28 +278,28 @@ static func _resolver(rng: Rng, id: String, opcion: String, j: Dictionary, siste
 					j.influencia += 14
 					_recordar(p, 10, "ayuda")
 					_recordar(otro, 10, "ayuda")
-					return "Medias. Nadie gana la guerra. El Imperio gana la mesa."
+					return "Medias entre los dos. Nadie gana la guerra. El Imperio gana la mesa."
 				"armas":
 					_sumar(j, "rec", 1600)
 					_reputacion(j, -10)
-					return "Vendes a ambos. El rec es honesto. Tu nombre, no."
+					return "Vendes a ambos. El dinero es honesto. Tu nombre, no."
 			var debil: Dictionary = p if _tech(p) <= _tech(otro) else otro
 			_recordar(debil, 22, "ayuda")
-			return "Apoyas a %s. Recuerdan." % (debil.civ.nombre if debil.civ else "el mas debil")
+			return "Apoyas a %s. Recuerdan." % (debil.civ.nombre if debil.civ else "el más débil")
 		"ia":
 			var ciberneticos := _con_rasgo(todos, "cibernetica")
 			match opcion:
 				"escaño":
 					j.ciencia += 14
 					_recordar_todos(ciberneticos, 12, "ayuda")
-					return "La red vota. Los mundos maquina inclinan la cabeza."
+					return "La red vota. Los mundos máquina inclinan la cabeza."
 				"jaula":
 					_recordar_todos(ciberneticos, -16, "traicion")
-					return "Enjaulas la red. Duerme. Los ciberneticos no."
+					return "Enjaulas la red. Duerme. Los cibernéticos no."
 			if "ia_tactica" not in j.techs:
 				j.ciencia += 10
 			_reputacion(j, -4)
-			return "Fusionas la red a la corona. Eficaz. Intimo. Irreversible."
+			return "Fusionas la red a la corona. Eficaz. Íntimo. Irreversible."
 		"terraform":
 			match opcion:
 				"reparar":
@@ -319,7 +319,7 @@ static func _resolver(rng: Rng, id: String, opcion: String, j: Dictionary, siste
 					return "Priorizas el Velo. Las academias giran hacia el borde."
 				"ocultar":
 					_sumar(j, "ciencia", -8)
-					return "Ocultas la nota. La galaxia duerme un poco mas."
+					return "Ocultas la nota. La galaxia duerme un poco más."
 			_reputacion(j, 8)
 			for mundo: Dictionary in _de_super_tipo(todos, "mente"):
 				mundo.anomalia = true
@@ -331,12 +331,12 @@ static func _resolver(rng: Rng, id: String, opcion: String, j: Dictionary, siste
 				"enmendar":
 					_sumar(j, "influencia", -10)
 					_recordar(p, 12, "venganza")
-					return "%s acepta el gesto, aunque no olvida. La ira se enfria un poco." % p.civ.nombre
+					return "%s acepta el gesto, aunque no olvida. La ira se enfría un poco." % p.civ.nombre
 				"vigilar":
 					_sumar(j, "rec", -700)
 					p.civ.militarismo = mini(100, p.civ.militarismo + 5)
 					_recordar(p, 0, "venganza")
-					return "Refuerzas la frontera. %s sigue armandose, pero no te tomara por sorpresa." % p.civ.nombre
+					return "Refuerzas la frontera. %s sigue armándose, pero no te tomará por sorpresa." % p.civ.nombre
 			p.civ.militarismo = mini(100, p.civ.militarismo + 20)
 			_recordar(p, -10, "venganza")
 			p.civ.actitud = "hostil"
@@ -355,7 +355,7 @@ static func _resolver(rng: Rng, id: String, opcion: String, j: Dictionary, siste
 					return "Sus ofrendas llenan las bodegas imperiales."
 			j.influencia += 14
 			_recordar(p, 15, "gratitud")
-			return "Pides solo su palabra. %s la da — y la memoria vale mas que cualquier bodega." % p.civ.nombre
+			return "Pides solo su palabra. %s la da — y la memoria vale más que cualquier bodega." % p.civ.nombre
 		"coalicion":
 			var misticos := _con_rasgo(todos, "mistica")
 			match opcion:
@@ -366,10 +366,10 @@ static func _resolver(rng: Rng, id: String, opcion: String, j: Dictionary, siste
 					return "Levantas un santuario nuevo en tierra neutral. No borra lo hecho, pero algunas casas bajan la guardia."
 				"ignorar":
 					_recordar_todos(misticos, -5, "coalicion")
-					return "No respondes. La coalicion mistica se consolida sin oposicion."
+					return "No respondes. La coalición mística se consolida sin oposición."
 			_reputacion(j, 6)
 			_recordar_todos(misticos, -15, "coalicion")
-			return "Declaras que no temes a sus dioses. Cada casa mistica de la galaxia lo recuerda."
+			return "Declaras que no temes a sus dioses. Cada casa mística de la galaxia lo recuerda."
 	return ""
 
 
@@ -379,17 +379,17 @@ static func hallazgo(s: Dictionary) -> Variant:
 		["super", "Lectura que no cierra",
 			"%s no se comporta como un sistema ordinario. Hay un mundo que distorsiona las sondas. Hay que estudiarlo.",
 			func(p: Dictionary) -> bool: return p.superTipo != ""],
-		["civilizacion", "Senales inteligentes",
-			"En %s hay trafico que no es ruido estelar. Alguien construye, nombra y espera.",
+		["civilizacion", "Señales inteligentes",
+			"En %s hay tráfico que no es ruido estelar. Alguien construye, nombra y espera.",
 			func(p: Dictionary) -> bool: return p.civ and p.civ.tech >= 8],
-		["raro", "Un mundo fuera de catalogo",
-			"Las curvas de %s no coinciden con ningun tipo habitual. Vale la pena una sonda larga.",
+		["raro", "Un mundo fuera de catálogo",
+			"Las curvas de %s no coinciden con ningún tipo habitual. Vale la pena una sonda larga.",
 			func(p: Dictionary) -> bool: return p.dna.rareza >= 78],
-		["anomalia", "Anomalia",
-			"Una frecuencia en %s no deberia existir. Los sensores piden una segunda pasada.",
+		["anomalia", "Anomalía",
+			"Una frecuencia en %s no debería existir. Los sensores piden una segunda pasada.",
 			func(p: Dictionary) -> bool: return p.anomalia],
 		["ruina", "Ecos de una era anterior",
-			"%s esta habitado por silencio. Hay geometria que nadie mantiene.",
+			"%s está habitado por silencio. Hay geometría que nadie mantiene.",
 			func(p: Dictionary) -> bool: return p.ruinas],
 	]
 	for prueba: Array in pruebas:
@@ -397,7 +397,7 @@ static func hallazgo(s: Dictionary) -> Variant:
 		if i >= 0:
 			return crear_hallazgo(prueba[0], prueba[1], prueba[2] % s.nombre, s.id, s.planetas[i].id)
 	if s.abandonado:
-		return crear_hallazgo("ruina", "Sistema abandonado", "%s no responde. Quien vivio aqui se fue... o fue apagado." % s.nombre, s.id)
+		return crear_hallazgo("ruina", "Sistema abandonado", "%s no responde. Quien vivió aquí se fue... o fue apagado." % s.nombre, s.id)
 	return null
 
 

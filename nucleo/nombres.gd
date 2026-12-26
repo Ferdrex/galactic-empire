@@ -26,20 +26,20 @@ const MILITAR := {
 }
 const ROMANOS := ["II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
 const DESCRIPTIVOS := {
-	"Oceanico": ["Marea", "Abismo", "Atolon", "Deriva", "Sombra Azul"],
+	"Oceanico": ["Marea", "Abismo", "Atolón", "Deriva", "Sombra Azul"],
 	"Desertico": ["Erg", "Sal", "Vidrio", "Ceniza", "Horizonte"],
 	"Helado": ["Serac", "Noche Polar", "Crio", "Espejo Blanco", "Fisura"],
 	"Volcanico": ["Caldera", "Rift", "Obsidiana", "Brasa", "Columna"],
-	"Selvatico": ["Dosel", "Raiz", "Espora", "Canopy", "Verdor"],
+	"Selvatico": ["Dosel", "Raíz", "Espora", "Canopy", "Verdor"],
 	"Gaseoso": ["Ojo", "Banda", "Tormenta", "Corona", "Giro"],
 	"Cristalino": ["Prisma", "Geoda", "Resonancia", "Facetas", "Umbral"],
 }
 const EPITETOS := {
 	"Oceanico": ["Mundo de las Mareas", "Cuna de los Nacientes", "Mar Interior"],
 	"Desertico": ["Umbral Seco", "Corona de Sal", "Camino de Vidrio"],
-	"Helado": ["Velo Blanco", "Noche Larga", "Corazon de Hielo"],
+	"Helado": ["Velo Blanco", "Noche Larga", "Corazón de Hielo"],
 	"Volcanico": ["Yunque de Fuego", "Trono de Magma", "Herida Roja"],
-	"Selvatico": ["Jardin Profundo", "Raiz Primera", "Dosel Eterno"],
+	"Selvatico": ["Jardín Profundo", "Raíz Primera", "Dosel Eterno"],
 	"Gaseoso": ["Ojo Eterno", "Tormenta Mayor", "Giro Soberano"],
 	"Cristalino": ["Resonancia", "Espejo Primero", "Catedral Viva"],
 }
@@ -94,7 +94,7 @@ static func de_civilizacion(rng: Rng, familia: String, usados: Dictionary) -> St
 	var formas: Array
 	match familia:
 		"tribal":
-			formas = ["Los " + n, "Pueblo " + n, "Nacion " + n]
+			formas = ["Los " + n, "Pueblo " + n, "Nación " + n]
 		"ancient":
 			formas = ["Casa " + n, "Los " + n + "i", "Linaje " + n]
 		"alien":
@@ -102,11 +102,11 @@ static func de_civilizacion(rng: Rng, familia: String, usados: Dictionary) -> St
 		"religious":
 			formas = ["Orden de " + n, "Los Cantores de " + n, "Fe " + n]
 		"military":
-			formas = ["Legion " + n, "Alto Mando " + n, "Falange " + n]
+			formas = ["Legión " + n, "Alto Mando " + n, "Falange " + n]
 		"commercial":
 			formas = ["Liga " + n, "Sindicato " + n, "Casa Mercantil " + n]
 		"cyber":
-			formas = ["Red " + n, "Nodos " + n, "Sincronia " + n]
+			formas = ["Red " + n, "Nodos " + n, "Sincronía " + n]
 		"inherited":
 			formas = ["Los que recuerdan a " + n, "Eco-" + n, "Restos de " + n]
 		_:
@@ -239,7 +239,7 @@ static func _tribal(rng: Rng) -> String:
 static func _militar(rng: Rng) -> String:
 	var primera := _silaba(rng, MILITAR.on, MILITAR.nu, MILITAR.co)
 	var raiz := Util.mayuscula(primera + _silaba(rng, MILITAR.on, MILITAR.nu, ["n", "r", "k", ""], 0.4, 0.6))
-	var puesto: String = rng.elegir(["Bastion", "Reducto", "Atalaya", "Ciudadela", "Puesto", "Faro"])
+	var puesto: String = rng.elegir(["Bastión", "Reducto", "Atalaya", "Ciudadela", "Puesto", "Faro"])
 	if rng.suerte(0.5):
 		return puesto + " " + raiz
 	return raiz + " " + rng.elegir(["IX", "IV", "Prime", "Norte", "Alto"])

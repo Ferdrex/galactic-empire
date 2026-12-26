@@ -20,6 +20,13 @@ uniform bool habitado = false;
 uniform bool aliado = false;
 uniform bool invadido = false;
 uniform bool destruido = false;
+uniform float fractura = 0.0;
+uniform vec3 luz_estrella : source_color = vec3(1.0);
+
+// Nubes, brillo del agua o del hielo y altura del relieve de cada tipo.
+const float NUBLADO[7] = float[](0.95, 0.25, 0.45, 0.0, 0.7, 0.0, 0.0);
+const float PULIDO[7] = float[](1.0, 0.0, 0.35, 0.0, 0.0, 0.0, 0.8);
+const float RELIEVE[7] = float[](0.10, 0.14, 0.12, 0.20, 0.12, 0.0, 0.0);
 
 varying vec3 local;
 varying vec3 normal_mundo;
@@ -64,14 +71,46 @@ void fragment() {
 	}
 
 	vec3 n = normalize(normal_mundo);
-	float luz = clamp(dot(n, normalize(-lugar)), 0.0, 1.0);
-	float noche = 1.0 - smoothstep(0.0, 0.25, luz);
+	vec3 hacia_estrella = normalize(-lugar);
+	vec3 hacia_camara = normalize(CAMERA_POSITION_WORLD - lugar);
+	float agua = tipo == OCEANICO ? 1.0 - smoothstep(0.50, 0.56, h) : 1.0;
+
+	// Relieve: inclina la normal según cómo cambia la altura entre píxeles vecinos.
+	vec3 dx = dFdx(lugar);
+	vec3 dy = dFdy(lugar);
+	vec3 ex = cross(dy, n);
+	vec3 ey = cross(n, dx);
+	float area = dot(dx, ex);
+	float altura = RELIEVE[tipo] * (tipo == OCEANICO ? 1.0 - agua : 1.0);
+	vec3 pendiente = sign(area) * (dFdx(h) * ex + dFdy(h) * ey) * altura * 2.6;
+	vec3 rugosa = normalize(max(abs(area), 1e-9) * n - pendiente);
+	rugosa = normalize(mix(n, rugosa, 0.75));
+
+	float sol = dot(n, hacia_estrella);
+	float luz = clamp(dot(rugosa, hacia_estrella), 0.0, 1.0) * smoothstep(-0.05, 0.15, sol);
+	float noche = 1.0 - smoothstep(0.0, 0.25, sol);
+
+	float nublado = NUBLADO[tipo] * (destruido ? 0.0 : 1.0);
+	float capa = 0.0;
+	if (nublado > 0.0) {
+		vec3 q = local * vec3(2.2, 3.4, 2.2) + desfase + vec3(TIME * 0.012, 0.0, TIME * 0.008);
+		capa = smoothstep(0.50, 0.74, nubes(q + nubes(q * 1.3) * 0.9)) * nublado;
+		color = mix(color, vec3(0.92, 0.94, 0.97), capa);
+		luz = mix(luz, clamp(sol, 0.0, 1.0), capa);
+	}
+	// Al amanecer y al anochecer la luz atraviesa más aire y enrojece.
+	vec3 tono_luz = mix(vec3(1.0), luz_estrella, 0.3);
+	if (tipo != CRISTALINO && !destruido) {
+		tono_luz *= mix(vec3(1.0, 0.5, 0.28), vec3(1.0), smoothstep(0.0, 0.32, sol));
+	}
+	float reflejo = pow(clamp(dot(n, normalize(hacia_estrella + hacia_camara)), 0.0, 1.0), 70.0)
+		* PULIDO[tipo] * agua * (1.0 - capa) * (destruido ? 0.0 : 1.0) * smoothstep(0.0, 0.1, sol);
 	vec3 brillo = vec3(0.0);
 
 	if (habitado) {
 		float ciudades = smoothstep(aliado ? 0.72 : 0.78, 0.95, ruido(local * 30.0 + desfase))
 			* smoothstep(0.45, 0.6, nubes(local * 3.0 + desfase));
-		brillo += vec3(1.0, 0.72, 0.32) * ciudades * noche * (aliado ? 0.95 : 0.7);
+		brillo += vec3(1.0, 0.72, 0.32) * ciudades * noche * (1.0 - capa * 0.7) * (aliado ? 0.95 : 0.7);
 	}
 	if (tipo == VOLCANICO) {
 		float lava = smoothstep(0.045, 0.0, abs(nubes(p * 3.1 + desfase + vec3(TIME * 0.02, 0.0, 0.0)) - 0.5));
@@ -88,5 +127,11 @@ void fragment() {
 	}
 
 	float borde = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	ALBEDO = color * (luz * 1.15 + 0.05) + color * borde * (0.08 + luz * 0.4) + brillo;
+	if (fractura > 0.0) {
+		float red = abs(nubes(local * 3.4 + desfase + 60.0) - 0.5);
+		float grieta = smoothstep(0.10 * fractura, 0.0, red);
+		brillo += mix(vec3(1.0, 0.3, 0.04), vec3(1.0, 0.85, 0.5), fractura) * (grieta * 1.6 + fractura * fractura * 0.5);
+	}
+	ALBEDO = color * tono_luz * (luz * 1.2 + vec3(0.045, 0.055, 0.08)) + color * borde * (0.05 + luz * 0.4)
+		+ luz_estrella * reflejo * 0.9 + brillo;
 }

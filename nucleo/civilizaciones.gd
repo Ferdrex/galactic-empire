@@ -13,16 +13,16 @@ const VALORES := {
 	"democratica": ["consenso", "voto", "plaza"],
 	"colectivista": ["nido", "aporte", "nosotros"],
 	"individualista": ["nombre propio", "contrato", "fuga"],
-	"artistica": ["forma", "eco", "belleza util"],
+	"artistica": ["forma", "eco", "belleza útil"],
 }
 const FILOSOFIAS := [
 	"El cielo no es un techo, es un archivo.",
 	"Quien no nombra, no posee.",
-	"La deuda se paga en orbitas.",
-	"Toda raiz es un acuerdo temporal.",
+	"La deuda se paga en órbitas.",
+	"Toda raíz es un acuerdo temporal.",
 	"La guerra es un lenguaje; prefieren no hablarlo.",
-	"La maquina recita la plegaria antigua.",
-	"El consenso es mas lento que la nave, y mas duradero.",
+	"La máquina recita la plegaria antigua.",
+	"El consenso es más lento que la nave, y más duradero.",
 	"Lo sagrado no se extrae; se visita.",
 ]
 const ORIGENES := {
@@ -168,19 +168,19 @@ static func _cultura(rng: Rng, familia: String, rasgos: Array, gobierno: String)
 		"filosofia": filosofia,
 		"estiloEconomico": _segun_rasgo(rasgos, {
 			"comerciante": "Rutas y peajes",
-			"cientifica": "Patrocinio academico",
-			"colectivista": "Aporte comun",
-			"militarista": "Botin y racion",
+			"cientifica": "Patrocinio académico",
+			"colectivista": "Aporte común",
+			"militarista": "Botín y ración",
 		}, "Trueque mixto"),
 		"posturaMilitar": _segun_rasgo(rasgos, {
-			"militarista": "Disuasion armada",
-			"pacifista": "Defensa simbolica",
+			"militarista": "Disuasión armada",
+			"pacifista": "Defensa simbólica",
 			"nomada": "Huir para volver",
-		}, "Guarnicion limitada"),
+		}, "Guarnición limitada"),
 		"relacionTech": _segun_rasgo(rasgos, {
-			"cibernetica": "Simbiosis maquina-cuerpo",
-			"mistica": "Tecnologia como rito",
-			"cientifica": "Metodo y archivo",
+			"cibernetica": "Simbiosis máquina-cuerpo",
+			"mistica": "Tecnología como rito",
+			"cientifica": "Método y archivo",
 		}, "Herramienta, no altar"),
 	}
 
@@ -193,38 +193,38 @@ static func _cronica(rng: Rng, nombre: String, rasgos: Array, tipo: String, edad
 
 	agregar.call("%s %s." % [nombre, ORIGENES[tipo]], "origen")
 	if "cientifica" in rasgos or tech >= 6:
-		agregar.call("Descubrieron un principio de fusion y reescribieron su calendario.", "ciencia")
+		agregar.call("Descubrieron un principio de fusión y reescribieron su calendario.", "ciencia")
 		if rng.suerte(0.7):
-			agregar.call("Una crisis energetica dividio academias y casas.", "cisma")
+			agregar.call("Una crisis energética dividió academias y casas.", "cisma")
 			if "militarista" in rasgos or rng.suerte(0.45):
-				agregar.call("Surgio una faccion armada que prometia racionar el fuego.", "facción")
-				agregar.call("La faccion fue derrotada; el archivo volvio a las plazas.", "resolucion")
+				agregar.call("Surgió una facción armada que prometía racionar el fuego.", "facción")
+				agregar.call("La facción fue derrotada; el archivo volvió a las plazas.", "resolucion")
 	elif "comerciante" in rasgos:
-		agregar.call("Fundaron una liga para tasar las orbitas interiores.", "liga")
-		agregar.call("Una guerra de recursos corto las rutas durante una generacion.", "guerra")
+		agregar.call("Fundaron una liga para tasar las órbitas interiores.", "liga")
+		agregar.call("Una guerra de recursos cortó las rutas durante una generación.", "guerra")
 		agregar.call("Reabrieron el comercio con un tratado de peajes sagrados.", "paz")
 	elif "militarista" in rasgos:
-		agregar.call("Una junta unifico los clanes bajo una sola orbita de guerra.", "unificacion")
+		agregar.call("Una junta unificó los clanes bajo una sola órbita de guerra.", "unificacion")
 		if rng.suerte(0.5):
-			agregar.call("Fracaso una campana contra un mundo vecino y nacio la doctrina de la espera.", "derrota")
+			agregar.call("Fracasó una campaña contra un mundo vecino y nació la doctrina de la espera.", "derrota")
 		else:
-			agregar.call("Tomaron un satelite y lo convirtieron en atalaya permanente.", "conquista")
+			agregar.call("Tomaron un satélite y lo convirtieron en atalaya permanente.", "conquista")
 	elif "mistica" in rasgos:
-		agregar.call("Un eclipse fue leido como pacto y nacio el rito del umbral.", "rito")
-		agregar.call("Los sacerdotes prohibieron una maquina; los tecnicos la escondieron.", "tabu")
+		agregar.call("Un eclipse fue leído como pacto y nació el rito del umbral.", "rito")
+		agregar.call("Los sacerdotes prohibieron una máquina; los técnicos la escondieron.", "tabu")
 	elif "nomada" in rasgos:
-		agregar.call("Abandonaron las ciudades de la costa cuando el clima giro.", "exodo")
+		agregar.call("Abandonaron las ciudades de la costa cuando el clima giró.", "exodo")
 		agregar.call("Aprendieron a vivir en naves-arca entre dos cosechas.", "arca")
 	elif "cibernetica" in rasgos:
-		agregar.call("Una mente de archivo reclamo voto en el consejo.", "ia")
-		agregar.call("Pactaron limites: la red sueña, el cuerpo decide.", "pacto")
+		agregar.call("Una mente de archivo reclamó voto en el consejo.", "ia")
+		agregar.call("Pactaron límites: la red sueña, el cuerpo decide.", "pacto")
 	else:
-		agregar.call("Una hambruna corto la era y reordeno las casas.", "crisis")
-		agregar.call("Se restablecio un gobierno %s." % Datos.textos.gobiernos[_gobierno(rasgos, rng)].to_lower(), "orden")
+		agregar.call("Una hambruna cortó la era y reordenó las casas.", "crisis")
+		agregar.call("Se restableció un gobierno %s." % Datos.textos.gobiernos[_gobierno(rasgos, rng)].to_lower(), "orden")
 	if tech >= 8:
-		agregar.call("Alcanzaron el viaje orbital y dejaron ofrendas en la luna mas fria.", "orbita")
+		agregar.call("Alcanzaron el viaje orbital y dejaron ofrendas en la luna más fría.", "orbita")
 	if eventos.size() < 3:
-		agregar.call("Una generacion de paz les enseño a temer el silencio mas que la guerra.", "pausa")
+		agregar.call("Una generación de paz les enseñó a temer el silencio más que la guerra.", "pausa")
 	return eventos.slice(0, 6)
 
 

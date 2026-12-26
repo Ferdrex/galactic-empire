@@ -14,7 +14,7 @@ func _construir() -> void:
 	var gratis: bool = "propulsion" in j.techs
 	nota("Con la propulsión cuántica, viajar no gasta acciones." if gratis else "Viajar gasta 1 acción. Te quedan %d." % j.acciones)
 	var costo := Imperio.costo_explorar(j, partida.sistemas)
-	boton("Explorar un sistema nuevo", juego.explorar, Estilo.DORADO, "%s rec · 1 acción" % Util.abreviar(costo)) \
+	boton("Explorar un sistema nuevo", juego.explorar, Estilo.DORADO, "%s recursos · 1 acción" % Util.abreviar(costo)) \
 			.bloquear(j.acciones < 1 or j.rec < costo)
 	for s: Dictionary in partida.sistemas:
 		var actual: bool = s.id == partida.sistema.id

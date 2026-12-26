@@ -7,21 +7,21 @@
 			{
 				"id": "aceptar",
 				"label": "Aceptarlos",
-				"hint": "+influencia, -alimentos, memoria positiva"
+				"hint": "+influencia, −alimentos, memoria positiva"
 			},
 			{
 				"id": "vender",
 				"label": "Venderlos como colonos",
-				"hint": "+rec, -rep, traicion"
+				"hint": "+recursos, −reputación, traición"
 			},
 			{
 				"id": "entregar",
 				"label": "Entregarlos a sus enemigos",
-				"hint": "+rep militarista, -influencia"
+				"hint": "+reputación militarista, −influencia"
 			},
 			{
 				"id": "ignorar",
-				"label": "Ignorar la senal",
+				"label": "Ignorar la señal",
 				"hint": "Nada... esta vez"
 			}
 		]
@@ -29,12 +29,12 @@
 	"motin": {
 		"peso": 2.6,
 		"titulo": "Grieta en la corona",
-		"cuerpo": "{planeta} murmura secesion. La lealtad es {lealtad}%. Hay que decidir antes del proximo censo.",
+		"cuerpo": "{planeta} murmura secesión. La lealtad es {lealtad}%. Hay que decidir antes del próximo censo.",
 		"opciones": [
 			{
 				"id": "autonomia",
-				"label": "Conceder autonomia",
-				"hint": "+lealtad, -tributo"
+				"label": "Conceder autonomía",
+				"hint": "+lealtad, −tributo"
 			},
 			{
 				"id": "reprimir",
@@ -51,7 +51,7 @@
 	"ruta": {
 		"peso": 2.4,
 		"titulo": "Ruta propuesta",
-		"cuerpo": "{civ} ofrece una ruta imperial a cambio de peajes y proteccion.",
+		"cuerpo": "{civ} ofrece una ruta imperial a cambio de peajes y protección.",
 		"opciones": [
 			{
 				"id": "abrir",
@@ -61,7 +61,7 @@
 			{
 				"id": "monopolio",
 				"label": "Imponer monopolio",
-				"hint": "Mas rec ahora, menos lealtad"
+				"hint": "Más recursos ahora, menos lealtad"
 			},
 			{
 				"id": "rechazar",
@@ -78,34 +78,34 @@
 			{
 				"id": "cazar",
 				"label": "Cazarlos",
-				"hint": "Gasta naves, gana rep"
+				"hint": "Gasta naves, gana reputación"
 			},
 			{
 				"id": "pagar",
 				"label": "Pagar peaje",
-				"hint": "-rec"
+				"hint": "−recursos"
 			},
 			{
 				"id": "ignorar",
 				"label": "Ignorar",
-				"hint": "Pierdes rec y lealtad en colonias"
+				"hint": "Pierdes recursos y lealtad en colonias"
 			}
 		]
 	},
 	"epidemia": {
 		"peso": 1.6,
 		"titulo": "Fiebre de esporas",
-		"cuerpo": "Una plaga recorre las naves-hospital. Los biomateriales ayudarian. Los nanobots, mas.",
+		"cuerpo": "Una plaga recorre las naves-hospital. Los biomateriales ayudarían. Los nanobots, más.",
 		"opciones": [
 			{
 				"id": "cuarentena",
 				"label": "Cuarentena estricta",
-				"hint": "-soldados, contiene"
+				"hint": "−soldados, contiene"
 			},
 			{
 				"id": "ciencia",
 				"label": "Abrir laboratorios",
-				"hint": "Gasta rec, gana ciencia"
+				"hint": "Gasta recursos, gana ciencia"
 			},
 			{
 				"id": "ignorar",
@@ -117,22 +117,22 @@
 	"descubrimiento": {
 		"peso": 1.8,
 		"titulo": "Hallazgo en {planeta}",
-		"cuerpo": "Un equipo en {planeta} reporta una lectura que no deberia existir.",
+		"cuerpo": "Un equipo en {planeta} reporta una lectura que no debería existir.",
 		"opciones": [
 			{
 				"id": "publicar",
 				"label": "Publicar el hallazgo",
-				"hint": "+ciencia, +rep"
+				"hint": "+ciencia, +reputación"
 			},
 			{
 				"id": "secretar",
 				"label": "Clasificarlo",
-				"hint": "+artefacto o exotico"
+				"hint": "+artefacto o exótico"
 			},
 			{
 				"id": "vender",
 				"label": "Venderlo a una liga",
-				"hint": "+rec, -ciencia"
+				"hint": "+recursos, −ciencia"
 			}
 		]
 	},
@@ -144,24 +144,24 @@
 			{
 				"id": "dejar",
 				"label": "Dejarlos partir",
-				"hint": "El mundo queda vacio"
+				"hint": "El mundo queda vacío"
 			},
 			{
 				"id": "salvoconducto",
 				"label": "Ofrecer salvoconducto imperial",
-				"hint": "+influencia; volveran como aliados"
+				"hint": "+influencia; volverán como aliados"
 			},
 			{
 				"id": "retener",
 				"label": "Retenerlos",
-				"hint": "Invasion de hecho"
+				"hint": "Invasión de hecho"
 			}
 		]
 	},
 	"mente": {
 		"peso": 1.7,
 		"titulo": "Eco planetario",
-		"cuerpo": "{planeta} susurra en los sensores. Tripulaciones suenan el mismo sueno.",
+		"cuerpo": "{planeta} susurra en los sensores. Tripulaciones sueñan el mismo sueño.",
 		"opciones": [
 			{
 				"id": "escuchar",
@@ -171,19 +171,19 @@
 			{
 				"id": "aislar",
 				"label": "Aislar el sistema",
-				"hint": "Seguro, -ciencia"
+				"hint": "Seguro, −ciencia"
 			},
 			{
 				"id": "explotar",
 				"label": "Forzar la mente",
-				"hint": "Botin, hostilidad"
+				"hint": "Botín, hostilidad"
 			}
 		]
 	},
 	"peregrinacion": {
 		"peso": 1.4,
 		"titulo": "Peregrinos del umbral",
-		"cuerpo": "Naves civiles piden orbitar {planeta} para un rito. Un bloqueo seria una afrenta.",
+		"cuerpo": "Naves civiles piden orbitar {planeta} para un rito. Un bloqueo sería una afrenta.",
 		"opciones": [
 			{
 				"id": "permitir",
@@ -192,8 +192,8 @@
 			},
 			{
 				"id": "tasar",
-				"label": "Tasar la peregrinacion",
-				"hint": "+rec, -memoria mistica"
+				"label": "Tasar la peregrinación",
+				"hint": "+recursos, −memoria mística"
 			},
 			{
 				"id": "prohibir",
@@ -210,7 +210,7 @@
 			{
 				"id": "alimentar",
 				"label": "Alimentar la forja",
-				"hint": "-rec, +naves"
+				"hint": "−recursos, +naves"
 			},
 			{
 				"id": "nacionalizar",
@@ -237,29 +237,29 @@
 			{
 				"id": "sello",
 				"label": "Sellar el mundo",
-				"hint": "Seguro, -ciencia"
+				"hint": "Seguro, −ciencia"
 			},
 			{
 				"id": "culto",
-				"label": "Dejar que los misticos interpretan",
+				"label": "Dejar que los místicos interpreten",
 				"hint": "+influencia, riesgo"
 			}
 		]
 	},
 	"nexo": {
 		"peso": 1.2,
-		"titulo": "Congestion en el nexo",
+		"titulo": "Congestión en el nexo",
 		"cuerpo": "{planeta} no da abasto. Piratas o aduanas: hay que elegir.",
 		"opciones": [
 			{
 				"id": "aduana",
 				"label": "Instalar aduana",
-				"hint": "+rec si es tuyo"
+				"hint": "+recursos si es tuyo"
 			},
 			{
 				"id": "escolta",
 				"label": "Escolta permanente",
-				"hint": "-naves, +lealtad"
+				"hint": "−naves, +lealtad"
 			},
 			{
 				"id": "dejar",
@@ -276,16 +276,16 @@
 			{
 				"id": "mediar",
 				"label": "Mediar",
-				"hint": "+influencia, -rec"
+				"hint": "+influencia, −recursos"
 			},
 			{
 				"id": "armas",
 				"label": "Vender armas a ambos",
-				"hint": "+rec, -rep"
+				"hint": "+recursos, −reputación"
 			},
 			{
 				"id": "bando",
-				"label": "Apoyar al mas debil",
+				"label": "Apoyar al más débil",
 				"hint": "Alianza potencial"
 			}
 		]
@@ -293,39 +293,39 @@
 	"ia": {
 		"peso": 1.1,
 		"titulo": "Una red pide voto",
-		"cuerpo": "Una inteligencia de archivo imperial reclama escaño. Los mundos ciberneticos observan.",
+		"cuerpo": "Una inteligencia de archivo imperial reclama escaño. Los mundos cibernéticos observan.",
 		"opciones": [
 			{
 				"id": "escaño",
 				"label": "Conceder escaño",
-				"hint": "+ciencia, mundos cyber +memoria"
+				"hint": "+ciencia, los pueblos cibernéticos lo recordarán"
 			},
 			{
 				"id": "jaula",
 				"label": "Enjaular la red",
-				"hint": "Seguro, -memoria cyber"
+				"hint": "Seguro, −memoria de los pueblos cibernéticos"
 			},
 			{
 				"id": "fusion",
 				"label": "Fusionarla a la corona",
-				"hint": "+IA tacita, riesgo de motin"
+				"hint": "+IA tácita, riesgo de motín"
 			}
 		]
 	},
 	"terraform": {
 		"peso": 1,
 		"titulo": "Accidente de terraforma",
-		"cuerpo": "Una estacion altera un clima. El mundo cambia. Alguien pagara el error.",
+		"cuerpo": "Una estación altera un clima. El mundo cambia. Alguien pagará el error.",
 		"opciones": [
 			{
 				"id": "reparar",
 				"label": "Reparar",
-				"hint": "-rec, +lealtad"
+				"hint": "−recursos, +lealtad"
 			},
 			{
 				"id": "aprovechar",
 				"label": "Aprovechar el nuevo bioma",
-				"hint": "+rec, -lealtad"
+				"hint": "+recursos, −lealtad"
 			},
 			{
 				"id": "abandonar",
@@ -337,39 +337,39 @@
 	"senal": {
 		"peso": 2.2,
 		"titulo": "La nota del Velo",
-		"cuerpo": "La senal se aclara. No pide fe. Pide lectura.",
+		"cuerpo": "La señal se aclara. No pide fe. Pide lectura.",
 		"opciones": [
 			{
 				"id": "estudiar",
 				"label": "Priorizar el estudio",
-				"hint": "Hacia la victoria misterio"
+				"hint": "Hacia la victoria del misterio"
 			},
 			{
 				"id": "ocultar",
-				"label": "Ocultar la senal",
-				"hint": "Paz, -ciencia"
+				"label": "Ocultar la señal",
+				"hint": "Paz, −ciencia"
 			},
 			{
 				"id": "difundir",
 				"label": "Difundirla",
-				"hint": "+rep, las mentes se agitan"
+				"hint": "+reputación, las mentes se agitan"
 			}
 		]
 	},
 	"venganza": {
 		"peso": 1.6,
-		"titulo": "Ecos de una traicion",
-		"cuerpo": "{civ} no olvido lo ocurrido en {planeta}. Se arman, y hablan con otras casas hostiles cerca de tu frontera.",
+		"titulo": "Ecos de una traición",
+		"cuerpo": "{civ} no olvidó lo ocurrido en {planeta}. Se arman, y hablan con otras casas hostiles cerca de tu frontera.",
 		"opciones": [
 			{
 				"id": "enmendar",
 				"label": "Enviar una ofrenda de paz",
-				"hint": "-influencia, calma parcial"
+				"hint": "−influencia, calma parcial"
 			},
 			{
 				"id": "vigilar",
 				"label": "Reforzar la frontera cercana",
-				"hint": "-rec, te preparas para su ataque"
+				"hint": "−recursos, te preparas para su ataque"
 			},
 			{
 				"id": "ignorar",
@@ -391,7 +391,7 @@
 			{
 				"id": "recursos",
 				"label": "Aceptar sus ofrendas",
-				"hint": "+rec"
+				"hint": "+recursos"
 			},
 			{
 				"id": "vinculo",
@@ -402,23 +402,23 @@
 	},
 	"coalicion": {
 		"peso": 2,
-		"titulo": "La coalicion del Velo profanado",
-		"cuerpo": "Las casas misticas que aun te recuerdan como quien profano lo sagrado se han encontrado entre si. Hablan de un frente comun.",
+		"titulo": "La coalición del Velo profanado",
+		"cuerpo": "Las casas místicas que aún te recuerdan como quien profanó lo sagrado se han encontrado entre sí. Hablan de un frente común.",
 		"opciones": [
 			{
 				"id": "gesto",
 				"label": "Reconstruir un santuario en otro mundo",
-				"hint": "-rec, -influencia; algunas se calman"
+				"hint": "−recursos, −influencia; algunas se calman"
 			},
 			{
 				"id": "ignorar",
 				"label": "No hacer nada",
-				"hint": "La coalicion se consolida"
+				"hint": "La coalición se consolida"
 			},
 			{
 				"id": "desafiar",
 				"label": "Declarar que no temes a sus dioses",
-				"hint": "+rep militarista, todas se endurecen"
+				"hint": "+reputación militarista, todas se endurecen"
 			}
 		]
 	}

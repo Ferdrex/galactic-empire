@@ -53,7 +53,7 @@ func _construir() -> void:
 		parrafo("Crisis: %s, %d%%" % [_j.crisis.nombre, Util.redondear(_j.crisis.intensidad)], Estilo.ROJO)
 	if _j.guerraSanta:
 		parrafo("Guerra santa: las teocracias no perdonan.", Estilo.ROJO)
-	dato("Gastos por turno", "%s rec" % Util.abreviar(Imperio.gastos(_j)), Estilo.DORADO)
+	dato("Gastos por turno", "%s recursos" % Util.abreviar(Imperio.gastos(_j)), Estilo.DORADO)
 	tarjeta("Caminos a la corona", _caminos, Estilo.DORADO)
 	tarjeta("Defensa del Trono", _defensa, Estilo.ROJO)
 	tarjeta("Doctrina imperial", _doctrinas)

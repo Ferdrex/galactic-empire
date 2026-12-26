@@ -10,6 +10,9 @@ static var valores := {
 	"pantalla_completa": false,
 	"batallas": true,
 	"tutorial": true,
+	"tamano_texto": 1.0,
+	"contraste": false,
+	"menos_movimiento": false,
 }
 
 
@@ -31,6 +34,8 @@ static func cambiar(clave: String, valor: Variant) -> void:
 
 
 static func _aplicar() -> void:
+	Estilo.contrastar(valores.contraste)
+	(Engine.get_main_loop() as SceneTree).root.content_scale_factor = valores.tamano_texto
 	AudioServer.set_bus_mute(0, valores.silencio)
 	for clave: String in ["musica", "efectos"]:
 		var canal := AudioServer.get_bus_index(clave)

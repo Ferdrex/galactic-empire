@@ -1,9 +1,9 @@
 // Ruido de valor compartido por mundos, estrellas y nebulosa.
 
 float azar3(vec3 p) {
-	p = fract(p * 0.3183099 + 0.1);
-	p *= 17.0;
-	return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+	p = fract(p * 0.1031);
+	p += dot(p, p.zyx + 31.32);
+	return fract((p.x + p.y) * p.z);
 }
 
 float ruido(vec3 x) {

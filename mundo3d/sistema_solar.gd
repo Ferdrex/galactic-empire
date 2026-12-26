@@ -6,11 +6,16 @@ extends Node3D
 signal mundo_elegido(indice: int)
 
 const SOMBREADOR_ESTRELLA := preload("res://mundo3d/estrella.gdshader")
+const SOMBREADOR_CORONA := preload("res://mundo3d/corona.gdshader")
 const SOMBREADOR_ESPACIO := preload("res://mundo3d/espacio.gdshader")
 const DISTANCIA_MINIMA := 5.0
 const DISTANCIA_MAXIMA := 42.0
 const DISTANCIA_INICIAL := 22.0
 const DISTANCIA_MUNDO := 9.0
+const ANGULO_MUNDO := 0.75
+const RADIO_ESTRELLA := 1.7
+const TAMANO_CORONA := 15.0
+const ASTEROIDES := 260
 ## Píxeles que puede moverse el ratón sin que un clic cuente como arrastre.
 const TOLERANCIA_CLIC := 6.0
 
@@ -31,6 +36,8 @@ var _camara := Camera3D.new()
 var _foco := Vector3.ZERO
 var _giro := 0.0
 var _altura := 0.42
+## Giro hacia el que va la cámara al elegir un mundo; NAN si manda el jugador.
+var _giro_objetivo := NAN
 var _distancia := DISTANCIA_INICIAL
 var _distancia_objetivo := DISTANCIA_INICIAL
 ## Distancia desde la que se ve el sistema entero.
@@ -40,6 +47,8 @@ var _recorrido := 0.0
 var _estrella := MeshInstance3D.new()
 var _corona := MeshInstance3D.new()
 var _luz := OmniLight3D.new()
+var _cinturon: MultiMeshInstance3D
+var _temblor := 0.0
 
 
 func _ready() -> void:
@@ -62,16 +71,22 @@ func _ready() -> void:
 	add_child(entorno)
 
 	var forma := SphereMesh.new()
-	forma.radius = 1.7
-	forma.height = 3.4
+	forma.radius = RADIO_ESTRELLA
+	forma.height = RADIO_ESTRELLA * 2.0
 	_estrella.mesh = forma
 	var brillo := ShaderMaterial.new()
 	brillo.shader = SOMBREADOR_ESTRELLA
 	_estrella.material_override = brillo
 	add_child(_estrella)
 	var halo := QuadMesh.new()
-	halo.size = Vector2(13.0, 13.0)
+	halo.size = Vector2.ONE * TAMANO_CORONA
 	_corona.mesh = halo
+	var resplandor := ShaderMaterial.new()
+	resplandor.shader = SOMBREADOR_CORONA
+	resplandor.set_shader_parameter("disco", RADIO_ESTRELLA * 2.0 / TAMANO_CORONA)
+	_corona.material_override = resplandor
+	# El sombreador la gira hacia la cámara: que no se descarte vista de canto.
+	_corona.extra_cull_margin = TAMANO_CORONA
 	add_child(_corona)
 	_luz.omni_range = 60.0
 	_luz.omni_attenuation = 0.6
@@ -90,7 +105,7 @@ func mostrar(sistema: Dictionary, elegido: int) -> void:
 	_orbitas.clear()
 	var color := Color(Datos.textos.color_estrellas[sistema.tipo])
 	(_estrella.material_override as ShaderMaterial).set_shader_parameter("color", color)
-	_corona.material_override = _material_corona(color)
+	(_corona.material_override as ShaderMaterial).set_shader_parameter("color", color)
 	_luz.light_color = color
 	for i in sistema.planetas.size():
 		var p: Dictionary = sistema.planetas[i]
@@ -101,6 +116,7 @@ func mostrar(sistema: Dictionary, elegido: int) -> void:
 		_orbitas.append(orbita)
 		var mundo := Mundo.new()
 		mundo.preparar(p)
+		mundo.iluminar(color)
 		mundo.elegido = i == elegido
 		mundo.mover(_tiempo)
 		add_child(mundo)
@@ -111,8 +127,16 @@ func mostrar(sistema: Dictionary, elegido: int) -> void:
 		_id_sistema = sistema.id
 		_foco = Vector3.ZERO
 		_distancia_objetivo = _distancia_general
+		if not Ajustes.valores.menos_movimiento:
+			# La cámara llega desde más lejos.
+			_distancia = _distancia_general * 1.5
+		_crear_cinturon(ultima + 2.6)
 	elif elegido != _elegido:
 		_distancia_objetivo = DISTANCIA_MUNDO if elegido >= 0 else _distancia_general
+		if elegido >= 0:
+			# De lado a la estrella: el mundo queda iluminado y nada lo tapa.
+			var sitio := _mundos[elegido].position
+			_giro_objetivo = atan2(-sitio.x, -sitio.z) + ANGULO_MUNDO
 	_elegido = elegido
 
 
@@ -121,6 +145,9 @@ func _process(delta: float) -> void:
 	for mundo in _mundos:
 		mundo.mover(_tiempo)
 	_estrella.rotation.y = _tiempo * 0.08
+	if _cinturon:
+		_cinturon.rotation.y = _tiempo * 0.012
+	_temblor = maxf(_temblor - delta * 0.6, 0.0)
 	_actualizar_camara(1.0 - exp(-delta * 4.0))
 	_colocar_nombres()
 
@@ -143,8 +170,42 @@ func _unhandled_input(evento: InputEvent) -> void:
 	elif evento is InputEventMouseMotion and _pulsado:
 		_recorrido += evento.relative.length()
 		if _recorrido >= TOLERANCIA_CLIC:
+			_giro_objetivo = NAN
 			_giro -= evento.relative.x * 0.006
 			_altura = clampf(_altura + evento.relative.y * 0.005, 0.12, 1.3)
+
+
+## El mundo estalla. Quien llama decide cuándo mostrar el sistema de después.
+func destruir(indice: int) -> void:
+	add_child(Explosion.new(_mundos[indice]))
+	get_tree().create_timer(Explosion.GRIETAS, false).timeout.connect(func() -> void: _temblor = 1.0)
+
+
+## Algunos sistemas tienen un cinturón de asteroides más allá del último mundo.
+func _crear_cinturon(distancia: float) -> void:
+	if _cinturon:
+		_cinturon.queue_free()
+		_cinturon = null
+	var azar := RandomNumberGenerator.new()
+	azar.seed = Rng.hash_texto(_id_sistema)
+	if azar.randf() < 0.45:
+		return
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color("8d8274")
+	material.roughness = 1.0
+	_cinturon = MultiMeshInstance3D.new()
+	_cinturon.multimesh = MultiMesh.new()
+	_cinturon.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	_cinturon.multimesh.mesh = Mundo.roca(material)
+	_cinturon.multimesh.instance_count = ASTEROIDES
+	for i in ASTEROIDES:
+		var angulo := azar.randf() * TAU
+		var lejos := distancia + azar.randfn(0.0, 0.55)
+		var sitio := Vector3(cos(angulo) * lejos, azar.randfn(0.0, 0.16), sin(angulo) * lejos)
+		var giro := Basis.from_euler(Vector3(azar.randf(), azar.randf(), azar.randf()) * TAU)
+		var tamano := 0.03 + 0.09 * pow(azar.randf(), 3.0)
+		_cinturon.multimesh.set_instance_transform(i, Transform3D(giro.scaled(Vector3.ONE * tamano), sitio))
+	add_child(_cinturon)
 
 
 ## Mundo que hay bajo un punto de la pantalla, o -1.
@@ -196,29 +257,13 @@ func _actualizar_camara(suavidad: float) -> void:
 	var objetivo := _mundos[_elegido].position if _elegido >= 0 and _elegido < _mundos.size() else Vector3.ZERO
 	_foco = _foco.lerp(objetivo, suavidad)
 	_distancia = lerpf(_distancia, _distancia_objetivo, suavidad)
+	if not is_nan(_giro_objetivo):
+		_giro = lerp_angle(_giro, _giro_objetivo, suavidad * 0.7)
 	var direccion := Vector3(sin(_giro) * cos(_altura), sin(_altura), cos(_giro) * cos(_altura))
 	_camara.position = _foco + direccion * _distancia
 	_camara.look_at(_foco)
+	if _temblor > 0.0:
+		_camara.position += Vector3(randfn(0, 1), randfn(0, 1), randfn(0, 1)) * _temblor * _temblor * 0.09
 	# La barra de abajo es más alta que la de arriba.
 	_camara.v_offset = -_distancia * 0.03
 	_camara.h_offset = lerpf(_camara.h_offset, _distancia * lado, suavidad)
-
-
-static func _material_corona(color: Color) -> StandardMaterial3D:
-	var degradado := Gradient.new()
-	degradado.offsets = PackedFloat32Array([0.0, 0.26, 0.45, 1.0])
-	degradado.colors = PackedColorArray([Color(color, 0.7), Color(color, 0.5), Color(color, 0.13), Color(color, 0.0)])
-	var textura := GradientTexture2D.new()
-	textura.gradient = degradado
-	textura.fill = GradientTexture2D.FILL_RADIAL
-	textura.fill_from = Vector2(0.5, 0.5)
-	textura.fill_to = Vector2(1.0, 0.5)
-	textura.width = 256
-	textura.height = 256
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	material.albedo_texture = textura
-	return material

@@ -1,6 +1,8 @@
 class_name PantallaOpciones
 extends Ventana
 
+const TAMANOS := {"Normal": 1.0, "Grande": 1.12, "Muy grande": 1.25}
+
 
 func _construir() -> void:
 	color = Estilo.CIAN
@@ -11,7 +13,28 @@ func _construir() -> void:
 	_casilla("Pantalla completa (F11)", "pantalla_completa")
 	_casilla("Mostrar las batallas en 3D", "batallas")
 	_casilla("Tutorial en las partidas nuevas", "tutorial")
+	tarjeta("Accesibilidad", _accesibilidad)
 	boton("Listo", cerrada.emit)
+
+
+func _accesibilidad() -> void:
+	nota("Tamaño de los textos y los botones")
+	var fila := Estilo.fila()
+	for tamano: String in TAMANOS:
+		var opcion := Boton.new(tamano, _cambiar_y_redibujar.bind("tamano_texto", TAMANOS[tamano]), Estilo.CIAN)
+		if is_equal_approx(Ajustes.valores.tamano_texto, TAMANOS[tamano]):
+			opcion.add_theme_stylebox_override("normal", opcion.get_theme_stylebox("pressed"))
+		fila.add_child(opcion)
+	agregar(fila)
+	_casilla("Contraste alto", "contraste", _cambiar_y_redibujar)
+	_casilla("Menos movimiento, sin destellos ni sacudidas", "menos_movimiento")
+	nota("Los botones también se manejan con el teclado: Tab y las flechas eligen, Intro pulsa y Esc cierra.")
+
+
+func _cambiar_y_redibujar(clave: String, valor: Variant) -> void:
+	Ajustes.cambiar(clave, valor)
+	# La pantalla se rehace: se espera a que termine la pulsación.
+	juego.redibujar.call_deferred()
 
 
 func _volumen(nombre: String, clave: String) -> void:
@@ -24,9 +47,11 @@ func _volumen(nombre: String, clave: String) -> void:
 	agregar(barra)
 
 
-func _casilla(nombre: String, clave: String) -> void:
+func _casilla(nombre: String, clave: String, cambiar := Ajustes.cambiar) -> void:
 	var casilla := CheckBox.new()
 	casilla.text = nombre
 	casilla.button_pressed = Ajustes.valores[clave]
-	casilla.toggled.connect(func(activa: bool) -> void: Ajustes.cambiar(clave, activa))
+	casilla.toggled.connect(func(activa: bool) -> void:
+		Sonido.tocar("pulsar")
+		cambiar.call(clave, activa))
 	agregar(casilla)

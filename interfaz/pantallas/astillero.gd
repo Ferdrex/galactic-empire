@@ -8,7 +8,7 @@ func _construir() -> void:
 	encabezar("Astillero imperial", "%s recursos · %d naves · %s soldados" % [Util.abreviar(j.rec), j.flota, Util.abreviar(j.sold)])
 	agregar(Hangar.new(j))
 	tarjeta("Poder de combate", _poder, Estilo.ROJO)
-	nota("Mantener la flota, las tropas y los mundos cuesta %s rec por turno." % Util.abreviar(Imperio.gastos(j)))
+	nota("Mantener la flota, las tropas y los mundos cuesta %s recursos por turno." % Util.abreviar(Imperio.gastos(j)))
 	tarjeta("Naves", _ofertas.bind(Datos.reglas.ofertas_naves, juego.partida.comprar_naves, "naves", Estilo.CIAN))
 	tarjeta("Soldados", _ofertas.bind(Datos.reglas.ofertas_soldados, juego.partida.comprar_soldados, "soldados", Estilo.VERDE), Estilo.VERDE)
 
@@ -31,5 +31,5 @@ func _ofertas(ofertas: Array, comprar: Callable, que: String, tono: Color) -> vo
 		var cantidad: int = ofertas[i][0]
 		var costo: int = ofertas[i][1]
 		var unidad := que if cantidad > 1 else que.trim_suffix("s")
-		boton("+%s %s · %s rec" % [Util.abreviar(cantidad), unidad, Util.abreviar(costo)], juego.ordenar.bind(comprar.bind(i)), tono) \
+		boton("+%s %s · %s recursos" % [Util.abreviar(cantidad), unidad, Util.abreviar(costo)], juego.ordenar.bind(comprar.bind(i)), tono) \
 				.bloquear(juego.partida.jugador.rec < costo)

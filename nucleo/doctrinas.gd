@@ -39,14 +39,14 @@ static func impedimento(j: Dictionary, id: String) -> String:
 	if espera > 0:
 		return "La corte necesita %d ciclo%s para otra doctrina." % [espera, "" if espera == 1 else "s"]
 	if j.edicto and j.influencia < COSTO_INFLUENCIA and j.rec < COSTO_RECURSOS:
-		return "Hace falta 10 influencia o 900 rec para cambiar la doctrina."
+		return "Hace falta 10 influencia o 900 recursos para cambiar la doctrina."
 	return ""
 
 
 static func costo(j: Dictionary) -> String:
 	if not j.edicto:
 		return "sin costo"
-	return "%d influencia" % COSTO_INFLUENCIA if j.influencia >= COSTO_INFLUENCIA else "%d rec" % COSTO_RECURSOS
+	return "%d influencia" % COSTO_INFLUENCIA if j.influencia >= COSTO_INFLUENCIA else "%d recursos" % COSTO_RECURSOS
 
 
 static func promulgar(j: Dictionary, id: String) -> void:

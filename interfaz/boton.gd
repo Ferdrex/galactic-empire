@@ -16,7 +16,7 @@ func _init(texto: String, accion: Callable, color := Estilo.DORADO, detalle := "
 	add_theme_stylebox_override("hover", Estilo.caja(Color(color, 0.14), Color(color, 0.85), 8, 6))
 	add_theme_stylebox_override("pressed", Estilo.caja(Color(color, 0.26), color, 8, 6))
 	add_theme_stylebox_override("disabled", Estilo.caja(Color(Estilo.ELEVADO, 0.4), Color(Estilo.BORDE, 0.6), 8, 6))
-	add_theme_stylebox_override("focus", Estilo.caja(Color.TRANSPARENT, Color(color, 0.9), 8, 6))
+	add_theme_stylebox_override("focus", Estilo.caja(Color.TRANSPARENT, Color(color, 0.9), 8, 6, 2))
 
 	var columna := Estilo.columna(1)
 	columna.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -28,6 +28,10 @@ func _init(texto: String, accion: Callable, color := Estilo.DORADO, detalle := "
 	if detalle:
 		_detalle = _linea(Estilo.etiqueta(detalle, Estilo.APAGADO, 13))
 		columna.add_child(_detalle)
+	mouse_entered.connect(func() -> void:
+		if not disabled:
+			Sonido.tocar("pasar"))
+	pressed.connect(Sonido.tocar.bind("pulsar"))
 	pressed.connect(accion)
 
 
