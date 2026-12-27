@@ -30,6 +30,8 @@ var con_nombres := true
 
 var _tiempo := 0.0
 var _mundos: Array[Mundo] = []
+## Resumen de los datos con los que se hizo cada mundo.
+var _huellas: Array[int] = []
 var _orbitas: Array[MeshInstance3D] = []
 var _elegido := -1
 var _id_sistema := ""
@@ -47,7 +49,9 @@ var _pulsado := false
 var _recorrido := 0.0
 var _estrella := MeshInstance3D.new()
 var _corona := MeshInstance3D.new()
-var _luz := OmniLight3D.new()
+var _color := Color.WHITE
+var _iluminacion := Iluminacion.de_sistema()
+var _piedra := StandardMaterial3D.new()
 var _cinturon: MultiMeshInstance3D
 var _temblor := 0.0
 var _ambiente := Environment.new()
@@ -62,9 +66,8 @@ func _ready() -> void:
 	cielo.radiance_size = Sky.RADIANCE_SIZE_32
 	_ambiente.background_mode = Environment.BG_SKY
 	_ambiente.sky = cielo
-	_ambiente.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_ambiente.ambient_light_color = Color("8fa3c8")
-	_ambiente.ambient_light_energy = 0.12
+	_ambiente.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	_ambiente.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	_ambiente.glow_hdr_threshold = 0.95
 	_ambiente.glow_intensity = 0.6
 	var entorno := WorldEnvironment.new()
@@ -89,10 +92,8 @@ func _ready() -> void:
 	# El sombreador la gira hacia la cámara: que no se descarte vista de canto.
 	_corona.extra_cull_margin = TAMANO_CORONA
 	add_child(_corona)
-	_luz.omni_range = 60.0
-	_luz.omni_attenuation = 0.6
-	_luz.light_energy = 2.5
-	add_child(_luz)
+	_piedra.albedo_color = Color("8d8274")
+	_piedra.roughness = 1.0
 	_camara.fov = 48.0
 	add_child(_camara)
 	_actualizar_camara(1.0)
@@ -100,14 +101,19 @@ func _ready() -> void:
 
 ## Muestra el sistema. Si es el mismo de antes, conserva la cámara.
 func mostrar(sistema: Dictionary, elegido: int) -> void:
-	for nodo: Node in _mundos + _orbitas:
-		nodo.queue_free()
-	_mundos.clear()
+	for orbita in _orbitas:
+		orbita.queue_free()
 	_orbitas.clear()
+	# Los mundos que siguen igual se conservan: rehacerlos en cada orden detenía el juego.
+	var anteriores := _mundos
+	var huellas_anteriores := _huellas
+	_mundos = []
+	_huellas = []
 	var color := Color(Datos.textos.color_estrellas[sistema.tipo])
 	(_estrella.material_override as ShaderMaterial).set_shader_parameter("color", color)
 	(_corona.material_override as ShaderMaterial).set_shader_parameter("color", color)
-	_luz.light_color = color
+	_color = color
+	_iluminacion.color_estrella(color)
 	for i in sistema.planetas.size():
 		var p: Dictionary = sistema.planetas[i]
 		var tono := Color(Datos.textos.color_estados[p.estado]) if p.estado else Color("8a7a4a")
@@ -115,13 +121,26 @@ func mostrar(sistema: Dictionary, elegido: int) -> void:
 		var orbita := Mundo.anillo(p.orbitRadius - 0.018, p.orbitRadius + 0.018, tono, opacidad)
 		add_child(orbita)
 		_orbitas.append(orbita)
-		var mundo := Mundo.new()
-		mundo.preparar(p)
-		mundo.iluminar(color)
+		var huella := p.hash()
+		var mundo: Mundo
+		if sistema.id == _id_sistema and i < anteriores.size() and huellas_anteriores[i] == huella:
+			mundo = anteriores[i]
+			anteriores[i] = null
+			mundo.datos = p
+			mundo.show()
+		else:
+			mundo = Mundo.new()
+			mundo.preparar(p)
+			mundo.iluminar(color)
+			_iluminacion.aplicar(mundo)
+			add_child(mundo)
 		mundo.elegido = i == elegido
 		mundo.mover(_tiempo)
-		add_child(mundo)
 		_mundos.append(mundo)
+		_huellas.append(huella)
+	for mundo in anteriores:
+		if mundo:
+			mundo.queue_free()
 	var ultima: float = sistema.planetas.reduce(func(m: float, p: Dictionary) -> float: return maxf(m, p.orbitRadius), 0.0)
 	_distancia_general = clampf(ultima * 1.9, DISTANCIA_INICIAL, DISTANCIA_MAXIMA)
 	if sistema.id != _id_sistema:
@@ -139,6 +158,11 @@ func mostrar(sistema: Dictionary, elegido: int) -> void:
 			var sitio := _mundos[elegido].position
 			_giro_objetivo = atan2(-sitio.x, -sitio.z) + ANGULO_MUNDO
 	_elegido = elegido
+
+
+## Coloca un objeto donde la cámara lo ve, para que se dibuje durante la carga.
+func enfocar_para_cargar(nodo: Node3D) -> void:
+	nodo.position = _camara.position - _camara.basis.z * 8.0
 
 
 func _process(delta: float) -> void:
@@ -178,9 +202,11 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 
 ## El mundo estalla. Quien llama decide cuándo mostrar el sistema de después.
-func destruir(indice: int) -> void:
-	add_child(Explosion.new(_mundos[indice]))
-	get_tree().create_timer(Explosion.GRIETAS, false).timeout.connect(func() -> void: _temblor = 1.0)
+func destruir(indice: int, desde := 0.0) -> Explosion:
+	var explosion := Explosion.new(_mundos[indice], _color, desde)
+	explosion.estallido.connect(func() -> void: _temblor = 1.0)
+	add_child(explosion)
+	return explosion
 
 
 ## Algunos sistemas tienen un cinturón de asteroides más allá del último mundo.
@@ -192,13 +218,10 @@ func _crear_cinturon(distancia: float) -> void:
 	azar.seed = Rng.hash_texto(_id_sistema)
 	if azar.randf() < 0.45:
 		return
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("8d8274")
-	material.roughness = 1.0
 	_cinturon = MultiMeshInstance3D.new()
 	_cinturon.multimesh = MultiMesh.new()
 	_cinturon.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	_cinturon.multimesh.mesh = Mundo.roca(material)
+	_cinturon.multimesh.mesh = Mundo.roca(_iluminacion.material(_piedra))
 	_cinturon.multimesh.instance_count = ASTEROIDES
 	for i in ASTEROIDES:
 		var angulo := azar.randf() * TAU

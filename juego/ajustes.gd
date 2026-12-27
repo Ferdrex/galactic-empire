@@ -21,7 +21,10 @@ static func cargar() -> void:
 	var archivo := ConfigFile.new()
 	if archivo.load(ruta) == OK:
 		for clave: String in valores:
-			valores[clave] = archivo.get_value("ajustes", clave, valores[clave])
+			var valor: Variant = archivo.get_value("ajustes", clave, valores[clave])
+			# Un archivo tocado a mano puede traer cualquier cosa.
+			if typeof(valor) == typeof(valores[clave]):
+				valores[clave] = valor
 	_aplicar()
 
 

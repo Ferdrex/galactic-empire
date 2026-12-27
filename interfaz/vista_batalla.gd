@@ -59,7 +59,8 @@ func _process(_delta: float) -> void:
 
 
 func _gui_input(evento: InputEvent) -> void:
-	if evento is InputEventMouseButton and evento.pressed:
+	accept_event()
+	if Ventana.es_clic(evento):
 		terminada.emit()
 
 
