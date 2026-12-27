@@ -77,6 +77,9 @@ jobs:
           7z x Godot_v4.8-stable_win64.exe.zip
           godot="$PWD/Godot_v4.8-stable_win64_console.exe"
           "$godot" --headless --path proyecto --import
+          printf '[rendering]\nshader_compiler/shader_cache/enabled=false\n' > proyecto/override.cfg
+          timeout 600 "$godot" --path proyecto --audio-driver Dummy -s pruebas/compilacion.gd
+          rm proyecto/override.cfg
           timeout 900 "$godot" --path proyecto --audio-driver Dummy -s pruebas/comprobar_interfaz.gd | tee pantallas.log
           grep "Todo correcto" pantallas.log
       - name: Uso continuado, con mundos destruidos y batallas
