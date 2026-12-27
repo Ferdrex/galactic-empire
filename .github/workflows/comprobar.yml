@@ -79,6 +79,10 @@ jobs:
           "$godot" --headless --path proyecto --import
           timeout 900 "$godot" --path proyecto --audio-driver Dummy -s pruebas/comprobar_interfaz.gd | tee pantallas.log
           grep "Todo correcto" pantallas.log
+      - name: Uso continuado, con mundos destruidos y batallas
+        run: |
+          timeout 1500 ./Godot_v4.8-stable_win64_console.exe --path proyecto --resolution 640x360 --audio-driver Dummy -s pruebas/resistencia.gd | tee resistencia.log
+          grep "Todo correcto" resistencia.log
 
   mac:
     name: Abrir en Mac
