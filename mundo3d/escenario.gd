@@ -10,6 +10,8 @@ func _init() -> void:
 	stretch = true
 	espacio.own_world_3d = true
 	espacio.msaa_3d = Ajustes.suavizado()
+	# Con gráficos ligeros, los modelos pasan antes a sus versiones con menos triángulos.
+	espacio.mesh_lod_threshold = 4.0 if Ajustes.valores.graficos_ligeros else 1.0
 	add_child(espacio)
 	espacio.add_child(camara)
 

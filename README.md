@@ -24,6 +24,7 @@ En **Opciones** se puede agrandar el texto, subir el contraste y quitar destello
 - `assets/`: modelos, audio, tipografía y cinemática
 - `herramientas/sonidos.py`: genera los sonidos de botones y avisos
 - `herramientas/texturas.py`: genera el ruido y la nebulosa que leen los sombreadores
+- `herramientas/modelos/`: modela, texturiza y anima las naves y los soldados con Blender
 - `pruebas/`: comprobaciones automáticas
 - `originales/`: imágenes de la primera versión que el juego no usa; Godot no las importa
 
@@ -45,6 +46,19 @@ que no vuelven los errores ya corregidos.
 
 `comprobar_interfaz.gd` sigue el tutorial, gana una partida pulsando los botones y después pulsa al azar por todas las pantallas.
 
+## Modelos 3D
+
+Naves y soldados salen de guiones de Blender, así que se cambian editando sus medidas o colores y volviendo a crearlos:
+
+```
+pip install bpy==5.3.1 numpy pillow
+python3 herramientas/modelos/naves.py imperial_acorazado
+python3 herramientas/modelos/soldados.py imperio
+```
+
+Sin nombre los crean todos. Con `--vista carpeta` guardan imágenes de control en vez de tocar `assets/models/`. Los
+colores de las naves están en `datos/colores.json`; los de los soldados, en `soldados.py`.
+
 ## Crear los ejecutables
 
 Con las plantillas de exportación de Godot 4.8 instaladas (**Editor > Administrar plantillas de exportación**):
@@ -60,8 +74,7 @@ Los ejecutables no llevan firma de pago, así que Windows y Mac avisan la primer
 
 ## Licencias
 
-- Nueve cascos de nave parten de [3D Spaceships Pack](https://opengameart.org/content/3d-spaceships-pack), de mehrasaur (CC0)
-- Los soldados se modelaron en Blender con ayuda de Claude
+- Las naves y los soldados se modelaron en Blender con ayuda de Claude (`herramientas/modelos/`)
 - La música se generó con Gemini, de Google
 - Cinzel, de The Cinzel Project Authors (SIL Open Font 1.1)
 - Godot Engine (MIT). El juego muestra su licencia en **Créditos**
