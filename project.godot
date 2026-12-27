@@ -4,7 +4,7 @@ config_version=5
 
 config/name="Trono de Nebulae"
 config/description="Estrategia por turnos: explora, pacta y gobierna un imperio galáctico."
-config/version="1.0.1"
+config/version="1.0.2"
 ; Carpeta de siempre, para que el cambio de nombre no pierda las partidas guardadas.
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/Galactic Empire"

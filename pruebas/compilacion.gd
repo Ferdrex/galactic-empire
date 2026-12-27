@@ -1,7 +1,8 @@
 extends SceneTree
 ## Mide cuánto tarda la tarjeta gráfica en preparar cada tipo de objeto la primera vez.
-## Hay que lanzarla sin la caché de sombreadores (override.cfg con
-## rendering/shader_compiler/shader_cache/enabled=false).
+## Hay que lanzarla sin la caché de sombreadores: con override.cfg
+## (rendering/shader_compiler/shader_cache/enabled=false) y, en Windows, con una
+## carpeta de datos nueva, porque ANGLE guarda ahí la suya.
 ##
 ##   godot --path . --audio-driver Dummy -s pruebas/compilacion.gd
 
@@ -22,29 +23,20 @@ func _probar() -> void:
 	camara.position.z = 6.0
 	escena.add_child(camara)
 	await _medir("cámara", escena, func() -> Node: return Node3D.new())
-	var luz := OmniLight3D.new()
-	luz.position = Vector3(3, 3, 3)
-	luz.omni_range = 60.0
-	var gris := StandardMaterial3D.new()
+	var gris := Iluminacion.de_sistema().material(StandardMaterial3D.new())
 	await _medir("plano sin luz", escena, func() -> Node: return Mundo.esfera(1.0, Mundo.plano(Color.RED, 1.0)))
 	await _medir("plano transparente", escena, func() -> Node: return Mundo.esfera(1.0, Mundo.plano(Color.RED, 0.5)))
-	await _medir("estándar sin luces", escena, func() -> Node: return Mundo.esfera(1.0, gris))
-	escena.add_child(luz)
-	await _medir("estándar con omni", escena, func() -> Node: return Mundo.esfera(1.0, gris))
+	await _medir("iluminado", escena, func() -> Node: return Mundo.esfera(1.0, gris))
 	for par: Array in [["mundo", Mundo.SOMBREADOR], ["atmósfera", Mundo.SOMBREADOR_ATMOSFERA], ["aro", Mundo.SOMBREADOR_ANILLO],
 			["estrella", SistemaSolar.SOMBREADOR_ESTRELLA], ["corona", SistemaSolar.SOMBREADOR_CORONA]]:
 		var material := ShaderMaterial.new()
 		material.shader = par[1]
 		await _medir(par[0], escena, func() -> Node: return Mundo.esfera(1.0, material))
 	await _medir("rocas repetidas", escena, _rocas.bind(gris))
-	var fuego := StandardMaterial3D.new()
-	fuego.emission_enabled = true
-	await _medir("brasas repetidas", escena, _rocas.bind(fuego))
-	var otra := luz.duplicate()
-	escena.add_child(otra)
-	await _medir("brasas con dos luces", escena, _rocas.bind(fuego))
-	await _medir("nave", escena, func() -> Node: return Modelos.nave(0, "imperial", "a"))
-	await _medir("nave alienígena", escena, func() -> Node: return Modelos.nave(0, "alienigena", "a"))
+	await _medir("nave", escena, func() -> Node:
+		var nave := Modelos.nave(0, "imperial", "a")
+		Iluminacion.de_sistema().aplicar(nave)
+		return nave)
 	await _medir("nombre", escena, func() -> Node:
 		var nombre := Label3D.new()
 		nombre.text = "Trono"
@@ -72,7 +64,8 @@ func _rocas(material: Material) -> Node:
 	rocas.multimesh = MultiMesh.new()
 	rocas.multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	rocas.multimesh.mesh = Mundo.roca(material)
-	rocas.multimesh.instance_count = 3
+	rocas.multimesh.instance_count = 1
+	rocas.multimesh.set_instance_transform(0, Transform3D.IDENTITY)
 	return rocas
 
 

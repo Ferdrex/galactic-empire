@@ -25,6 +25,7 @@ func _probar() -> void:
 	Ajustes.ruta = carpeta + "_ajustes.cfg"
 	_juego = (load("res://juego/juego.tscn") as PackedScene).instantiate()
 	_juego.carpeta = carpeta
+	_juego.con_carga = false
 	root.add_child(_juego)
 	await process_frame
 	var vistas := {}

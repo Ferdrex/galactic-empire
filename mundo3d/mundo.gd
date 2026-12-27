@@ -12,6 +12,8 @@ const CON_FLOTA := ["anexado", "invadido"]
 ## Técnica a partir de la cual un pueblo tiene naves en órbita.
 const TECNICA_ESPACIAL := 4
 
+static var _polvo_lunar: StandardMaterial3D
+
 var datos: Dictionary
 var radio := 1.0
 var elegido := false:
@@ -159,10 +161,11 @@ func sitio_nombre(camara: Camera3D) -> Rect2:
 
 func _crear_luna(i: int) -> void:
 	var eje := Node3D.new()
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("c8c2b4")
-	material.roughness = 0.9
-	var luna := esfera(0.12 + i * 0.03, material)
+	if not _polvo_lunar:
+		_polvo_lunar = StandardMaterial3D.new()
+		_polvo_lunar.albedo_color = Color("c8c2b4")
+		_polvo_lunar.roughness = 0.9
+	var luna := esfera(0.12 + i * 0.03, _polvo_lunar)
 	luna.position = Vector3(radio * (1.75 + i * 0.35), 0.1 * i, 0.0)
 	eje.add_child(luna)
 	_lunas.add_child(eje)

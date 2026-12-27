@@ -25,6 +25,8 @@ func _probar() -> void:
 	_juego = (load("res://juego/juego.tscn") as PackedScene).instantiate()
 	_juego.carpeta = CARPETA
 	root.add_child(_juego)
+	while not _juego._menu.visible:
+		await process_frame
 	await _medir("menú", 1.0)
 	var nodos := 0
 	for vuelta in vueltas:

@@ -38,6 +38,8 @@ static var _pantallas := {
 var carpeta := Guardado.CARPETA
 var partida: Partida
 var ranura := 1
+## Las pruebas sin dibujo no tienen nada que preparar.
+var con_carga := DisplayServer.get_name() != "headless"
 var pantalla := ""
 
 var _ventana: Ventana
@@ -70,6 +72,13 @@ func _ready() -> void:
 	add_child(_sonido)
 	_vista.mundo_elegido.connect(elegir_mundo)
 	_crear_interfaz()
+	if con_carga:
+		var carga := Precarga.new(_vista)
+		_interfaz.add_child(carga)
+		_menu.hide()
+		_barra.hide()
+		_tutorial.hide()
+		await carga.empezar()
 	volver_al_menu()
 	var reloj := Timer.new()
 	reloj.timeout.connect(func() -> void:
@@ -569,7 +578,7 @@ func _input(evento: InputEvent) -> void:
 
 
 func _unhandled_key_input(evento: InputEvent) -> void:
-	if not evento.is_pressed() or evento.is_echo():
+	if not evento.is_pressed() or evento.is_echo() or not (partida or _menu.visible):
 		return
 	var tecla := (evento as InputEventKey).keycode
 	if tecla == KEY_F11:
