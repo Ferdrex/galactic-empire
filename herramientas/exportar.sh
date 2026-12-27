@@ -10,6 +10,6 @@ mkdir -p export/windows export/linux
 for sistema in Windows Linux macOS; do
 	"$godot" --headless --path . --export-release "$sistema"
 done
-(cd export/windows && zip -q ../SpaceEmpireOrigins-windows.zip SpaceEmpireOrigins.exe)
-(cd export && tar -czf SpaceEmpireOrigins-linux.tar.gz -C linux SpaceEmpireOrigins.x86_64)
+(cd export/windows && zip -q ../TronoDeNebulae-windows.zip TronoDeNebulae.exe)
+(cd export && tar -czf TronoDeNebulae-linux.tar.gz -C linux TronoDeNebulae.x86_64)
 ls -l export

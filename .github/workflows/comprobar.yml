@@ -56,15 +56,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: ejecutables
-      - run: 7z x SpaceEmpireOrigins-windows.zip
+      - run: 7z x TronoDeNebulae-windows.zip
       - name: Sin gráficos
         run: |
-          timeout 120 ./SpaceEmpireOrigins.exe --headless --log-file "$PWD/juego.log" --quit-after 600
+          timeout 120 ./TronoDeNebulae.exe --headless --log-file "$PWD/juego.log" --quit-after 600
           cat juego.log
           ! grep -E "SCRIPT ERROR|Failed" juego.log
       - name: Con gráficos
         run: |
-          timeout 240 ./SpaceEmpireOrigins.exe --audio-driver Dummy --log-file "$PWD/grafico.log" --quit-after 120 || echo "salida $?"
+          timeout 240 ./TronoDeNebulae.exe --audio-driver Dummy --log-file "$PWD/grafico.log" --quit-after 120 || echo "salida $?"
           cat grafico.log
           ! grep "SCRIPT ERROR" grafico.log
 
@@ -76,15 +76,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: ejecutables
-      - run: unzip -q SpaceEmpireOrigins-mac.zip
-      - run: codesign --verify --deep --verbose=2 "Space Empire Origins.app"
+      - run: unzip -q TronoDeNebulae-mac.zip
+      - run: codesign --verify --deep --verbose=2 "Trono de Nebulae.app"
       - name: Sin gráficos
         run: |
-          "Space Empire Origins.app/Contents/MacOS/Space Empire Origins" --headless --log-file "$PWD/juego.log" --quit-after 600
+          "Trono de Nebulae.app/Contents/MacOS/Trono de Nebulae" --headless --log-file "$PWD/juego.log" --quit-after 600
           cat juego.log
           ! grep -E "SCRIPT ERROR|Failed" juego.log
       - name: Con gráficos
         run: |
-          "Space Empire Origins.app/Contents/MacOS/Space Empire Origins" --audio-driver Dummy --log-file "$PWD/grafico.log" --quit-after 120 || echo "salida $?"
+          "Trono de Nebulae.app/Contents/MacOS/Trono de Nebulae" --audio-driver Dummy --log-file "$PWD/grafico.log" --quit-after 120 || echo "salida $?"
           cat grafico.log
           ! grep "SCRIPT ERROR" grafico.log

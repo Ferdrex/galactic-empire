@@ -14,9 +14,9 @@ func _init(juego: Juego) -> void:
 	add_child(columna)
 	columna.add_child(_texto(Estilo.titulo("FERDREX GAMES STUDIOS", Color(Estilo.DORADO, 0.8), 14)))
 	var tamano: float = 1.0 / Ajustes.valores.tamano_texto
-	columna.add_child(_texto(Estilo.titulo("SPACE EMPIRE", Estilo.DORADO, roundi(64 * tamano))))
-	columna.add_child(_texto(Estilo.titulo("ORIGINS", Estilo.CIAN, roundi(40 * tamano))))
-	columna.add_child(_texto(Estilo.etiqueta("Cada mundo es un lugar que podrías recordar", Estilo.APAGADO, 16)))
+	columna.add_child(_texto(Estilo.titulo("TRONO DE", Estilo.DORADO, roundi(44 * tamano))))
+	columna.add_child(_texto(Estilo.titulo("NEBULAE", Estilo.DORADO, roundi(76 * tamano))))
+	columna.add_child(_texto(Estilo.etiqueta("El despertar del imperio", Estilo.APAGADO, 16)))
 	var hueco := Control.new()
 	hueco.custom_minimum_size.y = 12
 	columna.add_child(hueco)

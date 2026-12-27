@@ -2,8 +2,8 @@ config_version=5
 
 [application]
 
-config/name="Space Empire Origins"
-config/description="Estrategia por turnos: gobierna un imperio desde el Trono de Nebulae."
+config/name="Trono de Nebulae"
+config/description="Estrategia por turnos: explora, pacta y gobierna un imperio galáctico."
 config/version="1.0.0"
 ; Carpeta de siempre, para que el cambio de nombre no pierda las partidas guardadas.
 config/use_custom_user_dir=true
