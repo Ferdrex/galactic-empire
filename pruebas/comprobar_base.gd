@@ -13,8 +13,8 @@ var _fallos := 0
 
 
 func _initialize() -> void:
-	_modelos("res://assets/models/ships", 12, ["Idle", "Thrust"])
-	_modelos("res://assets/models/troops", 6, ["Idle"])
+	_modelos("res://assets/models/ships", 13, ["Idle"])
+	_modelos("res://assets/models/troops", 5, ["Idle", "Atacar", "Caminar", "Morir", "Guardia"])
 	var pistas := _listar("res://assets/audio", ["mp3", "ogg"])
 	_exigir(pistas.size() == 8, "8 pistas de audio (hay %d)" % pistas.size())
 	for ruta in pistas:
@@ -61,7 +61,7 @@ func _listar(carpeta: String, extensiones: Array[String]) -> Array[String]:
 
 
 func _modelos(carpeta: String, cantidad: int, animaciones: Array[String]) -> void:
-	var rutas := _listar(carpeta, ["glb"])
+	var rutas := _listar(carpeta, ["gltf"])
 	_exigir(rutas.size() == cantidad, "%d modelos en %s (hay %d)" % [cantidad, carpeta, rutas.size()])
 	for ruta in rutas:
 		var escena := load(ruta) as PackedScene

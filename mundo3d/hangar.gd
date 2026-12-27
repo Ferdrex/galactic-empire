@@ -34,7 +34,7 @@ func _init(j: Dictionary) -> void:
 		var soldado := Modelos.soldado("imperio-soldado")
 		soldado.scale = Vector3.ONE * 0.62
 		soldado.position = Vector3((i / 2 + 1) * 0.62 * (1 if i % 2 else -1), 0.0, 1.9 + (i % 4) / 2 * 0.6)
-		Modelos.animar(soldado, "Idle")
+		Modelos.animar(soldado, "Guardia")
 		espacio.add_child(soldado)
 
 

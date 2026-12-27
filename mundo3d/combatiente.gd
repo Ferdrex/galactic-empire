@@ -9,6 +9,8 @@ const VIDA_FOGONAZO := 0.1
 const VIDA_RAYO := 0.28
 const VELOCIDAD_RAYO := 16.0
 const HUIDA := 1.6
+## Lo que tarda en encararse el arma dentro de la animación Atacar.
+const APUNTADO := 0.22
 
 enum Estado { AVANCE, LUCHA, HUIDA, CAIDO }
 
@@ -23,9 +25,12 @@ var llegada := 0.0
 
 var _estado := -1
 var _cuerpo: Node3D
+## Punta del arma, de donde sale el disparo.
+var _boca: Node3D
 var _fogonazo := MeshInstance3D.new()
 var _rayo := MeshInstance3D.new()
 var _siguiente_disparo := 0.0
+var _aprieta_gatillo := INF
 var _ultimo_disparo := -INF
 var _inicio_huida: Vector3
 
@@ -33,6 +38,7 @@ var _inicio_huida: Vector3
 func _init(modelo: String, color_disparo: Color) -> void:
 	_cuerpo = Modelos.soldado(modelo)
 	add_child(_cuerpo)
+	_boca = _cuerpo.find_child("Boca")
 	var forma := BoxMesh.new()
 	forma.size = Vector3(0.7, 0.035, 0.035)
 	var material := StandardMaterial3D.new()
@@ -69,6 +75,8 @@ func actualizar(tiempo: float) -> void:
 			position = _inicio_huida.lerp(origen + (origen - puesto), minf(1.0, (tiempo - huye) / HUIDA))
 		Estado.LUCHA:
 			if tiempo >= _siguiente_disparo:
+				_apuntar(tiempo)
+			if tiempo >= _aprieta_gatillo:
 				_disparar(tiempo)
 	var desde_disparo := tiempo - _ultimo_disparo
 	_fogonazo.visible = desde_disparo < VIDA_FOGONAZO
@@ -78,6 +86,7 @@ func actualizar(tiempo: float) -> void:
 
 func _empezar(tiempo: float) -> void:
 	_cuerpo.rotation.y = PI / 2.0 * sentido
+	_aprieta_gatillo = INF
 	match _estado:
 		Estado.AVANCE:
 			Modelos.animar(_cuerpo, "Caminar")
@@ -94,12 +103,17 @@ func _empezar(tiempo: float) -> void:
 			caida.emit()
 
 
-func _disparar(tiempo: float) -> void:
+func _apuntar(tiempo: float) -> void:
 	var reproductor := Modelos.animador(_cuerpo)
 	reproductor.stop()
 	reproductor.play("Atacar", 0.1)
 	reproductor.queue("Idle")
-	_ultimo_disparo = tiempo
+	_aprieta_gatillo = tiempo + APUNTADO
 	_siguiente_disparo = tiempo + reproductor.get_animation("Atacar").length + randf_range(0.5, 1.4)
-	_fogonazo.position = Vector3(sentido * 0.9, 1.15, 0.0)
+
+
+func _disparar(tiempo: float) -> void:
+	_aprieta_gatillo = INF
+	_ultimo_disparo = tiempo
+	_fogonazo.position = to_local(_boca.global_position)
 	disparo.emit()

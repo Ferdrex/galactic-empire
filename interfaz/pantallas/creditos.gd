@@ -5,11 +5,8 @@ extends Ventana
 func _construir() -> void:
 	encabezar("Créditos", "Versión %s" % ProjectSettings.get_setting("application/config/version"))
 	parrafo("Un juego de Ferdrex Games Studios.")
-	tarjeta("Naves", func() -> void:
-		parrafo("Nueve cascos parten de «3D Spaceships Pack», de mehrasaur.", Estilo.TEXTO, 14)
-		nota("Dominio público (CC0), publicado en itch.io."))
-	tarjeta("Soldados", func() -> void:
-		parrafo("Modelados en Blender con ayuda de Claude.", Estilo.TEXTO, 14))
+	tarjeta("Naves y soldados", func() -> void:
+		parrafo("Hechos en Blender con ayuda de Claude.", Estilo.TEXTO, 14))
 	tarjeta("Música", func() -> void:
 		parrafo("Generada con Gemini, de Google.", Estilo.TEXTO, 14))
 	tarjeta("Cinemática", func() -> void:
