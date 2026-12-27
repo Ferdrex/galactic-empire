@@ -23,7 +23,7 @@ var llegada := 0.0
 
 var _estado := -1
 var _cuerpo: Node3D
-var _fogonazo := OmniLight3D.new()
+var _fogonazo := MeshInstance3D.new()
 var _rayo := MeshInstance3D.new()
 var _siguiente_disparo := 0.0
 var _ultimo_disparo := -INF
@@ -41,9 +41,13 @@ func _init(modelo: String, color_disparo: Color) -> void:
 	forma.material = material
 	_rayo.mesh = forma
 	add_child(_rayo)
-	_fogonazo.light_color = color_disparo
-	_fogonazo.omni_range = 3.0
-	_fogonazo.light_energy = 2.0
+	var bola := SphereMesh.new()
+	bola.radius = 0.07
+	bola.height = 0.14
+	bola.radial_segments = 10
+	bola.rings = 5
+	bola.material = material
+	_fogonazo.mesh = bola
 	add_child(_fogonazo)
 
 

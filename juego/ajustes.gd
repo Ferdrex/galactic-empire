@@ -13,6 +13,7 @@ static var valores := {
 	"tamano_texto": 1.0,
 	"contraste": false,
 	"menos_movimiento": false,
+	"graficos_ligeros": false,
 }
 
 
@@ -20,7 +21,10 @@ static func cargar() -> void:
 	var archivo := ConfigFile.new()
 	if archivo.load(ruta) == OK:
 		for clave: String in valores:
-			valores[clave] = archivo.get_value("ajustes", clave, valores[clave])
+			var valor: Variant = archivo.get_value("ajustes", clave, valores[clave])
+			# Un archivo tocado a mano puede traer cualquier cosa.
+			if typeof(valor) == typeof(valores[clave]):
+				valores[clave] = valor
 	_aplicar()
 
 
@@ -33,9 +37,15 @@ static func cambiar(clave: String, valor: Variant) -> void:
 	archivo.save(ruta)
 
 
+static func suavizado() -> Viewport.MSAA:
+	return Viewport.MSAA_DISABLED if valores.graficos_ligeros else Viewport.MSAA_2X
+
+
 static func _aplicar() -> void:
 	Estilo.contrastar(valores.contraste)
-	(Engine.get_main_loop() as SceneTree).root.content_scale_factor = valores.tamano_texto
+	var raiz := (Engine.get_main_loop() as SceneTree).root
+	raiz.content_scale_factor = valores.tamano_texto
+	raiz.msaa_3d = suavizado()
 	AudioServer.set_bus_mute(0, valores.silencio)
 	for clave: String in ["musica", "efectos"]:
 		var canal := AudioServer.get_bus_index(clave)

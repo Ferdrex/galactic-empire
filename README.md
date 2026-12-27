@@ -23,6 +23,7 @@ En **Opciones** se puede agrandar el texto, subir el contraste y quitar destello
 - `datos/`: textos, precios, colores y sucesos que se pueden editar sin tocar el código
 - `assets/`: modelos, audio, tipografía y cinemática
 - `herramientas/sonidos.py`: genera los sonidos de botones y avisos
+- `herramientas/texturas.py`: genera el ruido y la nebulosa que leen los sombreadores
 - `pruebas/`: comprobaciones automáticas
 - `originales/`: imágenes de la primera versión que el juego no usa; Godot no las importa
 
@@ -39,6 +40,11 @@ godot --headless --path . -s pruebas/comprobar_interfaz.gd
 
 `comprobar_reglas.gd` juega partidas enteras y comprueba que las cinco victorias son posibles, que duran lo previsto y
 que no vuelven los errores ya corregidos.
+
+Para buscar cierres y parones hay otras tres. `mono.gd` pulsa botones y teclas al azar sin esperar a nada. `resistencia.gd`
+destruye mundos y ve batallas con el dibujo encendido. `compilacion.gd` mide cuánto tarda la tarjeta gráfica en preparar
+cada efecto: los materiales con luces de Godot tardan demasiado en gráficas integradas, así que la luz la pone
+`mundo3d/iluminacion.gd` y todo lo que se dibuja pasa antes por `juego/precarga.gd`.
 
 `comprobar_base.gd` revisa los archivos y que los textos lleven sus tildes.
 

@@ -29,6 +29,7 @@ func _probar() -> void:
 	Ajustes.ruta = _carpeta + "_ajustes.cfg"
 	var juego: Juego = (load("res://juego/juego.tscn") as PackedScene).instantiate()
 	juego.carpeta = _carpeta
+	juego.con_carga = false
 	for ranura in range(1, Guardado.RANURAS + 1):
 		Guardado.borrar(ranura, _carpeta)
 	root.add_child(juego)

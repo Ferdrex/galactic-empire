@@ -4,13 +4,15 @@ config_version=5
 
 config/name="Trono de Nebulae"
 config/description="Estrategia por turnos: explora, pacta y gobierna un imperio galáctico."
-config/version="1.0.0"
+config/version="1.0.2"
 ; Carpeta de siempre, para que el cambio de nombre no pierda las partidas guardadas.
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/Galactic Empire"
 config/custom_user_dir_name.linux="godot/app_userdata/Galactic Empire"
+; El registro llega entero al disco aunque el juego se cierre de golpe.
+run/flush_stdout_on_print=true
 run/main_scene="res://juego/juego.tscn"
-config/features=PackedStringArray("4.8", "Forward Plus")
+config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icono.svg"
 boot_splash/bg_color=Color(0.027, 0.024, 0.047, 1)
 boot_splash/show_image=false
@@ -24,5 +26,16 @@ window/stretch/aspect="expand"
 
 [rendering]
 
-anti_aliasing/quality/msaa_3d=2
+; El modo Compatibility funciona también en gráficas integradas. Con Forward+, el
+; controlador Vulkan de una Intel UHD dejaba de responder y el juego se cerraba.
+renderer/rendering_method="gl_compatibility"
+gl_compatibility/driver.windows="opengl3_angle"
+anti_aliasing/quality/msaa_3d=1
 textures/vram_compression/import_etc2_astc=true
+
+[shader_globals]
+
+tabla_ruido={
+"type": "sampler3D",
+"value": "res://assets/texturas/ruido.png"
+}

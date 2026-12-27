@@ -64,9 +64,28 @@ jobs:
           ! grep -E "SCRIPT ERROR|Failed" juego.log
       - name: Con gráficos
         run: |
-          timeout 240 ./TronoDeNebulae.exe --audio-driver Dummy --log-file "$PWD/grafico.log" --quit-after 120 || echo "salida $?"
+          timeout 500 ./TronoDeNebulae.exe --audio-driver Dummy --log-file "$PWD/grafico.log" --quit-after 600
           cat grafico.log
           ! grep "SCRIPT ERROR" grafico.log
+
+      - uses: actions/checkout@v4
+        with:
+          path: proyecto
+      - name: Todas las pantallas dibujadas
+        run: |
+          curl -sSfLO "$GODOT/Godot_v4.8-stable_win64.exe.zip"
+          7z x Godot_v4.8-stable_win64.exe.zip
+          godot="$PWD/Godot_v4.8-stable_win64_console.exe"
+          "$godot" --headless --path proyecto --import
+          printf '[rendering]\nshader_compiler/shader_cache/enabled=false\n' > proyecto/override.cfg
+          timeout 600 "$godot" --path proyecto --audio-driver Dummy -s pruebas/compilacion.gd
+          rm proyecto/override.cfg
+          timeout 900 "$godot" --path proyecto --audio-driver Dummy -s pruebas/comprobar_interfaz.gd | tee pantallas.log
+          grep "Todo correcto" pantallas.log
+      - name: Uso continuado, con mundos destruidos y batallas
+        run: |
+          timeout 1500 ./Godot_v4.8-stable_win64_console.exe --path proyecto --resolution 640x360 --audio-driver Dummy -s pruebas/resistencia.gd | tee resistencia.log
+          grep "Todo correcto" resistencia.log
 
   mac:
     name: Abrir en Mac
@@ -85,6 +104,6 @@ jobs:
           ! grep -E "SCRIPT ERROR|Failed" juego.log
       - name: Con gráficos
         run: |
-          "Trono de Nebulae.app/Contents/MacOS/Trono de Nebulae" --audio-driver Dummy --log-file "$PWD/grafico.log" --quit-after 120 || echo "salida $?"
+          "Trono de Nebulae.app/Contents/MacOS/Trono de Nebulae" --audio-driver Dummy --log-file "$PWD/grafico.log" --quit-after 600
           cat grafico.log
           ! grep "SCRIPT ERROR" grafico.log

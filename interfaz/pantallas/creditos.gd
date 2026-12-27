@@ -12,6 +12,8 @@ func _construir() -> void:
 		parrafo("Modelados en Blender con ayuda de Claude.", Estilo.TEXTO, 14))
 	tarjeta("Música", func() -> void:
 		parrafo("Generada con Gemini, de Google.", Estilo.TEXTO, 14))
+	tarjeta("Cinemática", func() -> void:
+		parrafo("Creada por Ferdrex Games Studios.", Estilo.TEXTO, 14))
 	tarjeta("Tipografía", func() -> void:
 		parrafo("Cinzel. Copyright 2020 The Cinzel Project Authors.", Estilo.TEXTO, 14)
 		nota("Licencia SIL Open Font 1.1: https://scripts.sil.org/OFL"))
