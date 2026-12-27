@@ -7,6 +7,8 @@ const CINEMATICA := "res://assets/video/cinematica-batalla.ogv"
 const DURACION_TRANSICION := 0.9
 const DURACION_SALTO := 1.7
 const SALTO := preload("res://interfaz/salto.gdshader")
+## Cada cuántos segundos se anota la fluidez en el registro (user://logs).
+const REGISTRO_FLUIDEZ := 20.0
 const AMENAZA_CON_MUSICA := 40
 
 static var _pantallas := {
@@ -66,6 +68,11 @@ func _ready() -> void:
 	_vista.mundo_elegido.connect(elegir_mundo)
 	_crear_interfaz()
 	volver_al_menu()
+	var reloj := Timer.new()
+	reloj.timeout.connect(func() -> void:
+		print("Cuadros por segundo: %d (%s)" % [Engine.get_frames_per_second(), pantalla if pantalla else "sistema"]))
+	add_child(reloj)
+	reloj.start(REGISTRO_FLUIDEZ)
 
 
 func _crear_interfaz() -> void:

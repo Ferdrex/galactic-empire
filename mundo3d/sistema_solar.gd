@@ -8,6 +8,7 @@ signal mundo_elegido(indice: int)
 const SOMBREADOR_ESTRELLA := preload("res://mundo3d/estrella.gdshader")
 const SOMBREADOR_CORONA := preload("res://mundo3d/corona.gdshader")
 const SOMBREADOR_ESPACIO := preload("res://mundo3d/espacio.gdshader")
+const NEBULOSA := preload("res://assets/texturas/nebulosa.png")
 const DISTANCIA_MINIMA := 5.0
 const DISTANCIA_MAXIMA := 42.0
 const DISTANCIA_INICIAL := 22.0
@@ -49,25 +50,25 @@ var _corona := MeshInstance3D.new()
 var _luz := OmniLight3D.new()
 var _cinturon: MultiMeshInstance3D
 var _temblor := 0.0
+var _ambiente := Environment.new()
 
 
 func _ready() -> void:
 	var cielo := Sky.new()
 	var material := ShaderMaterial.new()
 	material.shader = SOMBREADOR_ESPACIO
+	material.set_shader_parameter("nebulosa", NEBULOSA)
 	cielo.sky_material = material
 	cielo.radiance_size = Sky.RADIANCE_SIZE_32
-	var ambiente := Environment.new()
-	ambiente.background_mode = Environment.BG_SKY
-	ambiente.sky = cielo
-	ambiente.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	ambiente.ambient_light_color = Color("8fa3c8")
-	ambiente.ambient_light_energy = 0.12
-	ambiente.glow_enabled = true
-	ambiente.glow_hdr_threshold = 0.95
-	ambiente.glow_intensity = 0.6
+	_ambiente.background_mode = Environment.BG_SKY
+	_ambiente.sky = cielo
+	_ambiente.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_ambiente.ambient_light_color = Color("8fa3c8")
+	_ambiente.ambient_light_energy = 0.12
+	_ambiente.glow_hdr_threshold = 0.95
+	_ambiente.glow_intensity = 0.6
 	var entorno := WorldEnvironment.new()
-	entorno.environment = ambiente
+	entorno.environment = _ambiente
 	add_child(entorno)
 
 	var forma := SphereMesh.new()
@@ -142,6 +143,7 @@ func mostrar(sistema: Dictionary, elegido: int) -> void:
 
 func _process(delta: float) -> void:
 	_tiempo += delta
+	_ambiente.glow_enabled = not Ajustes.valores.graficos_ligeros
 	for mundo in _mundos:
 		mundo.mover(_tiempo)
 	_estrella.rotation.y = _tiempo * 0.08

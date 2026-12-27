@@ -23,6 +23,7 @@ En **Opciones** se puede agrandar el texto, subir el contraste y quitar destello
 - `datos/`: textos, precios, colores y sucesos que se pueden editar sin tocar el código
 - `assets/`: modelos, audio, tipografía y cinemática
 - `herramientas/sonidos.py`: genera los sonidos de botones y avisos
+- `herramientas/texturas.py`: genera el ruido y la nebulosa que leen los sombreadores
 - `pruebas/`: comprobaciones automáticas
 - `originales/`: imágenes de la primera versión que el juego no usa; Godot no las importa
 

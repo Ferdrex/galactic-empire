@@ -9,7 +9,7 @@ var camara := Camera3D.new()
 func _init() -> void:
 	stretch = true
 	espacio.own_world_3d = true
-	espacio.msaa_3d = Viewport.MSAA_4X
+	espacio.msaa_3d = Ajustes.suavizado()
 	add_child(espacio)
 	espacio.add_child(camara)
 
@@ -22,7 +22,7 @@ func ambientar(fondo: Color, contraluz: Color, niebla: float) -> void:
 	ambiente.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	ambiente.ambient_light_color = Color("cfd8ee")
 	ambiente.ambient_light_energy = 0.45
-	ambiente.glow_enabled = true
+	ambiente.glow_enabled = not Ajustes.valores.graficos_ligeros
 	ambiente.glow_hdr_threshold = 0.95
 	ambiente.fog_enabled = niebla > 0.0
 	ambiente.fog_light_color = fondo

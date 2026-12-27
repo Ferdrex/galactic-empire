@@ -1,21 +1,13 @@
-// Ruido de valor compartido por mundos, estrellas y nebulosa.
+// Ruido de valor compartido por mundos y estrellas. La tabla la crea herramientas/texturas.py.
 
-float azar3(vec3 p) {
-	p = fract(p * 0.1031);
-	p += dot(p, p.zyx + 31.32);
-	return fract((p.x + p.y) * p.z);
-}
+global uniform sampler3D tabla_ruido : filter_linear, repeat_enable;
 
+// La tarjeta gráfica mezcla los ocho vecinos en una sola lectura de la textura.
 float ruido(vec3 x) {
 	vec3 i = floor(x);
-	vec3 f = fract(x);
+	vec3 f = x - i;
 	f = f * f * (3.0 - 2.0 * f);
-	return mix(
-		mix(mix(azar3(i), azar3(i + vec3(1, 0, 0)), f.x),
-			mix(azar3(i + vec3(0, 1, 0)), azar3(i + vec3(1, 1, 0)), f.x), f.y),
-		mix(mix(azar3(i + vec3(0, 0, 1)), azar3(i + vec3(1, 0, 1)), f.x),
-			mix(azar3(i + vec3(0, 1, 1)), azar3(i + vec3(1, 1, 1)), f.x), f.y),
-		f.z);
+	return textureLod(tabla_ruido, (i + f + 0.5) / 64.0, 0.0).r;
 }
 
 float nubes(vec3 p) {
