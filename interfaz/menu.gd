@@ -13,7 +13,9 @@ func _init(juego: Juego) -> void:
 	columna.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(columna)
 	columna.add_child(_texto(Estilo.titulo("FERDREX GAMES STUDIOS", Color(Estilo.DORADO, 0.8), 14)))
-	columna.add_child(_texto(Estilo.titulo("GALACTIC\nEMPIRE", Estilo.DORADO, roundi(76 / float(Ajustes.valores.tamano_texto)))))
+	var tamano: float = 1.0 / Ajustes.valores.tamano_texto
+	columna.add_child(_texto(Estilo.titulo("SPACE EMPIRE", Estilo.DORADO, roundi(64 * tamano))))
+	columna.add_child(_texto(Estilo.titulo("ORIGINS", Estilo.CIAN, roundi(40 * tamano))))
 	columna.add_child(_texto(Estilo.etiqueta("Cada mundo es un lugar que podrías recordar", Estilo.APAGADO, 16)))
 	var hueco := Control.new()
 	hueco.custom_minimum_size.y = 12

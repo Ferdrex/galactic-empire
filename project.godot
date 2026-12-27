@@ -2,9 +2,13 @@ config_version=5
 
 [application]
 
-config/name="Galactic Empire"
+config/name="Space Empire Origins"
 config/description="Estrategia por turnos: gobierna un imperio desde el Trono de Nebulae."
 config/version="1.0.0"
+; Carpeta de siempre, para que el cambio de nombre no pierda las partidas guardadas.
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/Galactic Empire"
+config/custom_user_dir_name.linux="godot/app_userdata/Galactic Empire"
 run/main_scene="res://juego/juego.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icono.svg"

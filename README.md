@@ -1,4 +1,4 @@
-# Galactic Empire
+# Space Empire Origins
 
 Juego de estrategia por turnos para computadora, hecho con Godot 4.8. Diriges un imperio desde el Trono de Nebulae:
 exploras sistemas, tratas con otros pueblos y buscas una de las cinco victorias.
