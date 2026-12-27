@@ -41,14 +41,14 @@ godot --headless --path . -s pruebas/comprobar_interfaz.gd
 `comprobar_reglas.gd` juega partidas enteras y comprueba que las cinco victorias son posibles, que duran lo previsto y
 que no vuelven los errores ya corregidos.
 
-`comprobar_base.gd` revisa los archivos y que los textos lleven sus tildes.
-
-`comprobar_interfaz.gd` sigue el tutorial, gana una partida pulsando los botones y después pulsa al azar por todas las pantallas.
-
 Para buscar cierres y parones hay otras tres. `mono.gd` pulsa botones y teclas al azar sin esperar a nada. `resistencia.gd`
 destruye mundos y ve batallas con el dibujo encendido. `compilacion.gd` mide cuánto tarda la tarjeta gráfica en preparar
 cada efecto: los materiales con luces de Godot tardan demasiado en gráficas integradas, así que la luz la pone
 `mundo3d/iluminacion.gd` y todo lo que se dibuja pasa antes por `juego/precarga.gd`.
+
+`comprobar_base.gd` revisa los archivos y que los textos lleven sus tildes.
+
+`comprobar_interfaz.gd` sigue el tutorial, gana una partida pulsando los botones y después pulsa al azar por todas las pantallas.
 
 ## Crear los ejecutables
 
