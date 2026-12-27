@@ -60,6 +60,8 @@ Los ejecutables no llevan firma de pago, así que Windows y Mac avisan la primer
 ## Licencias
 
 - Nueve cascos de nave parten de [3D Spaceships Pack](https://opengameart.org/content/3d-spaceships-pack), de mehrasaur (CC0)
+- Los soldados se modelaron en Blender con ayuda de Claude
+- La música se generó con Gemini, de Google
 - Cinzel, de The Cinzel Project Authors (SIL Open Font 1.1)
 - Godot Engine (MIT). El juego muestra su licencia en **Créditos**
 

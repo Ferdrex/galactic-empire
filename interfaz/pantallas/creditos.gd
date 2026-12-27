@@ -8,6 +8,10 @@ func _construir() -> void:
 	tarjeta("Naves", func() -> void:
 		parrafo("Nueve cascos parten de «3D Spaceships Pack», de mehrasaur.", Estilo.TEXTO, 14)
 		nota("Dominio público (CC0), publicado en itch.io."))
+	tarjeta("Soldados", func() -> void:
+		parrafo("Modelados en Blender con ayuda de Claude.", Estilo.TEXTO, 14))
+	tarjeta("Música", func() -> void:
+		parrafo("Generada con Gemini, de Google.", Estilo.TEXTO, 14))
 	tarjeta("Tipografía", func() -> void:
 		parrafo("Cinzel. Copyright 2020 The Cinzel Project Authors.", Estilo.TEXTO, 14)
 		nota("Licencia SIL Open Font 1.1: https://scripts.sil.org/OFL"))
