@@ -57,6 +57,10 @@ func empezar() -> void:
 		_batalla.bind(sistema.planetas[1]),
 		_salto,
 	])
+	# Primero, solo esta pantalla: que se vea algo antes del primer paso lento.
+	get_viewport().disable_3d = true
+	await _dibujar()
+	get_viewport().disable_3d = false
 	await _dibujar()
 	for i in pasos.size():
 		var nodo: Node = pasos[i].call()
