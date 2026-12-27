@@ -25,6 +25,7 @@ static var _pantallas := {
 	"pausa": PantallaPausa,
 	"opciones": PantallaOpciones,
 	"ayuda": PantallaAyuda,
+	"creditos": PantallaCreditos,
 	"partidas": PantallaPartidas,
 	"nueva": PantallaNuevaPartida,
 }

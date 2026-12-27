@@ -13,10 +13,12 @@ func _init(juego: Juego) -> void:
 	columna.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(columna)
 	columna.add_child(_texto(Estilo.titulo("FERDREX GAMES STUDIOS", Color(Estilo.DORADO, 0.8), 14)))
-	columna.add_child(_texto(Estilo.titulo("GALACTIC\nEMPIRE", Estilo.DORADO, 76)))
-	columna.add_child(_texto(Estilo.etiqueta("Cada mundo es un lugar que podrías recordar", Estilo.APAGADO, 16)))
+	var tamano: float = 1.0 / Ajustes.valores.tamano_texto
+	columna.add_child(_texto(Estilo.titulo("TRONO DE", Estilo.DORADO, roundi(44 * tamano))))
+	columna.add_child(_texto(Estilo.titulo("NEBULAE", Estilo.DORADO, roundi(76 * tamano))))
+	columna.add_child(_texto(Estilo.etiqueta("El despertar del imperio", Estilo.APAGADO, 16)))
 	var hueco := Control.new()
-	hueco.custom_minimum_size.y = 24
+	hueco.custom_minimum_size.y = 12
 	columna.add_child(hueco)
 	var botones := Estilo.columna(10)
 	botones.custom_minimum_size.x = 320
@@ -25,8 +27,14 @@ func _init(juego: Juego) -> void:
 	botones.add_child(Boton.new("Cómo se juega", juego.abrir.bind("ayuda"), Estilo.TEXTO))
 	botones.add_child(Boton.new("Ver cinemática", juego.ver_cinematica, Estilo.TEXTO))
 	botones.add_child(Boton.new("Opciones", juego.abrir.bind("opciones"), Estilo.TEXTO))
-	botones.add_child(Boton.new("Salir", juego.salir, Estilo.APAGADO))
+	var ultimos := Estilo.fila(10)
+	ultimos.add_child(Boton.new("Créditos", juego.abrir.bind("creditos"), Estilo.TEXTO))
+	ultimos.add_child(Boton.new("Salir", juego.salir, Estilo.APAGADO))
+	botones.add_child(ultimos)
 	columna.add_child(botones)
+	var version := _texto(Estilo.etiqueta("Versión %s" % ProjectSettings.get_setting("application/config/version"), Estilo.APAGADO, 13))
+	add_child(version)
+	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
 
 
 func _texto(e: Label) -> Label:

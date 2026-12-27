@@ -1,4 +1,4 @@
-# Galactic Empire
+# Trono de Nebulae
 
 Juego de estrategia por turnos para computadora, hecho con Godot 4.8. Diriges un imperio desde el Trono de Nebulae:
 exploras sistemas, tratas con otros pueblos y buscas una de las cinco victorias.
@@ -24,7 +24,7 @@ En **Opciones** se puede agrandar el texto, subir el contraste y quitar destello
 - `assets/`: modelos, audio, tipografía y cinemática
 - `herramientas/sonidos.py`: genera los sonidos de botones y avisos
 - `pruebas/`: comprobaciones automáticas
-- `originales/`: imágenes y un modelo de la primera versión que el juego todavía no usa; Godot no las importa
+- `originales/`: imágenes de la primera versión que el juego no usa; Godot no las importa
 
 Las pantallas piden órdenes a `Juego` y muestran el resultado. Solo `nucleo/` cambia el estado de la partida.
 
@@ -43,6 +43,27 @@ que no vuelven los errores ya corregidos.
 `comprobar_base.gd` revisa los archivos y que los textos lleven sus tildes.
 
 `comprobar_interfaz.gd` sigue el tutorial, gana una partida pulsando los botones y después pulsa al azar por todas las pantallas.
+
+## Crear los ejecutables
+
+Con las plantillas de exportación de Godot 4.8 instaladas (**Editor > Administrar plantillas de exportación**):
+
+```
+herramientas/exportar.sh ruta/a/godot
+```
+
+Deja en `export/` los archivos para Windows, Linux y Mac. La versión se cambia en `project.godot` y en
+`export_presets.cfg`. En cada petición de cambios, GitHub pasa las pruebas, crea los tres y abre los de Windows y Mac.
+
+Los ejecutables no llevan firma de pago, así que Windows y Mac avisan la primera vez que se abren.
+
+## Licencias
+
+- Nueve cascos de nave parten de [3D Spaceships Pack](https://opengameart.org/content/3d-spaceships-pack), de mehrasaur (CC0)
+- Los soldados se modelaron en Blender con ayuda de Claude
+- La música se generó con Gemini, de Google
+- Cinzel, de The Cinzel Project Authors (SIL Open Font 1.1)
+- Godot Engine (MIT). El juego muestra su licencia en **Créditos**
 
 ## Equilibrio
 

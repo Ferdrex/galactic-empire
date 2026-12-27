@@ -1,0 +1,90 @@
+name: Comprobar
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT: https://github.com/godotengine/godot/releases/download/4.8-stable
+
+jobs:
+  exportar:
+    name: Pruebas y ejecutables
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar Godot y sus plantillas
+        run: |
+          mkdir -p ~/godot ~/.local/share/godot/export_templates/4.8.stable
+          cd ~/godot
+          curl -sSfLO "$GODOT/SHA512-SUMS.txt"
+          curl -sSfLO "$GODOT/Godot_v4.8-stable_linux.x86_64.zip"
+          curl -sSfLO "$GODOT/Godot_v4.8-stable_export_templates.tpz"
+          sha512sum --ignore-missing -c SHA512-SUMS.txt
+          unzip -q Godot_v4.8-stable_linux.x86_64.zip
+          unzip -qoj Godot_v4.8-stable_export_templates.tpz -d ~/.local/share/godot/export_templates/4.8.stable
+          rm Godot_v4.8-stable_export_templates.tpz
+          mv Godot_v4.8-stable_linux.x86_64 godot
+      - name: Pruebas
+        run: |
+          ~/godot/godot --headless --path . --import
+          for prueba in base reglas interfaz; do
+            ~/godot/godot --headless --path . -s pruebas/comprobar_$prueba.gd
+          done
+      - name: Crear los ejecutables
+        run: herramientas/exportar.sh ~/godot/godot
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ejecutables
+          path: |
+            export/*.zip
+            export/*.tar.gz
+          compression-level: 0
+          retention-days: 7
+
+  windows:
+    name: Abrir en Windows
+    needs: exportar
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ejecutables
+      - run: 7z x TronoDeNebulae-windows.zip
+      - name: Sin gráficos
+        run: |
+          timeout 120 ./TronoDeNebulae.exe --headless --log-file "$PWD/juego.log" --quit-after 600
+          cat juego.log
+          ! grep -E "SCRIPT ERROR|Failed" juego.log
+      - name: Con gráficos
+        run: |
+          timeout 240 ./TronoDeNebulae.exe --audio-driver Dummy --log-file "$PWD/grafico.log" --quit-after 120 || echo "salida $?"
+          cat grafico.log
+          ! grep "SCRIPT ERROR" grafico.log
+
+  mac:
+    name: Abrir en Mac
+    needs: exportar
+    runs-on: macos-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ejecutables
+      - run: unzip -q TronoDeNebulae-mac.zip
+      - run: codesign --verify --deep --verbose=2 "Trono de Nebulae.app"
+      - name: Sin gráficos
+        run: |
+          "Trono de Nebulae.app/Contents/MacOS/Trono de Nebulae" --headless --log-file "$PWD/juego.log" --quit-after 600
+          cat juego.log
+          ! grep -E "SCRIPT ERROR|Failed" juego.log
+      - name: Con gráficos
+        run: |
+          "Trono de Nebulae.app/Contents/MacOS/Trono de Nebulae" --audio-driver Dummy --log-file "$PWD/grafico.log" --quit-after 120 || echo "salida $?"
+          cat grafico.log
+          ! grep "SCRIPT ERROR" grafico.log

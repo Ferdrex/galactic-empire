@@ -8,7 +8,7 @@ extends SceneTree
 
 const PULSACIONES := 1500
 ## Botones que sacarían de la partida o no llevan a ninguna parte.
-const EVITAR := ["Salir", "Ver cinemática", "Volver al menú", "Borrar", "Opciones", "Cómo se juega",
+const EVITAR := ["Salir", "Ver cinemática", "Volver al menú", "Borrar", "Opciones", "Cómo se juega", "Créditos",
 	"Guardar como imagen", "Copiar como texto"]
 
 ## Cada semilla usa su carpeta para poder lanzar varias pruebas a la vez.
@@ -67,12 +67,12 @@ func _probar() -> void:
 			await process_frame
 	_exigir("batalla" in _vistas, "se vio una batalla")
 	for nombre: String in Juego._pantallas:
-		if nombre not in ["opciones", "ayuda", "partidas", "nueva", "final"]:
+		if nombre not in ["opciones", "ayuda", "partidas", "nueva", "final", "creditos"]:
 			_exigir(nombre in _vistas, "se pasó por la pantalla «%s»" % nombre)
 
 	_probar_continuar(juego)
 	await _accesibilidad(juego)
-	for nombre in ["opciones", "ayuda", "pausa"]:
+	for nombre in ["opciones", "ayuda", "creditos", "pausa"]:
 		juego.abrir(nombre)
 		await process_frame
 		_exigir(juego.pantalla == nombre, "abre «%s»" % nombre)

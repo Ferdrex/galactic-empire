@@ -72,7 +72,7 @@ func _lamina() -> Control:
 	fondo.add_theme_stylebox_override("panel", Estilo.caja(Estilo.FONDO, Estilo.DORADO, 0, 0))
 	var columna := Estilo.columna(26)
 	for linea: Label in [
-		Estilo.titulo("Galactic Empire", Estilo.CIAN, 30),
+		Estilo.titulo(ProjectSettings.get_setting("application/config/name"), Estilo.CIAN, 30),
 		Estilo.titulo(cronica.titulo, Estilo.DORADO, 58),
 		Estilo.etiqueta(cronica.resumen, Estilo.TEXTO, 28),
 	]:
