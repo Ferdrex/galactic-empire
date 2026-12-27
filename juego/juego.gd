@@ -9,6 +9,8 @@ const DURACION_SALTO := 1.7
 const SALTO := preload("res://interfaz/salto.gdshader")
 ## Cada cuántos segundos se anota la fluidez en el registro (user://logs).
 const REGISTRO_FLUIDEZ := 20.0
+## Milisegundos a partir de los que un cuadro se anota como parón.
+const PARON := 400
 const AMENAZA_CON_MUSICA := 40
 
 static var _pantallas := {
@@ -59,6 +61,7 @@ var _velo := ColorRect.new()
 var _tiempo_velo: Tween
 var _con_teclado := false
 var _video := VideoStreamPlayer.new()
+var _ultimo_cuadro := 0
 
 
 func _ready() -> void:
@@ -70,9 +73,23 @@ func _ready() -> void:
 	volver_al_menu()
 	var reloj := Timer.new()
 	reloj.timeout.connect(func() -> void:
-		print("Cuadros por segundo: %d (%s)" % [Engine.get_frames_per_second(), pantalla if pantalla else "sistema"]))
+		print("Cuadros por segundo: %d (%s)" % [Engine.get_frames_per_second(), _donde()]))
 	add_child(reloj)
 	reloj.start(REGISTRO_FLUIDEZ)
+
+
+func _process(_delta: float) -> void:
+	var ahora := Time.get_ticks_msec()
+	if _ultimo_cuadro and ahora - _ultimo_cuadro > PARON:
+		print("Parón de %d ms (%s)" % [ahora - _ultimo_cuadro, _donde()])
+	_ultimo_cuadro = ahora
+
+
+## Nombre de lo que se está viendo, para el registro.
+func _donde() -> String:
+	if _batalla:
+		return "batalla"
+	return pantalla if pantalla else "sistema" if partida else "menú"
 
 
 func _crear_interfaz() -> void:
@@ -118,7 +135,7 @@ func _crear_interfaz() -> void:
 	_cortina.color = Estilo.FONDO
 	_cortina.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_cortina.gui_input.connect(func(evento: InputEvent) -> void:
-		if evento is InputEventMouseButton and evento.pressed:
+		if Ventana.es_clic(evento):
 			_terminar_transicion())
 	_rotulo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -139,7 +156,7 @@ func _crear_interfaz() -> void:
 	_video.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_video.finished.connect(_cerrar_cinematica)
 	_video.gui_input.connect(func(evento: InputEvent) -> void:
-		if evento is InputEventMouseButton and evento.pressed:
+		if Ventana.es_clic(evento):
 			_cerrar_cinematica())
 	_video.hide()
 	_interfaz.add_child(_video)
@@ -344,6 +361,8 @@ func _poner(ventana: Ventana, nombre: String) -> void:
 	var habia_fondo := _fondo.visible
 	_cerrar_ventana()
 	pantalla = nombre
+	if es_nueva:
+		print("Abrir ", nombre)
 	_ventana = ventana
 	_ventana.cerrada.connect(_al_cerrar)
 	_fondo.visible = not _ventana.lateral
@@ -434,7 +453,8 @@ func _mostrar_batalla(p: Dictionary, defensores: Dictionary) -> void:
 	_batalla.terminada.connect(_cerrar_batalla)
 	_interfaz.add_child(_batalla)
 	_interfaz.move_child(_batalla, _cortina.get_index())
-	_vista.hide()
+	# Mientras tanto no se dibuja el sistema, que quedaría tapado.
+	get_viewport().disable_3d = true
 
 
 func _cerrar_batalla() -> void:
@@ -442,7 +462,7 @@ func _cerrar_batalla() -> void:
 		return
 	_batalla.queue_free()
 	_batalla = null
-	_vista.show()
+	get_viewport().disable_3d = false
 	abrir("resultado")
 
 
@@ -484,7 +504,8 @@ func _al_cerrar() -> void:
 
 
 func _al_pulsar_fondo(evento: InputEvent) -> void:
-	if evento is InputEventMouseButton and evento.pressed and _ventana and _ventana.cerrable:
+	_fondo.accept_event()
+	if Ventana.es_clic(evento) and _ventana and _ventana.cerrable:
 		_al_cerrar()
 
 
@@ -522,6 +543,7 @@ func _destruir(indice: int) -> void:
 	if Ajustes.valores.menos_movimiento:
 		_transicion("Impacto confirmado", "destruccion", abrir.bind("resultado"))
 		return
+	print("Destruir un mundo")
 	_sonido.efecto("destruccion")
 	_cerrar_ventana()
 	_cortina.modulate.a = 0.0

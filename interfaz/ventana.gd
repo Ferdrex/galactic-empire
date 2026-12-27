@@ -45,6 +45,17 @@ func aparecer() -> void:
 		_suavizar().tween_property(self, "scale", Vector2.ONE, APARICION).from(Vector2.ONE * 0.97)
 
 
+## Un botón del ratón pulsado, sin contar la rueda.
+static func es_clic(evento: InputEvent) -> bool:
+	return evento is InputEventMouseButton and evento.pressed and evento.button_index <= MOUSE_BUTTON_MIDDLE
+
+
+## La rueda se queda en la ventana: si no, al llegar al tope movería también la vista de detrás.
+func _gui_input(evento: InputEvent) -> void:
+	if evento is InputEventMouseButton:
+		accept_event()
+
+
 func _suavizar() -> Tween:
 	return create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 
