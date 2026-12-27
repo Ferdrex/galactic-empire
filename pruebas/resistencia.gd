@@ -54,12 +54,17 @@ func _probar() -> void:
 		await _medir("turno", 0.3)
 		_juego.volver_al_menu()
 		await _medir("menú", 0.5)
+		# El menú enseña un sistema al azar: se cambia por uno fijo para poder comparar.
+		_juego._vista.mostrar(Generador.sistema_inicial(Rng.new(1)), -1)
+		await _medir("menú fijo", 0.3)
 		var quedan := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 		print("Nodos: %d · objetos: %d · vídeo: %.0f MB" % [quedan, Performance.get_monitor(Performance.OBJECT_COUNT),
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
-		if nodos and quedan > nodos * 1.2:
+		if nodos and quedan > nodos:
 			_fallar("se acumulan nodos: %d después de %d" % [quedan, nodos])
-		nodos = quedan
+		# La primera vuelta crea cosas que ya no se repiten: cuenta desde la segunda.
+		if vuelta:
+			nodos = quedan
 	_juego.queue_free()
 	await process_frame
 	await process_frame

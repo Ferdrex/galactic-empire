@@ -42,27 +42,14 @@ godot --headless --path . -s pruebas/comprobar_interfaz.gd
 `comprobar_reglas.gd` juega partidas enteras y comprueba que las cinco victorias son posibles, que duran lo previsto y
 que no vuelven los errores ya corregidos.
 
-`comprobar_base.gd` revisa los archivos y que los textos lleven sus tildes.
-
-`comprobar_interfaz.gd` sigue el tutorial, gana una partida pulsando los botones y después pulsa al azar por todas las pantallas.
-
 Para buscar cierres y parones hay otras tres. `mono.gd` pulsa botones y teclas al azar sin esperar a nada. `resistencia.gd`
 destruye mundos y ve batallas con el dibujo encendido. `compilacion.gd` mide cuánto tarda la tarjeta gráfica en preparar
 cada efecto: los materiales con luces de Godot tardan demasiado en gráficas integradas, así que la luz la pone
 `mundo3d/iluminacion.gd` y todo lo que se dibuja pasa antes por `juego/precarga.gd`.
 
-## Modelos 3D
+`comprobar_base.gd` revisa los archivos y que los textos lleven sus tildes.
 
-Naves y soldados salen de guiones de Blender, así que se cambian editando sus medidas o colores y volviendo a crearlos:
-
-```
-pip install bpy==5.3.1 numpy pillow
-python3 herramientas/modelos/naves.py imperial_acorazado
-python3 herramientas/modelos/soldados.py imperio
-```
-
-Sin nombre los crean todos. Con `--vista carpeta` guardan imágenes de control en vez de tocar `assets/models/`. Los
-colores de las naves están en `datos/colores.json`; los de los soldados, en `soldados.py`.
+`comprobar_interfaz.gd` sigue el tutorial, gana una partida pulsando los botones y después pulsa al azar por todas las pantallas.
 
 ## Crear los ejecutables
 
@@ -76,6 +63,19 @@ Deja en `export/` los archivos para Windows, Linux y Mac. La versión se cambia 
 `export_presets.cfg`. En cada petición de cambios, GitHub pasa las pruebas, crea los tres y abre los de Windows y Mac.
 
 Los ejecutables no llevan firma de pago, así que Windows y Mac avisan la primera vez que se abren.
+
+## Modelos 3D
+
+Naves y soldados salen de guiones de Blender, así que se cambian editando sus medidas o colores y volviendo a crearlos:
+
+```
+pip install bpy==5.3.1 numpy pillow
+python3 herramientas/modelos/naves.py imperial_acorazado
+python3 herramientas/modelos/soldados.py imperio
+```
+
+Sin nombre los crean todos. Con `--vista carpeta` guardan imágenes de control en vez de tocar `assets/models/`. Los
+colores de las naves están en `datos/colores.json`; los de los soldados, en `soldados.py`.
 
 ## Licencias
 
