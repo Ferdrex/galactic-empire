@@ -9,11 +9,12 @@ var _detalle: Label
 func _init(texto: String, accion: Callable, color := Estilo.DORADO, detalle := "") -> void:
 	name = "Boton"
 	focus_mode = Control.FOCUS_ALL
-	custom_minimum_size = Vector2(0, 56 if detalle else 42)
+	custom_minimum_size = Vector2(0, 56 if detalle else Movil.TOQUE if Movil.activo else 42.0)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	add_theme_stylebox_override("normal", Estilo.caja(Color(Estilo.ELEVADO, 0.85), Color(color, 0.45), 8, 6))
-	add_theme_stylebox_override("hover", Estilo.caja(Color(color, 0.14), Color(color, 0.85), 8, 6))
+	# Tras un toque el botón seguiría «señalado»: en el celular se ve igual que en reposo.
+	add_theme_stylebox_override("hover", get_theme_stylebox("normal") if Movil.activo else Estilo.caja(Color(color, 0.14), Color(color, 0.85), 8, 6))
 	add_theme_stylebox_override("pressed", Estilo.caja(Color(color, 0.26), color, 8, 6))
 	add_theme_stylebox_override("disabled", Estilo.caja(Color(Estilo.ELEVADO, 0.4), Color(Estilo.BORDE, 0.6), 8, 6))
 	add_theme_stylebox_override("focus", Estilo.caja(Color.TRANSPARENT, Color(color, 0.9), 8, 6, 2))
@@ -29,10 +30,11 @@ func _init(texto: String, accion: Callable, color := Estilo.DORADO, detalle := "
 		_detalle = _linea(Estilo.etiqueta(detalle, Estilo.APAGADO, 13))
 		columna.add_child(_detalle)
 	mouse_entered.connect(func() -> void:
-		if not disabled:
+		if not disabled and not Movil.activo:
 			Sonido.tocar("pasar"))
 	pressed.connect(Sonido.tocar.bind("pulsar"))
 	pressed.connect(accion)
+	Movil.dejar_arrastrar(self)
 
 
 ## Bloquea el botón si se cumple la condición.

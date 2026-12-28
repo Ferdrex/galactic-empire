@@ -10,7 +10,8 @@ func _construir() -> void:
 	_volumen("Música", "musica")
 	_volumen("Efectos", "efectos")
 	_casilla("Silenciar todo", "silencio")
-	_casilla("Pantalla completa (F11)", "pantalla_completa")
+	if not Movil.activo:
+		_casilla("Pantalla completa (F11)", "pantalla_completa")
 	_casilla("Gráficos ligeros, para que vaya más fluido", "graficos_ligeros")
 	_casilla("Mostrar las batallas en 3D", "batallas")
 	_casilla("Tutorial en las partidas nuevas", "tutorial")
@@ -29,7 +30,8 @@ func _accesibilidad() -> void:
 	agregar(fila)
 	_casilla("Contraste alto", "contraste", _cambiar_y_redibujar)
 	_casilla("Menos movimiento, sin destellos ni sacudidas", "menos_movimiento")
-	nota("Los botones también se manejan con el teclado: Tab y las flechas eligen, Intro pulsa y Esc cierra.")
+	if not Movil.activo:
+		nota("Los botones también se manejan con el teclado: Tab y las flechas eligen, Intro pulsa y Esc cierra.")
 
 
 func _cambiar_y_redibujar(clave: String, valor: Variant) -> void:
@@ -43,7 +45,7 @@ func _volumen(nombre: String, clave: String) -> void:
 	var barra := HSlider.new()
 	barra.max_value = 100
 	barra.value = Ajustes.valores[clave] * 100.0
-	barra.custom_minimum_size.y = 28
+	barra.custom_minimum_size.y = Movil.TOQUE if Movil.activo else 28.0
 	barra.value_changed.connect(func(valor: float) -> void: Ajustes.cambiar(clave, valor / 100.0))
 	agregar(barra)
 
@@ -51,6 +53,9 @@ func _volumen(nombre: String, clave: String) -> void:
 func _casilla(nombre: String, clave: String, cambiar := Ajustes.cambiar) -> void:
 	var casilla := CheckBox.new()
 	casilla.text = nombre
+	if Movil.activo:
+		casilla.custom_minimum_size.y = Movil.TOQUE
+		Movil.dejar_arrastrar(casilla)
 	casilla.button_pressed = Ajustes.valores[clave]
 	casilla.toggled.connect(func(activa: bool) -> void:
 		Sonido.tocar("pulsar")

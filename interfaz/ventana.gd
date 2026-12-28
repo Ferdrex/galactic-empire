@@ -7,6 +7,10 @@ extends PanelContainer
 signal cerrada
 
 const ANCHO := 460.0
+const ANCHO_MOVIL := 600.0
+const ANCHO_LATERAL_MOVIL := 400.0
+## Parte del ancho que se lleva lo que queda fijo a la izquierda.
+const PARTE_FIJA := 0.46
 
 var juego: Juego
 var cerrable := true
@@ -19,6 +23,9 @@ var _cuerpo := Estilo.columna(10)
 var _destino: VBoxContainer = _cuerpo
 var _desplazable := ScrollContainer.new()
 var _alto_maximo := 0.0
+## A la izquierda del contenido, en el celular, va lo que debe quedar siempre a la vista.
+var _zona := Estilo.fila(0)
+var _dividida := false
 
 
 func _init(dueno: Juego) -> void:
@@ -74,6 +81,9 @@ func _construir() -> void:
 
 
 func encabezar(texto: String, subtitulo := "") -> void:
+	if Movil.activo:
+		var util := juego.ancho_util()
+		ancho = minf(ANCHO_LATERAL_MOVIL, util * 0.44) if lateral else minf(maxf(ancho, ANCHO_MOVIL), util - 24.0)
 	custom_minimum_size.x = ancho
 	add_theme_stylebox_override("panel", Estilo.caja(Color(Estilo.SUPERFICIE, 0.96), Color(color, 0.55), 16, 0))
 	var todo := Estilo.columna(0)
@@ -88,20 +98,26 @@ func encabezar(texto: String, subtitulo := "") -> void:
 	if cerrable:
 		var cerrar := Boton.new("×", cerrada.emit, Estilo.APAGADO)
 		cerrar.agrandar(26)
-		cerrar.custom_minimum_size = Vector2(42, 42)
+		cerrar.custom_minimum_size = Vector2.ONE * (Movil.TOQUE if Movil.activo else 42.0)
 		cerrar.size_flags_horizontal = Control.SIZE_SHRINK_END
 		cerrar.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		cerrar.tooltip_text = "Cerrar (Esc)"
 		cabecera.add_child(cerrar)
-	todo.add_child(Estilo.margen(cabecera, 20, 14))
+	todo.add_child(Estilo.margen(cabecera, 16, 6) if Movil.activo else Estilo.margen(cabecera, 20, 14))
 	var linea := HSeparator.new()
 	linea.add_theme_stylebox_override("separator", Estilo.caja(Estilo.BORDE, Estilo.BORDE, 0, 0))
 	linea.add_theme_constant_override("separation", 1)
 	todo.add_child(linea)
 	_desplazable.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_desplazable.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	todo.add_child(_desplazable)
-	var interior := Estilo.margen(_cuerpo, 20, 16)
+	_desplazable.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_desplazable.size_flags_stretch_ratio = 1.0 - PARTE_FIJA
+	_zona.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_zona.add_child(_desplazable)
+	todo.add_child(_zona)
+	if Movil.activo:
+		_desplazable.scroll_deadzone = roundi(Movil.TOLERANCIA)
+	var interior := Estilo.margen(_cuerpo, 16, 12) if Movil.activo else Estilo.margen(_cuerpo, 20, 16)
 	interior.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_cuerpo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_desplazable.add_child(interior)
@@ -126,7 +142,24 @@ func _ajustar_alto() -> void:
 	if lateral or _desplazable.get_child_count() == 0:
 		return
 	var contenido: Control = _desplazable.get_child(0)
-	_desplazable.custom_minimum_size.y = minf(contenido.get_combined_minimum_size().y, _alto_maximo - 90.0)
+	var tope := _alto_maximo - (72.0 if Movil.activo else 90.0)
+	_desplazable.custom_minimum_size.y = tope if _dividida else minf(contenido.get_combined_minimum_size().y, tope)
+
+
+## En el celular, lo pone a la izquierda y deja la lista a la derecha. En la computadora, encima.
+func fijar(nodo: Control) -> void:
+	if not Movil.activo:
+		agregar(nodo)
+		return
+	_dividida = true
+	nodo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	nodo.custom_minimum_size.y = 0.0
+	var marco := Estilo.margen(nodo, 12, 12)
+	marco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	marco.size_flags_stretch_ratio = PARTE_FIJA
+	_zona.add_child(marco)
+	_zona.move_child(marco, 0)
+	_ajustar_alto()
 
 
 ## Lo que se añada dentro de «contenido» queda en un recuadro con título.
@@ -135,6 +168,7 @@ func tarjeta(texto: String, contenido: Callable, tono := Estilo.CIAN) -> void:
 	marco.add_theme_stylebox_override("panel", Estilo.caja(Color(Estilo.ELEVADO, 0.8), Color(tono, 0.25), 10, 0))
 	var columna := Estilo.columna(6)
 	marco.add_child(Estilo.margen(columna, 14, 11))
+	Movil.dejar_arrastrar(marco)
 	_destino.add_child(marco)
 	var anterior := _destino
 	_destino = columna

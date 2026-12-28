@@ -144,7 +144,7 @@ func _crear_nombre(p: Dictionary, explorado: bool) -> void:
 	nombre.modulate = Color(Datos.textos.color_estados[p.estado]) if p.estado else Color("efe6d2")
 	nombre.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	nombre.fixed_size = true
-	nombre.pixel_size = 0.0006
+	nombre.pixel_size = 0.00105 if Movil.activo else 0.0006
 	nombre.no_depth_test = true
 	add_child(nombre)
 	nombre_arriba = true

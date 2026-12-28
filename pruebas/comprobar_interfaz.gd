@@ -4,7 +4,8 @@ extends SceneTree
 ##
 ##   godot --headless --path . -s pruebas/comprobar_interfaz.gd
 ##
-## Con «-- semilla» cambia la secuencia de pulsaciones.
+## Con «-- semilla» cambia la secuencia de pulsaciones. Con «-- --movil», juega con la
+## interfaz del celular.
 
 const PULSACIONES := 1500
 ## Botones que sacarían de la partida o no llevan a ninguna parte.
@@ -22,10 +23,10 @@ func _initialize() -> void:
 
 
 func _probar() -> void:
-	var argumentos := OS.get_cmdline_user_args()
+	var argumentos := _argumentos()
 	var semilla := int(argumentos[0]) if argumentos else 7
 	seed(semilla)
-	_carpeta += "_%d" % semilla
+	_carpeta += "_%d%s" % [semilla, "_movil" if Movil.activo else ""]
 	Ajustes.ruta = _carpeta + "_ajustes.cfg"
 	var juego: Juego = (load("res://juego/juego.tscn") as PackedScene).instantiate()
 	juego.carpeta = _carpeta
@@ -90,6 +91,11 @@ func _probar() -> void:
 	quit(mini(_fallos, 1))
 
 
+## Lo que se escribe tras «--», sin la opción del celular.
+func _argumentos() -> Array:
+	return Array(OS.get_cmdline_user_args()).filter(func(a: String) -> bool: return a != Movil.ARGUMENTO)
+
+
 ## Una partida entera sin ayudas: busca aliados, explora y pasa turnos hasta el final.
 func _ganar(juego: Juego) -> void:
 	var intentados := {}
@@ -137,7 +143,7 @@ func _ganar(juego: Juego) -> void:
 	var j := juego.partida.jugador
 	var final := "turno %d, %s" % [j.turno, j.victoriaTipo if j.victoria else "sin victoria"]
 	# Con otras semillas, este jugador tan simple también puede perder.
-	if OS.get_cmdline_user_args():
+	if _argumentos():
 		print("       partida sin ayudas: " + final)
 	else:
 		_exigir(j.victoria, "se gana una partida entera sin ayudas (%s)" % final)
@@ -189,9 +195,10 @@ func _accesibilidad(juego: Juego) -> void:
 	_exigir(juego._ventana.is_ancestor_of(root.gui_get_focus_owner()), "Tab no sale de la ventana")
 	juego.abrir("opciones")
 	_exigir(juego._ventana.is_ancestor_of(root.gui_get_focus_owner()), "una ventana abierta con el teclado lo recibe")
+	var antes := root.content_scale_factor
 	_exigir(_pulsar("Muy grande", juego), "se puede agrandar el texto")
 	await process_frame
-	_exigir(is_equal_approx(root.content_scale_factor, 1.25) and juego.pantalla == "opciones", "el tamaño del texto se aplica")
+	_exigir(root.content_scale_factor > antes * 1.1 and juego.pantalla == "opciones", "el tamaño del texto se aplica")
 	_pulsar("Normal", juego)
 	Ajustes.cambiar("contraste", true)
 	juego.redibujar()

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
+  <defs>
+    <radialGradient id="cielo" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#1d2238"/><stop offset="1" stop-color="#07060c"/></radialGradient>
+    <radialGradient id="mundo" cx="32%" cy="28%" r="80%"><stop offset="0" stop-color="#f7e3a1"/><stop offset=".45" stop-color="#d4b45a"/><stop offset="1" stop-color="#4a3412"/></radialGradient>
+  </defs>
+  <rect width="432" height="432" fill="url(#cielo)"/>
+  <g fill="#efe6d2"><circle cx="96" cy="112" r="4"/><circle cx="330" cy="98" r="5"/><circle cx="348" cy="322" r="4"/><circle cx="92" cy="308" r="4"/><circle cx="220" cy="66" r="3"/></g>
+</svg>

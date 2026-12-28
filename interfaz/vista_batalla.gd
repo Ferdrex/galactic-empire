@@ -35,7 +35,7 @@ func _init(partida: Partida, p: Dictionary, defensores: Dictionary) -> void:
 	add_child(_batalla)
 
 	var arriba := Estilo.columna(4)
-	arriba.add_child(_centrar(Estilo.titulo("Batalla por %s" % p.nombre, Estilo.DORADO, 26)))
+	arriba.add_child(_centrar(Estilo.titulo("Batalla por %s" % p.nombre, Estilo.DORADO, 19 if Movil.activo else 26)))
 	var bandos := Estilo.fila(20)
 	bandos.add_child(_bando("Flota imperial", "Fuerza %.1f a 1" % partida.ultimo_resultado.fuerzaRatio, HORIZONTAL_ALIGNMENT_LEFT))
 	bandos.add_child(_bando(defensores.nombre, NIVELES[PlanBatalla.nivel(defensores)], HORIZONTAL_ALIGNMENT_RIGHT))
@@ -44,7 +44,7 @@ func _init(partida: Partida, p: Dictionary, defensores: Dictionary) -> void:
 
 	var abajo := Estilo.columna(4)
 	abajo.add_child(_centrar(_frase))
-	abajo.add_child(_centrar(Estilo.etiqueta("Haz clic o pulsa una tecla para saltar", Estilo.APAGADO, 13)))
+	abajo.add_child(_centrar(Estilo.etiqueta(Movil.texto("Haz clic o pulsa una tecla para saltar", "Toca la pantalla para saltar"), Estilo.APAGADO, 13)))
 	_franja(abajo, Control.PRESET_BOTTOM_WIDE)
 
 
@@ -82,7 +82,7 @@ func _franja(contenido: Control, lugar: Control.LayoutPreset) -> void:
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_theme_stylebox_override("panel", Estilo.caja(Color(Estilo.FONDO, 0.6), Color.TRANSPARENT, 0, 0))
-	var margen := Estilo.margen(contenido, 32, 14)
+	var margen := Estilo.margen(contenido, 56, 5) if Movil.activo else Estilo.margen(contenido, 32, 14)
 	panel.add_child(margen)
 	for nodo: Control in [margen, contenido]:
 		nodo.mouse_filter = Control.MOUSE_FILTER_IGNORE

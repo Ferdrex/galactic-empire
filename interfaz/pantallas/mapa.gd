@@ -3,14 +3,15 @@ extends Ventana
 
 
 func _construir() -> void:
-	ancho = 620.0
+	ancho = 860.0 if Movil.activo else 620.0
 	var partida := juego.partida
 	var j := partida.jugador
 	encabezar("Mapa galáctico", Util.contar(partida.sistemas.size(), "sistema conocido", "sistemas conocidos"))
 	var plano := PlanoGalactico.new(partida)
 	plano.sistema_elegido.connect(juego.viajar)
-	agregar(plano)
-	nota("Dorado: tienes mundos allí. Con anillo: donde estás. Con punto: hay un mundo especial. Haz clic en un sistema para viajar.")
+	fijar(plano)
+	nota("Dorado: tienes mundos allí. Con anillo: donde estás. Con punto: hay un mundo especial. "
+			+ Movil.texto("Haz clic en un sistema para viajar.", "Toca un sistema para ver su nombre y tócalo otra vez para viajar."))
 	var gratis: bool = "propulsion" in j.techs
 	nota("Con la propulsión cuántica, viajar no gasta acciones." if gratis else "Viajar gasta 1 acción. Te quedan %d." % j.acciones)
 	var costo := Imperio.costo_explorar(j, partida.sistemas)

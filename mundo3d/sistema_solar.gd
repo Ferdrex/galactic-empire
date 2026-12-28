@@ -24,6 +24,9 @@ const TOLERANCIA_CLIC := 6.0
 const IZQUIERDA := 0.26
 const DERECHA := -0.34
 const HUECO_TUTORIAL := 0.16
+## En un celular, más alargado, la ficha está a la derecha y los botones a la izquierda.
+const CON_FICHA_MOVIL := 0.3
+const SIN_FICHA_MOVIL := -0.1
 
 var lado := 0.0
 var con_nombres := true
@@ -47,6 +50,8 @@ var _distancia_objetivo := DISTANCIA_INICIAL
 var _distancia_general := DISTANCIA_INICIAL
 var _pulsado := false
 var _recorrido := 0.0
+## Dedos sobre la vista, con su posición.
+var _dedos := {}
 var _estrella := MeshInstance3D.new()
 var _corona := MeshInstance3D.new()
 var _color := Color.WHITE
@@ -178,8 +183,19 @@ func _process(delta: float) -> void:
 	_colocar_nombres()
 
 
+## Un dedo que se levanta sobre un botón no llega a _unhandled_input.
+func _input(evento: InputEvent) -> void:
+	if evento is InputEventScreenTouch and not evento.pressed:
+		_dedos.erase(evento.index)
+
+
 func _unhandled_input(evento: InputEvent) -> void:
-	if evento is InputEventMouseButton:
+	if evento is InputEventScreenTouch or evento is InputEventScreenDrag:
+		_tocar(evento)
+	elif _dedos.size() > 1:
+		# Con dos dedos se acerca la vista: el primero no debe girarla además.
+		return
+	elif evento is InputEventMouseButton:
 		match evento.button_index:
 			MOUSE_BUTTON_WHEEL_UP:
 				_acercar(0.9)
@@ -188,17 +204,46 @@ func _unhandled_input(evento: InputEvent) -> void:
 			MOUSE_BUTTON_LEFT:
 				if evento.pressed:
 					_recorrido = 0.0
-				elif _pulsado and _recorrido < TOLERANCIA_CLIC:
+				elif _pulsado and _recorrido < _tolerancia():
 					var i := mundo_en(evento.position)
 					if i >= 0:
 						mundo_elegido.emit(i)
 				_pulsado = evento.pressed
 	elif evento is InputEventMouseMotion and _pulsado:
 		_recorrido += evento.relative.length()
-		if _recorrido >= TOLERANCIA_CLIC:
+		if _recorrido >= _tolerancia():
 			_giro_objetivo = NAN
 			_giro -= evento.relative.x * 0.006
 			_altura = clampf(_altura + evento.relative.y * 0.005, 0.12, 1.3)
+
+
+## Separar o juntar dos dedos acerca o aleja la vista.
+func _tocar(evento: InputEvent) -> void:
+	if evento is InputEventScreenTouch:
+		if evento.pressed:
+			_dedos[evento.index] = evento.position
+			if _dedos.size() > 1:
+				# Al levantar los dedos no se elige ningún mundo.
+				_recorrido = INF
+		return
+	if evento.index not in _dedos:
+		return
+	var antes := _separacion()
+	_dedos[evento.index] = evento.position
+	var ahora := _separacion()
+	if antes > 0.0 and ahora > 0.0:
+		_acercar(antes / ahora)
+
+
+func _separacion() -> float:
+	if _dedos.size() != 2:
+		return 0.0
+	var puntos := _dedos.values()
+	return (puntos[0] as Vector2).distance_to(puntos[1])
+
+
+func _tolerancia() -> float:
+	return Movil.TOLERANCIA if Movil.activo else TOLERANCIA_CLIC
 
 
 ## El mundo estalla. Quien llama decide cuándo mostrar el sistema de después.
@@ -245,7 +290,7 @@ func mundo_en(punto: Vector2) -> int:
 		if avance < 0.0 or avance > menor:
 			continue
 		# Margen extra para poder acertar a los mundos lejanos.
-		if (hacia - direccion * avance).length() < _mundos[i].radio + avance * 0.012:
+		if (hacia - direccion * avance).length() < _mundos[i].radio + avance * (0.035 if Movil.activo else 0.012):
 			mejor = i
 			menor = avance
 	return mejor

@@ -14,7 +14,8 @@ var _senalado := -1
 func _init(partida: Partida) -> void:
 	_partida = partida
 	custom_minimum_size.y = 330
-	mouse_exited.connect(_senalar.bind(-1))
+	if not Movil.activo:
+		mouse_exited.connect(_senalar.bind(-1))
 
 
 func _draw() -> void:
@@ -36,6 +37,8 @@ func _draw() -> void:
 		draw_circle(lugar, 5.0, color, true, -1.0, true)
 		if s.id == _partida.sistema.id:
 			draw_circle(lugar, 11.0, Estilo.DORADO, false, 1.5, true)
+		if Movil.activo and i == _senalado:
+			draw_circle(lugar, 17.0, Estilo.CIAN, false, 2.0, true)
 		if s.planetas.any(func(p: Dictionary) -> bool: return p.superTipo and Planetas.conoce(p, "explorado")):
 			draw_circle(lugar + Vector2(9, -9), 3.0, COLOR_ESPECIAL, true, -1.0, true)
 	_escribir_nombres()
@@ -65,10 +68,14 @@ func _prioridad(i: int) -> int:
 
 
 func _gui_input(evento: InputEvent) -> void:
-	if evento is InputEventMouseMotion:
+	if evento is InputEventMouseMotion and not Movil.activo:
 		_senalar(_sistema_en(evento.position))
 	elif evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_LEFT:
 		var i := _sistema_en(evento.position)
+		# Viajar gasta una acción: con el dedo, el primer toque solo señala.
+		if Movil.activo and i != _senalado:
+			_senalar(i)
+			return
 		if i >= 0 and _partida.sistemas[i].id != _partida.sistema.id:
 			sistema_elegido.emit(_partida.sistemas[i].id)
 
@@ -84,4 +91,11 @@ func _punto(s: Dictionary) -> Vector2:
 
 
 func _sistema_en(lugar: Vector2) -> int:
-	return _partida.sistemas.find_custom(func(s: Dictionary) -> bool: return _punto(s).distance_to(lugar) < 14.0)
+	var mejor := -1
+	var cerca := Movil.TOQUE / 2.0 if Movil.activo else 14.0
+	for i in _partida.sistemas.size():
+		var lejos := _punto(_partida.sistemas[i]).distance_to(lugar)
+		if lejos < cerca:
+			mejor = i
+			cerca = lejos
+	return mejor

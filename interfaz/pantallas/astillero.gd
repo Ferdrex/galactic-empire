@@ -3,10 +3,10 @@ extends Ventana
 
 
 func _construir() -> void:
-	ancho = 620.0
+	ancho = 860.0 if Movil.activo else 620.0
 	var j := juego.partida.jugador
 	encabezar("Astillero imperial", "%s recursos · %d naves · %s soldados" % [Util.abreviar(j.rec), j.flota, Util.abreviar(j.sold)])
-	agregar(Hangar.new(j))
+	fijar(Hangar.new(j))
 	tarjeta("Poder de combate", _poder, Estilo.ROJO)
 	nota("Mantener la flota, las tropas y los mundos cuesta %s recursos por turno." % Util.abreviar(Imperio.gastos(j)))
 	tarjeta("Naves", _ofertas.bind(Datos.reglas.ofertas_naves, juego.partida.comprar_naves, "naves", Estilo.CIAN))

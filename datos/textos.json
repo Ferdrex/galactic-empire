@@ -148,7 +148,8 @@
 		{
 			"espera": "ficha",
 			"titulo": "Tu primer mundo",
-			"texto": "Cada esfera es un mundo. Arrastra para girar la vista y usa la rueda para acercarte. Haz clic en un mundo, o en su nombre abajo, para ver su ficha."
+			"texto": "Cada esfera es un mundo. Arrastra para girar la vista y usa la rueda para acercarte. Haz clic en un mundo, o en su nombre abajo, para ver su ficha.",
+			"texto_movil": "Cada esfera es un mundo. Arrastra para girar la vista y separa dos dedos para acercarte. Toca un mundo, o su nombre abajo, para ver su ficha."
 		},
 		{
 			"espera": "estudiar",
@@ -163,22 +164,26 @@
 		{
 			"espera": "edificios",
 			"titulo": "Haz crecer la capital",
-			"texto": "Haz clic en tu capital y abre «Edificios». Una mina da recursos cada turno. Construir no gasta acciones."
+			"texto": "Haz clic en tu capital y abre «Edificios». Una mina da recursos cada turno. Construir no gasta acciones.",
+			"texto_movil": "Toca tu capital y abre «Edificios». Una mina da recursos cada turno. Construir no gasta acciones."
 		},
 		{
 			"espera": "imperio",
 			"titulo": "Elige un camino",
-			"texto": "Abre «Imperio» en la barra de abajo. Hay cinco formas de ganar y ahí ves cuánto te falta para cada una. También puedes elegir una doctrina: la primera es gratis."
+			"texto": "Abre «Imperio» en la barra de abajo. Hay cinco formas de ganar y ahí ves cuánto te falta para cada una. También puedes elegir una doctrina: la primera es gratis.",
+			"texto_movil": "Abre «Imperio», a la izquierda. Hay cinco formas de ganar y ahí ves cuánto te falta para cada una. También puedes elegir una doctrina: la primera es gratis."
 		},
 		{
 			"espera": "turno",
 			"titulo": "Avanza el turno",
-			"texto": "Cuando no te queden acciones, pulsa «Avanzar turno». Cobras tributo, pagas a la flota y la galaxia responde."
+			"texto": "Cuando no te queden acciones, pulsa «Avanzar turno». Cobras tributo, pagas a la flota y la galaxia responde.",
+			"texto_movil": "Cuando no te queden acciones, toca «Avanzar turno». Cobras tributo, pagas a la flota y la galaxia responde."
 		},
 		{
 			"espera": "explorar",
 			"titulo": "Busca otros sistemas",
-			"texto": "Pulsa «Explorar» para descubrir un sistema nuevo. Cuesta recursos y una acción. Para volver a uno conocido, usa el mapa."
+			"texto": "Pulsa «Explorar» para descubrir un sistema nuevo. Cuesta recursos y una acción. Para volver a uno conocido, usa el mapa.",
+			"texto_movil": "Toca «Explorar» para descubrir un sistema nuevo. Cuesta recursos y una acción. Para volver a uno conocido, usa el mapa."
 		},
 		{
 			"espera": "",

@@ -14,7 +14,7 @@ func _init(j: Dictionary) -> void:
 	super()
 	custom_minimum_size.y = 250
 	mouse_default_cursor_shape = Control.CURSOR_DRAG
-	tooltip_text = "Arrastra para girar"
+	tooltip_text = "" if Movil.activo else "Arrastra para girar"
 	ambientar(Color("0b0a14"), Color("6aa8ff"), 0.012)
 	camara.fov = 36.0
 	_crear_suelo()

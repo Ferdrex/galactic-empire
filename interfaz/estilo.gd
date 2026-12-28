@@ -48,15 +48,34 @@ static func tema() -> Theme:
 	t.set_color("font_placeholder_color", "LineEdit", Color(APAGADO, 0.7))
 	t.set_icon("unchecked", "CheckBox", _icono_casilla(false))
 	t.set_icon("checked", "CheckBox", _icono_casilla(true))
+	if Movil.activo:
+		for estado: String in ["grabber", "grabber_highlight"]:
+			t.set_icon(estado, "HSlider", _icono_tirador())
+		t.set_stylebox("slider", "HSlider", caja(BORDE, BORDE, 4, 4))
+		t.set_stylebox("grabber_area", "HSlider", caja(DORADO, DORADO, 4, 4))
+		t.set_stylebox("grabber_area_highlight", "HSlider", caja(DORADO, DORADO, 4, 4))
+		t.set_constant("h_separation", "CheckBox", 12)
 	return t
 
 
 static func _icono_casilla(marcada: bool) -> ImageTexture:
-	var imagen := Image.create_empty(20, 20, false, Image.FORMAT_RGBA8)
+	var lado := 28 if Movil.activo else 20
+	var imagen := Image.create_empty(lado, lado, false, Image.FORMAT_RGBA8)
 	imagen.fill(CIAN if marcada else APAGADO)
-	imagen.fill_rect(Rect2i(2, 2, 16, 16), ELEVADO)
+	imagen.fill_rect(Rect2i(2, 2, lado - 4, lado - 4), ELEVADO)
 	if marcada:
-		imagen.fill_rect(Rect2i(5, 5, 10, 10), CIAN)
+		imagen.fill_rect(Rect2i(5, 5, lado - 10, lado - 10), CIAN)
+	return ImageTexture.create_from_image(imagen)
+
+
+## Círculo grande para arrastrar con el dedo.
+static func _icono_tirador() -> ImageTexture:
+	var lado := 32
+	var imagen := Image.create_empty(lado, lado, false, Image.FORMAT_RGBA8)
+	for x in lado:
+		for y in lado:
+			var lejos := Vector2(x + 0.5, y + 0.5).distance_to(Vector2.ONE * lado / 2.0)
+			imagen.set_pixel(x, y, Color(DORADO, clampf(lado / 2.0 - lejos, 0.0, 1.0)))
 	return ImageTexture.create_from_image(imagen)
 
 

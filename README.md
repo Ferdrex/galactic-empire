@@ -1,6 +1,6 @@
 # Trono de Nebulae
 
-Juego de estrategia por turnos para computadora, hecho con Godot 4.8. Diriges un imperio desde el Trono de Nebulae:
+Juego de estrategia por turnos para computadora y celulares Android, hecho con Godot 4.8. Diriges un imperio desde el Trono de Nebulae:
 exploras sistemas, tratas con otros pueblos y buscas una de las cinco victorias.
 
 ## Jugar
@@ -11,6 +11,10 @@ exploras sistemas, tratas con otros pueblos y buscas una de las cinco victorias.
 
 Atajos: E explorar, T avanzar turno, M mapa, B astillero, C ciencia, I imperio, 1 a 9 elegir mundo, Esc cerrar o
 pausar, F11 pantalla completa. Tab, las flechas e Intro manejan los botones.
+
+En el celular se juega apaisado: un toque elige, arrastrar gira la vista, dos dedos la acercan y el botón Atrás cierra o
+pausa. Lo que cambia respecto a la computadora parte de `juego/movil.gd`. Para verlo en la computadora:
+`godot --path . --resolution 1200x540 -- --movil`.
 
 En **Opciones** se puede agrandar el texto, subir el contraste y quitar destellos y sacudidas.
 
@@ -37,10 +41,14 @@ godot --headless --path . --import
 godot --headless --path . -s pruebas/comprobar_base.gd
 godot --headless --path . -s pruebas/comprobar_reglas.gd
 godot --headless --path . -s pruebas/comprobar_interfaz.gd
+godot --headless --path . -s pruebas/comprobar_movil.gd
 ```
 
 `comprobar_reglas.gd` juega partidas enteras y comprueba que las cinco victorias son posibles, que duran lo previsto y
 que no vuelven los errores ya corregidos.
+
+`comprobar_movil.gd` abre todas las pantallas en tamaño de celular y tableta, mide los botones y simula toques, arrastres,
+dos dedos y el botón Atrás.
 
 Para buscar cierres y parones hay otras tres. `mono.gd` pulsa botones y teclas al azar sin esperar a nada. `resistencia.gd`
 destruye mundos y ve batallas con el dibujo encendido. `compilacion.gd` mide cuánto tarda la tarjeta gráfica en preparar
@@ -63,6 +71,16 @@ Deja en `export/` los archivos para Windows, Linux y Mac. La versión se cambia 
 `export_presets.cfg`. En cada petición de cambios, GitHub pasa las pruebas, crea los tres y abre los de Windows y Mac.
 
 Los ejecutables no llevan firma de pago, así que Windows y Mac avisan la primera vez que se abren.
+
+### Android
+
+```
+herramientas/exportar_android.sh ruta/a/godot
+```
+
+Además de las plantillas, Godot 4.8 pide en **Editor > Configuración del editor > Exportar > Android** las rutas de Java y
+del SDK de Android, y las variables de entorno que explica el propio guion para la firma. En `export_presets.cfg`, `version/code`
+tiene que subir en cada APK nueva.
 
 ## Modelos 3D
 

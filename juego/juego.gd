@@ -64,10 +64,15 @@ var _tiempo_velo: Tween
 var _con_teclado := false
 var _video := VideoStreamPlayer.new()
 var _ultimo_cuadro := 0
+var _medida := Vector2i.ZERO
 
 
 func _ready() -> void:
 	Ajustes.cargar()
+	if Movil.activo:
+		# El botón Atrás de Android cierra ventanas en vez de salir del juego.
+		get_tree().quit_on_go_back = false
+		get_window().size_changed.connect(_al_cambiar_pantalla)
 	add_child(_vista)
 	add_child(_sonido)
 	_vista.mundo_elegido.connect(elegir_mundo)
@@ -104,16 +109,16 @@ func _donde() -> String:
 func _crear_interfaz() -> void:
 	var capa := CanvasLayer.new()
 	add_child(capa)
+	capa.add_child(_interfaz)
 	_interfaz.theme = Estilo.tema()
 	_interfaz.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_interfaz.set_anchors_preset(Control.PRESET_FULL_RECT)
-	capa.add_child(_interfaz)
+	_interfaz.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_interfaz.add_child(_barra)
 	_barra.alto_cambiado.connect(func(alto: float) -> void:
 		_alto_barra = alto
-		_tutorial.position.y = alto + 14
+		_tutorial.position.y = alto + (8 if Movil.activo else 14)
 		if _ventana and _ventana.lateral:
-			_ventana.offset_top = alto + 10)
+			_ventana.offset_top = alto + _separacion())
 	_menu = Menu.new(self)
 	_interfaz.add_child(_menu)
 
@@ -379,13 +384,14 @@ func _poner(ventana: Ventana, nombre: String) -> void:
 		_interfaz.add_child(_ventana)
 		_interfaz.move_child(_ventana, _fondo.get_index())
 		_ventana.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
-		_ventana.offset_left = -_ventana.ancho - 16
-		_ventana.offset_right = -16
-		_ventana.offset_top = _alto_barra + 10
-		_ventana.offset_bottom = -Barra.ALTO_INFERIOR - 10
+		var lado := maxf(Movil.margen(_interfaz), 8.0) if Movil.activo else 16.0
+		_ventana.offset_left = -_ventana.ancho - lado
+		_ventana.offset_right = -lado
+		_ventana.offset_top = _alto_barra + _separacion()
+		_ventana.offset_bottom = -8.0 if Movil.activo else -Barra.ALTO_INFERIOR - 10
 	else:
 		_centro.add_child(_ventana)
-		_ventana.limitar_alto(_interfaz.size.y * 0.86)
+		_ventana.limitar_alto(_interfaz.size.y - 12.0 if Movil.activo else _interfaz.size.y * 0.86)
 	_atender_solo_ventana(_fondo.visible)
 	if es_nueva:
 		Sonido.tocar({"informe": "turno", "suceso": "suceso"}.get(nombre, "abrir"))
@@ -394,6 +400,24 @@ func _poner(ventana: Ventana, nombre: String) -> void:
 			_fondo.modulate.a = 0.0
 			_fondo.create_tween().tween_property(_fondo, "modulate:a", 1.0, Ventana.APARICION)
 	_actualizar_vista()
+
+
+func _separacion() -> float:
+	return 6.0 if Movil.activo else 10.0
+
+
+func interfaz() -> Control:
+	return _interfaz
+
+
+## Ancho de la pantalla sin lo que tapan la cámara o las esquinas del celular.
+func ancho_util() -> float:
+	return _interfaz.size.x - Movil.margen(_interfaz) * 2.0
+
+
+## Lo que ocupa a la derecha la ventana lateral, si hay una.
+func ancho_lateral() -> float:
+	return -_ventana.offset_left if _ventana and _ventana.lateral else 0.0
 
 
 func _cerrar_ventana() -> void:
@@ -432,19 +456,34 @@ func redibujar() -> void:
 	_menu.queue_free()
 	_interfaz.remove_child(_menu)
 	_menu = nuevo
-	if pantalla:
+	if pantalla in _pantallas:
 		abrir(pantalla)
+	elif Movil.activo:
+		_actualizar_vista()
+
+
+## El celular se giró o la ventana cambió de tamaño: todo se vuelve a medir.
+func _al_cambiar_pantalla() -> void:
+	var medida := get_window().size
+	if medida == _medida:
+		return
+	_medida = medida
+	Ajustes.ajustar_pantalla()
+	redibujar.call_deferred()
 
 
 func _actualizar_vista() -> void:
 	if not partida:
 		return
+	_barra.hueco_derecho = ancho_lateral()
 	_barra.actualizar()
 	_tutorial.actualizar()
 	_vista.mostrar(partida.sistema, partida.seleccion)
 	_vista.con_nombres = true
 	_vista.lado = SistemaSolar.IZQUIERDA if _ventana and _ventana.lateral else 0.0
-	if _tutorial.visible:
+	if Movil.activo:
+		_vista.lado = SistemaSolar.CON_FICHA_MOVIL if _vista.lado else SistemaSolar.SIN_FICHA_MOVIL
+	elif _tutorial.visible:
 		# El tutorial ocupa la izquierda.
 		_vista.lado -= SistemaSolar.HUECO_TUTORIAL
 	var j := partida.jugador
@@ -575,6 +614,31 @@ func _input(evento: InputEvent) -> void:
 		_con_teclado = false
 	elif evento is InputEventKey:
 		_con_teclado = true
+
+
+## El botón o el gesto Atrás de Android.
+func _notification(que: int) -> void:
+	if que == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_atras()
+
+
+## Cierra lo que esté delante; sin nada que cerrar, abre la pausa o sale desde el menú.
+func _atras() -> void:
+	if not (partida or _menu.visible):
+		return
+	if _video.visible:
+		_cerrar_cinematica()
+	elif _cortina.visible:
+		_terminar_transicion()
+	elif _batalla:
+		_cerrar_batalla()
+	elif _ventana:
+		if _ventana.cerrable:
+			_al_cerrar()
+	elif partida:
+		abrir("pausa")
+	else:
+		salir()
 
 
 func _unhandled_key_input(evento: InputEvent) -> void:

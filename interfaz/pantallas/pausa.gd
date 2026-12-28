@@ -12,4 +12,5 @@ func _construir() -> void:
 	boton("Repetir el tutorial", juego.repetir_tutorial, Estilo.CIAN)
 	boton("Volver al menú", juego.volver_al_menu, Estilo.APAGADO)
 	nota("La partida se guarda sola después de cada decisión.")
-	nota("Teclas: Esc pausa · 1 a 9 mundo · E explorar · M mapa · T turno · B astillero · C ciencia · I imperio · F11 pantalla completa")
+	if not Movil.activo:
+		nota("Teclas: Esc pausa · 1 a 9 mundo · E explorar · M mapa · T turno · B astillero · C ciencia · I imperio · F11 pantalla completa")
